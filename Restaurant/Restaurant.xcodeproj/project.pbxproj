@@ -23,6 +23,11 @@
 		EF8C79842C2BFD5C00671158 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C79822C2BFD5C00671158 /* Persistence.swift */; };
 		EF8C79892C2BFE5F00671158 /* MenuList.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C79882C2BFE5F00671158 /* MenuList.swift */; };
 		EF8C798B2C2BFE8C00671158 /* MenuItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C798A2C2BFE8C00671158 /* MenuItem.swift */; };
+		CA11AB1E0000000000000012 /* MenuDish.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11AB1E0000000000000011 /* MenuDish.swift */; };
+		CA11AB1E0000000000000022 /* DataSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11AB1E0000000000000021 /* DataSession.swift */; };
+		CA11AB1E0000000000000032 /* MenuService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11AB1E0000000000000031 /* MenuService.swift */; };
+		CA11AB1E0000000000000042 /* MenuTransformer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11AB1E0000000000000041 /* MenuTransformer.swift */; };
+		CA11AB1E0000000000000052 /* MenuCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11AB1E0000000000000051 /* MenuCache.swift */; };
 		EF8C798E2C2C13E400671158 /* ExampleDatabase.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = EF8C798C2C2C13E400671158 /* ExampleDatabase.xcdatamodeld */; };
 		EF8C79932C2C5B4B00671158 /* MenuViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C79922C2C5B4B00671158 /* MenuViewModel.swift */; };
 		EF8C799B2C2C647600671158 /* MenuItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8C799A2C2C647600671158 /* MenuItemDetailView.swift */; };
@@ -67,6 +72,11 @@
 		EF8C79822C2BFD5C00671158 /* Persistence.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
 		EF8C79882C2BFE5F00671158 /* MenuList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuList.swift; sourceTree = "<group>"; };
 		EF8C798A2C2BFE8C00671158 /* MenuItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItem.swift; sourceTree = "<group>"; };
+		CA11AB1E0000000000000011 /* MenuDish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuDish.swift; sourceTree = "<group>"; };
+		CA11AB1E0000000000000021 /* DataSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSession.swift; sourceTree = "<group>"; };
+		CA11AB1E0000000000000031 /* MenuService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuService.swift; sourceTree = "<group>"; };
+		CA11AB1E0000000000000041 /* MenuTransformer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuTransformer.swift; sourceTree = "<group>"; };
+		CA11AB1E0000000000000051 /* MenuCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuCache.swift; sourceTree = "<group>"; };
 		EF8C798D2C2C13E400671158 /* ExampleDatabase.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ExampleDatabase.xcdatamodel; sourceTree = "<group>"; };
 		EF8C79922C2C5B4B00671158 /* MenuViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuViewModel.swift; sourceTree = "<group>"; };
 		EF8C799A2C2C647600671158 /* MenuItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuItemDetailView.swift; sourceTree = "<group>"; };
@@ -186,6 +196,7 @@
 			children = (
 				EF8C79882C2BFE5F00671158 /* MenuList.swift */,
 				EF8C798A2C2BFE8C00671158 /* MenuItem.swift */,
+				CA11AB1E0000000000000011 /* MenuDish.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -225,10 +236,30 @@
 			path = ViewModel;
 			sourceTree = "<group>";
 		};
+		CA11AB1E0000000000000101 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				CA11AB1E0000000000000021 /* DataSession.swift */,
+				CA11AB1E0000000000000031 /* MenuService.swift */,
+				CA11AB1E0000000000000041 /* MenuTransformer.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		CA11AB1E0000000000000201 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				CA11AB1E0000000000000051 /* MenuCache.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
 		EF8C79992C2C61C900671158 /* Menu */ = {
 			isa = PBXGroup;
 			children = (
 				EF8C79862C2BFE1800671158 /* Models */,
+				CA11AB1E0000000000000101 /* Networking */,
+				CA11AB1E0000000000000201 /* Persistence */,
 				EF8C79962C2C619600671158 /* UI */,
 				EF8C79972C2C61A500671158 /* ViewModel */,
 			);
@@ -392,6 +423,11 @@
 				EF8C798E2C2C13E400671158 /* ExampleDatabase.xcdatamodeld in Sources */,
 				EF8C797F2C2B805D00671158 /* Menu.swift in Sources */,
 				EF8C798B2C2BFE8C00671158 /* MenuItem.swift in Sources */,
+				CA11AB1E0000000000000012 /* MenuDish.swift in Sources */,
+				CA11AB1E0000000000000022 /* DataSession.swift in Sources */,
+				CA11AB1E0000000000000032 /* MenuService.swift in Sources */,
+				CA11AB1E0000000000000042 /* MenuTransformer.swift in Sources */,
+				CA11AB1E0000000000000052 /* MenuCache.swift in Sources */,
 				EF8C796D2C2822A000671158 /* RestaurantApp.swift in Sources */,
 				0D1486FDBCAE894011C71D4B /* Theme.swift in Sources */,
 			);

@@ -1,5 +1,4 @@
 import XCTest
-import CoreData
 @testable import Restaurant
 
 @MainActor
@@ -51,122 +50,130 @@ final class RestaurantTests: XCTestCase {
 		XCTAssertEqual(try JSONDecoder().decode(MenuList.self, from: decimalPrice).menu.first?.price, "9.5")
 	}
 
-	// MARK: - Search predicate
+	// MARK: - Transformer
 
-	func testEmptySearchMatchesEverything() {
-		let predicate = MenuViewModel().buildPredicate(searchText: "")
-		XCTAssertTrue(predicate.evaluate(with: ["title": "Anything"]))
+	func testTransformerMapsItemToDish() {
+		let item = MenuItem(title: "Bruschetta", image: "https://x/b.jpg", price: "10", itemDescription: "Tomatoes.", category: "starters")
+		let dish = MenuTransformer().transform(item)
+		XCTAssertEqual(dish.id, "Bruschetta")
+		XCTAssertEqual(dish.title, "Bruschetta")
+		XCTAssertEqual(dish.price, "10")
+		XCTAssertEqual(dish.description, "Tomatoes.")
+		XCTAssertEqual(dish.imageURL, URL(string: "https://x/b.jpg"))
+		XCTAssertEqual(dish.category, "starters")
 	}
 
-	func testSearchIsCaseAndDiacriticInsensitive() {
-		let predicate = MenuViewModel().buildPredicate(searchText: "brus")
-		XCTAssertTrue(predicate.evaluate(with: ["title": "Bruschetta"]))
-		XCTAssertFalse(predicate.evaluate(with: ["title": "Greek Salad"]))
+	func testTransformerDefaultsMissingFields() {
+		let dish = MenuTransformer().transform(MenuItem(title: "A", image: "i", price: "1"))
+		XCTAssertEqual(dish.description, "")
+		XCTAssertEqual(dish.category, "")
 	}
 
-	// MARK: - View model behavior (in-memory store)
+	// MARK: - Service
 
-	private func makeContext() -> NSManagedObjectContext {
-		PersistenceController(inMemory: true).container.viewContext
+	func testServiceRetriesOnceOnTransientError() async throws {
+		let json = Data(#"{ "menu": [ { "title": "Bruschetta", "image": "i", "price": "10", "category": "starters" } ] }"#.utf8)
+		let session = MockDataSession([.failure(URLError(.timedOut)), .success(json)])
+		let items = try await MenuServiceImpl(session: session).fetchMenu()
+
+		XCTAssertEqual(session.callCount, 2, "A transient failure should be retried once")
+		XCTAssertEqual(items.first?.title, "Bruschetta")
 	}
 
-	@discardableResult
-	private func insertDish(_ title: String, category: String?, in context: NSManagedObjectContext) -> Dish {
-		let dish = Dish(context: context)
-		dish.title = title
-		dish.category = category
-		dish.price = "10"
-		dish.image = "https://example.com/\(title).jpg"
-		return dish
+	func testServiceThrowsDecodingOnBadData() async {
+		let session = MockDataSession([.success(Data("not json".utf8))])
+		do {
+			_ = try await MenuServiceImpl(session: session).fetchMenu()
+			XCTFail("Expected a decoding error")
+		} catch {
+			XCTAssertTrue(error is MenuServiceError)
+		}
 	}
 
-	func testCategoriesDerivedInCanonicalOrder() {
-		let context = makeContext()
-		insertDish("Lemon Tart", category: "desserts", in: context)
-		insertDish("Greek Salad", category: "starters", in: context)
-		insertDish("Grilled Fish", category: "mains", in: context)
-		try? context.save()
+	// MARK: - View model filtering
 
-		let viewModel = MenuViewModel()
-		viewModel.getMenuData(context: context) // cache present, so no network
+	func testEmptySearchMatchesEverything() async {
+		let viewModel = makeViewModel(items: [item("Anything", "mains")])
+		await viewModel.loadMenu()
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Anything"])
+	}
 
+	func testSearchIsCaseAndDiacriticInsensitive() async {
+		let viewModel = makeViewModel(items: [item("Bruschetta", "starters"), item("Greek Salad", "starters")])
+		await viewModel.loadMenu()
+		viewModel.searchText = "BRUS"
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Bruschetta"])
+	}
+
+	func testFilterCombinesCategoryAndSearch() async {
+		let viewModel = makeViewModel(items: [
+			item("Bruschetta", "starters"),
+			item("Greek Salad", "starters"),
+			item("Grilled Fish", "mains"),
+		])
+		await viewModel.loadMenu()
+
+		viewModel.selectedCategory = "starters"
+		XCTAssertEqual(Set(viewModel.filteredDishes.map(\.title)), ["Bruschetta", "Greek Salad"])
+
+		viewModel.searchText = "greek"
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Greek Salad"])
+
+		viewModel.selectedCategory = nil
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Greek Salad"])
+	}
+
+	// MARK: - View model behavior
+
+	func testCategoriesDerivedInCanonicalOrder() async {
+		let viewModel = makeViewModel(items: [
+			item("Lemon Tart", "desserts"),
+			item("Greek Salad", "starters"),
+			item("Grilled Fish", "mains"),
+		])
+		await viewModel.loadMenu()
 		XCTAssertEqual(viewModel.categories, ["starters", "mains", "desserts"])
 	}
 
-	func testStaleSelectedCategoryIsClearedWhenItLeavesTheData() {
-		let context = makeContext()
-		let starter = insertDish("Bruschetta", category: "starters", in: context)
-		insertDish("Grilled Fish", category: "mains", in: context)
-		try? context.save()
-
-		let viewModel = MenuViewModel()
-		viewModel.getMenuData(context: context) // cache present, so no network
-		viewModel.selectedCategory = "starters"
-
-		// The starters category disappears from the data on the next refresh.
-		context.delete(starter)
-		try? context.save()
-		viewModel.getMenuData(context: context)
-
-		XCTAssertNil(viewModel.selectedCategory, "A selection that no longer exists should be cleared")
-	}
-
-	func testFilterCombinesCategoryAndSearch() {
-		let context = makeContext()
-		insertDish("Bruschetta", category: "starters", in: context)
-		insertDish("Greek Salad", category: "starters", in: context)
-		insertDish("Grilled Fish", category: "mains", in: context)
-		try? context.save()
-
-		let viewModel = MenuViewModel()
-		viewModel.getMenuData(context: context)
-
-		viewModel.selectedCategory = "starters"
-		XCTAssertEqual(Set(viewModel.filteredDishes.compactMap { $0.title }), ["Bruschetta", "Greek Salad"])
-
-		viewModel.searchText = "greek"
-		XCTAssertEqual(viewModel.filteredDishes.compactMap { $0.title }, ["Greek Salad"])
-
-		viewModel.selectedCategory = nil
-		XCTAssertEqual(viewModel.filteredDishes.compactMap { $0.title }, ["Greek Salad"])
-	}
-
 	func testToggleCategorySelectsThenClears() {
-		let viewModel = MenuViewModel()
+		let viewModel = makeViewModel()
 		viewModel.toggleCategory("mains")
 		XCTAssertEqual(viewModel.selectedCategory, "mains")
 		viewModel.toggleCategory("mains")
 		XCTAssertNil(viewModel.selectedCategory)
 	}
 
+	func testStaleSelectedCategoryIsClearedWhenItLeavesTheData() {
+		let cache = makeCache()
+		cache.save([dish("Bruschetta", "starters"), dish("Grilled Fish", "mains")])
+		let viewModel = MenuViewModel(service: MockMenuService(), cache: cache)
+		viewModel.getMenuData() // cache present, so no network
+		viewModel.selectedCategory = "starters"
+
+		// The starters category disappears from the data on the next refresh.
+		cache.save([dish("Grilled Fish", "mains")])
+		viewModel.getMenuData()
+
+		XCTAssertNil(viewModel.selectedCategory, "A selection that no longer exists should be cleared")
+	}
+
 	func testPopulatedCacheIsNotRefetched() {
-		let context = makeContext()
-		insertDish("Bruschetta", category: "starters", in: context)
-		try? context.save()
+		let cache = makeCache()
+		cache.save([dish("Bruschetta", "starters")])
+		let service = MockMenuService()
+		let viewModel = MenuViewModel(service: service, cache: cache)
+		viewModel.getMenuData()
 
-		var fetchCount = 0
-		let viewModel = MenuViewModel(fetchData: { _ in fetchCount += 1; return Data() })
-		viewModel.getMenuData(context: context)
-
-		XCTAssertEqual(fetchCount, 0, "A populated cache must not trigger a network fetch")
+		XCTAssertEqual(service.fetchCount, 0, "A populated cache must not trigger a network fetch")
 		XCTAssertEqual(viewModel.dishes.count, 1)
 	}
 
 	func testConcurrentLoadsFetchOnlyOnce() async {
-		let context = makeContext() // empty cache
-		let json = Data("""
-		{ "menu": [
-			{ "title": "Bruschetta", "image": "https://x/b.jpg", "price": "10", "category": "starters" },
-			{ "title": "Grilled Fish", "image": "https://x/f.jpg", "price": "20", "category": "mains" }
-		] }
-		""".utf8)
+		let service = MockMenuService(items: [item("Bruschetta", "starters"), item("Grilled Fish", "mains")])
+		let viewModel = MenuViewModel(service: service, cache: makeCache()) // empty cache
 
-		var fetchCount = 0
-		let viewModel = MenuViewModel(fetchData: { _ in fetchCount += 1; return json })
-
-		// Two appears in quick succession, before the first load finishes.
-		viewModel.getMenuData(context: context)
-		viewModel.getMenuData(context: context)
+		viewModel.getMenuData()
+		viewModel.getMenuData()
 
 		var spins = 0
 		while viewModel.state == .loading && spins < 1000 {
@@ -174,53 +181,84 @@ final class RestaurantTests: XCTestCase {
 			spins += 1
 		}
 
-		XCTAssertEqual(fetchCount, 1, "A second appear must not start another download")
+		XCTAssertEqual(service.fetchCount, 1, "A second appear must not start another download")
 		XCTAssertEqual(viewModel.dishes.count, 2, "The menu must not be duplicated")
 	}
 
-	func testCancelledLoadShowsNoError() async {
-		let context = makeContext()
-		let viewModel = MenuViewModel(fetchData: { _ in throw URLError(.cancelled) })
-
-		await viewModel.loadMenu(from: URL(string: "https://example.com/menu.json")!, context: context)
-
+	func testCancelledLoadLeavesIdle() async {
+		let viewModel = MenuViewModel(service: MockMenuService(error: URLError(.cancelled)), cache: makeCache())
+		await viewModel.loadMenu()
 		XCTAssertEqual(viewModel.state, .idle, "A cancelled load must leave no error and allow a retry")
 	}
 
-	func testTransientErrorIsRetried() async {
-		let context = makeContext()
-		let json = Data("""
-		{ "menu": [ { "title": "Bruschetta", "image": "https://x/b.jpg", "price": "10", "category": "starters" } ] }
-		""".utf8)
-
-		var attempts = 0
-		let viewModel = MenuViewModel(fetchData: { _ in
-			attempts += 1
-			if attempts == 1 { throw URLError(.timedOut) }
-			return json
-		})
-
-		await viewModel.loadMenu(from: URL(string: "https://example.com/menu.json")!, context: context)
-
-		XCTAssertEqual(attempts, 2, "A transient failure should be retried once")
-		XCTAssertEqual(viewModel.dishes.count, 1, "The retry should recover the menu")
-		XCTAssertEqual(viewModel.state, .loaded)
+	func testDecodingErrorShowsFailedState() async {
+		let viewModel = MenuViewModel(service: MockMenuService(error: MenuServiceError.decoding), cache: makeCache())
+		await viewModel.loadMenu()
+		guard case .failed = viewModel.state else {
+			return XCTFail("A decoding error should leave a failed state")
+		}
 	}
 
 	func testNetworkLoadPopulatesDishesAndCategories() async {
-		let context = makeContext() // empty
-		let json = Data("""
-		{ "menu": [
-			{ "title": "Bruschetta", "image": "https://x/b.jpg", "price": "10", "description": "Tomatoes.", "category": "starters" },
-			{ "title": "Grilled Fish", "image": "https://x/f.jpg", "price": "20", "description": "Fresh.", "category": "mains" }
-		] }
-		""".utf8)
-
-		let viewModel = MenuViewModel(fetchData: { _ in json })
-		await viewModel.loadMenu(from: URL(string: "https://example.com/menu.json")!, context: context)
+		let viewModel = makeViewModel(items: [item("Bruschetta", "starters"), item("Grilled Fish", "mains")])
+		await viewModel.loadMenu()
 
 		XCTAssertEqual(viewModel.dishes.count, 2)
 		XCTAssertEqual(viewModel.categories, ["starters", "mains"])
 		XCTAssertEqual(viewModel.state, .loaded)
+	}
+
+	// MARK: - Helpers
+
+	private func makeCache() -> MenuCache {
+		CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
+	}
+
+	private func makeViewModel(items: [MenuItem] = []) -> MenuViewModel {
+		MenuViewModel(service: MockMenuService(items: items), cache: makeCache())
+	}
+
+	private func item(_ title: String, _ category: String) -> MenuItem {
+		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: "10", category: category)
+	}
+
+	private func dish(_ title: String, _ category: String) -> MenuDish {
+		MenuDish(id: title, title: title, price: "10", description: "", imageURL: nil, category: category)
+	}
+}
+
+// MARK: - Test doubles
+
+private final class MockMenuService: MenuService, @unchecked Sendable {
+	private let items: [MenuItem]
+	private let error: Error?
+	private(set) var fetchCount = 0
+
+	init(items: [MenuItem] = [], error: Error? = nil) {
+		self.items = items
+		self.error = error
+	}
+
+	func fetchMenu() async throws -> [MenuItem] {
+		fetchCount += 1
+		if let error { throw error }
+		return items
+	}
+}
+
+private final class MockDataSession: DataSession, @unchecked Sendable {
+	private let results: [Result<Data, Error>]
+	private var index = 0
+	private(set) var callCount = 0
+
+	init(_ results: [Result<Data, Error>]) {
+		self.results = results
+	}
+
+	func fetchData(from url: URL) async throws -> Data {
+		callCount += 1
+		let result = results[min(index, results.count - 1)]
+		index += 1
+		return try result.get()
 	}
 }

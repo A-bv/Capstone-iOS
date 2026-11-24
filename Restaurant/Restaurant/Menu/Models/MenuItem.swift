@@ -5,6 +5,14 @@ struct MenuItem: Decodable {
 	let itemDescription: String?
 	let category: String?
 
+	init(title: String, image: String, price: String, itemDescription: String? = nil, category: String? = nil) {
+		self.title = title
+		self.image = image
+		self.price = price
+		self.itemDescription = itemDescription
+		self.category = category
+	}
+
 	private enum CodingKeys: String, CodingKey {
 		case title, image, price, category
 		case itemDescription = "description"

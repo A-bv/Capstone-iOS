@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MenuItemDetailView: View {
-	let dish: Dish
+	let dish: MenuDish
 
 	private enum Constants {
 		static let heroHeight: CGFloat = 260
@@ -10,7 +10,7 @@ struct MenuItemDetailView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 16) {
-				if let image = dish.image, let url = URL(string: image) {
+				if let url = dish.imageURL {
 					AsyncImage(url: url) { phase in
 						switch phase {
 						case .success(let image):
@@ -29,23 +29,23 @@ struct MenuItemDetailView: View {
 					.frame(maxWidth: .infinity)
 					.background(Color(.systemGray6))
 					.clipped()
-					.accessibilityLabel(Text("Photo of \(dish.title ?? "the dish")"))
+					.accessibilityLabel(Text("Photo of \(dish.title)"))
 				}
 
 				VStack(alignment: .leading, spacing: 12) {
 					HStack(alignment: .firstTextBaseline) {
-						Text(dish.title ?? "")
+						Text(dish.title)
 							.font(.title.bold())
 
 						Spacer(minLength: 8)
 
-						Text("$\(dish.price ?? "")")
+						Text("$\(dish.price)")
 							.font(.title3.weight(.semibold))
 							.foregroundStyle(Color.darkGreenLittleLemon)
 					}
 
-					if let description = dish.itemDescription, !description.isEmpty {
-						Text(description)
+					if !dish.description.isEmpty {
+						Text(dish.description)
 							.font(.body)
 							.foregroundStyle(.readableSecondary)
 					}
@@ -54,7 +54,7 @@ struct MenuItemDetailView: View {
 			}
 			.padding(.bottom)
 		}
-		.navigationTitle(dish.title ?? "")
+		.navigationTitle(dish.title)
 		.navigationBarTitleDisplayMode(.inline)
 	}
 }

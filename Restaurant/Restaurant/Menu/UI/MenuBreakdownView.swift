@@ -58,13 +58,11 @@ struct CategoryChip: View {
 }
 
 #Preview {
-	let context = PersistenceController(inMemory: true).container.viewContext
-	let viewModel = MenuViewModel()
-	for category in ["starters", "mains", "desserts"] {
-		let dish = Dish(context: context)
-		dish.title = category.capitalized
-		dish.category = category
-	}
-	viewModel.dishes = (try? context.fetch(Dish.fetchRequest())) ?? []
+	let cache = CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
+	cache.save(["starters", "mains", "desserts"].map {
+		MenuDish(id: $0, title: $0.capitalized, price: "0", description: "", imageURL: nil, category: $0)
+	})
+	let viewModel = MenuViewModel(cache: cache)
+	viewModel.getMenuData()
 	return MenuBreakdownView(viewModel: viewModel)
 }

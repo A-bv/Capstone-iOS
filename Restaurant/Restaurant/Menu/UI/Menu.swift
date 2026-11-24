@@ -2,7 +2,6 @@ import SwiftUI
 
 struct Menu: View {
 	@State private var viewModel = MenuViewModel()
-	@Environment(\.managedObjectContext) private var viewContext
 
 	var body: some View {
 		NavigationStack {
@@ -18,7 +17,7 @@ struct Menu: View {
 						Text(message)
 					} actions: {
 						Button("Retry") {
-							viewModel.getMenuData(context: viewContext)
+							viewModel.getMenuData()
 						}
 					}
 					.frame(maxHeight: .infinity)
@@ -33,7 +32,7 @@ struct Menu: View {
 					)
 					.frame(maxHeight: .infinity)
 				} else {
-					List(viewModel.filteredDishes, id: \.objectID) { dish in
+					List(viewModel.filteredDishes) { dish in
 						NavigationLink(destination: MenuItemDetailView(dish: dish)) {
 							MenuRow(dish: dish)
 						}
@@ -44,7 +43,7 @@ struct Menu: View {
 			}
 			.searchable(text: $viewModel.searchText, prompt: "Search the menu")
 			.onAppear {
-				viewModel.getMenuData(context: viewContext)
+				viewModel.getMenuData()
 			}
 			.onDisappear {
 				viewModel.cancelLoading()
@@ -66,7 +65,7 @@ struct Menu: View {
 }
 
 struct MenuRow: View {
-	let dish: Dish
+	let dish: MenuDish
 
 	private enum Constants {
 		static let imageSize: CGFloat = 80
@@ -76,25 +75,25 @@ struct MenuRow: View {
 	var body: some View {
 		HStack(spacing: 12) {
 			VStack(alignment: .leading, spacing: 4) {
-				Text(dish.title ?? "")
+				Text(dish.title)
 					.font(.headline)
 					.foregroundStyle(.primary)
 
-				if let description = dish.itemDescription, !description.isEmpty {
-					Text(description)
+				if !dish.description.isEmpty {
+					Text(dish.description)
 						.font(.subheadline)
 						.foregroundStyle(.readableSecondary)
 						.lineLimit(2)
 				}
 
-				Text("$\(dish.price ?? "")")
+				Text("$\(dish.price)")
 					.font(.subheadline.weight(.semibold))
 					.foregroundStyle(Color.darkGreenLittleLemon)
 			}
 
 			Spacer(minLength: 8)
 
-			if let image = dish.image, let url = URL(string: image) {
+			if let url = dish.imageURL {
 				AsyncImage(url: url) { phase in
 					switch phase {
 					case .success(let image):
