@@ -177,7 +177,6 @@ struct DishDetailView: View {
 				dismiss()
 			} label: {
 				Text(quantity == 1 ? "Add to order" : "Add \(quantity) to order")
-					.frame(maxWidth: .infinity)
 			}
 			.buttonStyle(.primary)
 		}

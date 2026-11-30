@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The one lemon button per screen: Add to order, View order, Pay.
+/// The one lemon button per screen: Add to order, View order, Pay. It fills
+/// the width it's given, like the board's buttons; the caller narrows it.
 /// Disabled, it turns sand with taupe text, so it still reads as a button.
 struct PrimaryButtonStyle: ButtonStyle {
 	@Environment(\.isEnabled) private var isEnabled
@@ -9,8 +10,9 @@ struct PrimaryButtonStyle: ButtonStyle {
 		configuration.label
 			.font(.body17Bold)
 			.foregroundStyle(isEnabled ? Color.lemonInk : Color.inkSecondary)
+			.multilineTextAlignment(.center)
 			.padding(.horizontal, Spacing.xLarge)
-			.frame(minHeight: 52)
+			.frame(maxWidth: .infinity, minHeight: 52)
 			.background {
 				Capsule().fill(isEnabled ? AnyShapeStyle(lemonFill) : AnyShapeStyle(Color.hairline))
 			}

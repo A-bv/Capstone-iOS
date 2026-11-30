@@ -88,7 +88,6 @@ struct OnboardingView: View {
 
 			Button("Continue") { viewModel.signUp(with: accounts) }
 				.buttonStyle(.primary)
-				.frame(maxWidth: .infinity)
 				.disabled(!viewModel.canContinue)
 
 			HStack {
