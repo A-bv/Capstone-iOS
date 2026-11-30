@@ -18,7 +18,7 @@ struct GuestContactSheet: View {
 							.font(.sectionTitle)
 							.foregroundStyle(Color.ink)
 							.accessibilityAddTraits(.isHeader)
-						Text("Your courier needs a way to reach you. It stays on this iPhone.")
+						Text("Only used for your orders, and kept on this iPhone.")
 							.font(.body17)
 							.foregroundStyle(Color.inkSecondary)
 							.fixedSize(horizontal: false, vertical: true)
