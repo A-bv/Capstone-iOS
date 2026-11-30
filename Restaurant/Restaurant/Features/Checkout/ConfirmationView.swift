@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// Right after payment: the order is in, when it should arrive, what was
+/// paid, and the way to follow it. It replaces the cart, so there's no back
+/// button, only "Back to the menu".
+struct ConfirmationView: View {
+	let orderID: PlacedOrder.ID
+
+	@Environment(OrderTracker.self) private var tracker
+	@Environment(Router.self) private var router
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@State private var hasAppeared = false
+
+	var body: some View {
+		Group {
+			if let order = tracker.order(orderID) {
+				content(for: order)
+			} else {
+				ContentUnavailableView("Order not found", systemImage: "bag")
+			}
+		}
+		.background(GoldenHourBackground())
+		.navigationBarBackButtonHidden()
+		.toolbar(.hidden, for: .navigationBar)
+		.sensoryFeedback(.success, trigger: hasAppeared)
+		.onAppear {
+			withAnimation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.6)) {
+				hasAppeared = true
+			}
+		}
+	}
+
+	private func content(for order: PlacedOrder) -> some View {
+		ScrollView {
+			VStack(spacing: Spacing.xLarge) {
+				badge
+					.padding(.top, Spacing.xxxLarge + Spacing.xxLarge)
+
+				VStack(spacing: Spacing.small) {
+					Text("Grazie!")
+						.eyebrowStyle(.brand)
+					Text("Order confirmed")
+						.font(.display)
+						.foregroundStyle(Color.ink)
+						.accessibilityAddTraits(.isHeader)
+					arrival(for: order)
+						.font(.body17)
+						.foregroundStyle(Color.inkSecondary)
+				}
+				.multilineTextAlignment(.center)
+
+				summary(for: order)
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.xxLarge)
+		}
+		.safeAreaInset(edge: .bottom) {
+			VStack(spacing: Spacing.small) {
+				Button("Track your order") { router.showTracking(for: order.id) }
+					.buttonStyle(.primary)
+				Button("Back to the menu") { router.popToRoot() }
+					.buttonStyle(.surface)
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.small)
+		}
+	}
+
+	/// A lemon check on an olive disc, which springs in.
+	private var badge: some View {
+		Image(systemName: "checkmark")
+			.font(.system(size: 52, weight: .bold))
+			.foregroundStyle(Color.lemon)
+			.frame(width: 120, height: 120)
+			.background {
+				Circle().fill(
+					RadialGradient(
+						colors: [Color.sage, Color.brand, Color.brandDeep],
+						center: UnitPoint(x: 0.3, y: 0.25),
+						startRadius: 0,
+						endRadius: 110
+					)
+				)
+			}
+			.shadow(color: Color.brand.opacity(0.35), radius: 24, y: 12)
+			.scaleEffect(hasAppeared ? 1 : 0.5)
+			.opacity(hasAppeared ? 1 : 0)
+			.accessibilityHidden(true)
+	}
+
+	private func arrival(for order: PlacedOrder) -> Text {
+		let time = Text(order.estimatedArrival, format: .dateTime.hour().minute()).bold().foregroundStyle(Color.ink)
+		return order.fulfillment == .delivery
+			? Text("Arriving around \(time)")
+			: Text("Ready to collect around \(time)")
+	}
+
+	private func summary(for order: PlacedOrder) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			Text("^[\(order.itemCount) item](inflect: true) · \(Money.format(order.pricing.total))")
+				.font(.dishName)
+				.foregroundStyle(Color.ink)
+			Text("\(order.paymentMethod.title) · Order #\(order.number.formatted(.number.grouping(.never)))")
+				.font(.secondaryBold)
+				.foregroundStyle(Color.inkSecondary)
+			Text(verbatim: order.address ?? String(localized: "Pick up at Little Lemon, Chicago"))
+				.font(.secondary)
+				.foregroundStyle(Color.inkSecondary)
+			Text("Your receipt is in Profile, under Orders.")
+				.font(.secondary)
+				.foregroundStyle(Color.inkSecondary)
+				.padding(.top, Spacing.xSmall)
+		}
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.padding(Spacing.large)
+		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
+		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+		.accessibilityElement(children: .combine)
+	}
+}

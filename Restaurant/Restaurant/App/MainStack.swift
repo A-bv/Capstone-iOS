@@ -41,7 +41,9 @@ struct MainStack: View {
 			UserProfile()
 		case .legal(let page):
 			LegalView(page: page)
-		case .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
+		case .confirmation(let id):
+			ConfirmationView(orderID: id)
+		case .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
 			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		}
 	}
