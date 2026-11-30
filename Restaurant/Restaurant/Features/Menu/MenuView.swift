@@ -1,0 +1,244 @@
+import SwiftUI
+
+/// The home of the app: the restaurant, then its menu by course. The course
+/// bar sticks under the navigation bar, follows the scroll, and jumps to a
+/// course when tapped.
+struct MenuView: View {
+	@Bindable var viewModel: MenuViewModel
+
+	@Environment(AccountStore.self) private var accounts
+
+	@State private var topInset: CGFloat = 0
+	@State private var viewportHeight: CGFloat = 0
+	@State private var contentBottom: CGFloat = .infinity
+	@State private var sectionTops: [MenuSection.ID: CGFloat] = [:]
+	@FocusState private var isSearching: Bool
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+	/// The course bar's height, so a course scrolled to lands just below it.
+	private let courseBarHeight: CGFloat = 72
+
+	var body: some View {
+		ScrollViewReader { proxy in
+			ScrollView {
+				LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+					MenuHero(topInset: topInset, greeting: greeting)
+
+					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
+						.padding(.horizontal, Spacing.large)
+						.padding(.top, -28)
+
+					Section {
+						content
+					} header: {
+						if showsCourseBar {
+							courseBar(proxy)
+						}
+					}
+
+					// Marks the end of the menu, so the last course counts as
+					// current once the menu is scrolled to the bottom.
+					Color.clear
+						.frame(height: 1)
+						.onGeometryChange(for: CGFloat.self) { proxy in
+							proxy.frame(in: .scrollView).maxY
+						} action: { newValue in
+							contentBottom = newValue
+						}
+				}
+				.padding(.bottom, 140)
+			}
+			.scrollDismissesKeyboard(.immediately)
+			.refreshable { await viewModel.loadMenu() }
+			.onGeometryChange(for: CGSize.self) { proxy in
+				CGSize(width: proxy.safeAreaInsets.top, height: proxy.size.height)
+			} action: { newValue in
+				topInset = newValue.width
+				viewportHeight = newValue.height
+			}
+		}
+		.background(GoldenHourBackground())
+		.navigationBarTitleDisplayMode(.inline)
+		.toolbarBackground(.hidden, for: .navigationBar)
+		.toolbar { toolbar }
+		.onAppear { viewModel.getMenuData() }
+		.onDisappear { viewModel.cancelLoading() }
+	}
+
+	// MARK: - Content
+
+	@ViewBuilder
+	private var content: some View {
+		if case .failed(let message) = viewModel.state, viewModel.dishes.isEmpty {
+			ContentUnavailableView {
+				Label("Menu unavailable", systemImage: "wifi.exclamationmark")
+			} description: {
+				Text(message)
+			} actions: {
+				Button("Try again") { viewModel.getMenuData() }
+					.buttonStyle(.primary)
+			}
+			.padding(.top, Spacing.xxxLarge)
+		} else if viewModel.dishes.isEmpty {
+			ProgressView("Loading the menu…")
+				.font(.body17)
+				.tint(Color.brand)
+				.frame(maxWidth: .infinity)
+				.padding(.top, 80)
+		} else if viewModel.sections.isEmpty {
+			ContentUnavailableView.search(text: viewModel.searchText)
+				.padding(.top, Spacing.xxLarge)
+		} else {
+			ForEach(viewModel.sections) { section in
+				courseSection(section)
+			}
+		}
+	}
+
+	private func courseSection(_ section: MenuSection) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.large) {
+			HStack(alignment: .firstTextBaseline) {
+				Text(verbatim: section.title)
+					.font(.sectionTitle)
+					.foregroundStyle(Color.ink)
+					.accessibilityAddTraits(.isHeader)
+				Spacer()
+				Text("^[\(section.dishes.count) dish](inflect: true)")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+			}
+			.padding(.horizontal, Spacing.xSmall)
+			.background(alignment: .top) {
+				// A scroll target above the title by the course bar's height,
+				// so a tapped course lands just below the pinned bar.
+				Color.clear
+					.frame(height: courseBarHeight)
+					.offset(y: -courseBarHeight)
+					.id(section.id)
+			}
+
+			dishGrid(section.dishes)
+		}
+		.padding(.horizontal, Spacing.large)
+		.padding(.top, Spacing.xxxLarge)
+		.onGeometryChange(for: CGFloat.self) { proxy in
+			proxy.frame(in: .scrollView).minY
+		} action: { newValue in
+			sectionTops[section.id] = newValue
+		}
+	}
+
+	/// Two columns of tiles. A course with an odd count shows its last dish
+	/// wide, so no card sits alone in a row.
+	private func dishGrid(_ dishes: [MenuDish]) -> some View {
+		let pairedCount = dishes.count.isMultiple(of: 2) ? dishes.count : dishes.count - 1
+		return VStack(spacing: Spacing.medium) {
+			LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.medium), GridItem(.flexible())], spacing: Spacing.medium) {
+				ForEach(dishes.prefix(pairedCount)) { dish in
+					DishCard(dish: dish)
+				}
+			}
+			if pairedCount < dishes.count, let last = dishes.last {
+				DishCard(dish: last, layout: .wide)
+			}
+		}
+		.animation(.snappy, value: dishes)
+	}
+
+	// MARK: - Course bar
+
+	private var showsCourseBar: Bool {
+		viewModel.searchText.isEmpty && viewModel.sections.count > 1
+	}
+
+	/// The course whose title has passed under the pinned bar most recently,
+	/// or the last course once the menu is scrolled to its end.
+	private var currentCourse: MenuSection.ID {
+		if contentBottom <= viewportHeight + 1, let last = viewModel.sections.last {
+			return last.id
+		}
+		let threshold = topInset + courseBarHeight + Spacing.large
+		let passed = viewModel.sections.filter { (sectionTops[$0.id] ?? .infinity) <= threshold }
+		return passed.last?.id ?? viewModel.sections.first?.id ?? ""
+	}
+
+	private func courseBar(_ proxy: ScrollViewProxy) -> some View {
+		SegmentedBar(
+			options: viewModel.sections.map { .init(id: $0.id, title: $0.title) },
+			selection: Binding(
+				get: { currentCourse },
+				set: { course in
+					withAnimation(reduceMotion ? nil : .smooth) {
+						proxy.scrollTo(course, anchor: .top)
+					}
+				}
+			),
+			accessibilityLabel: String(localized: "Courses")
+		)
+		.padding(.horizontal, Spacing.large)
+		.padding(.vertical, Spacing.small)
+	}
+
+	// MARK: - Toolbar
+
+	@ToolbarContentBuilder
+	private var toolbar: some ToolbarContent {
+		// The wordmark is dark green, so it sits on the light "strong" glass
+		// rather than the bar's own glass, which darkens over the photo.
+		if #available(iOS 26.0, *) {
+			ToolbarItem(placement: .topBarLeading) { logo }
+				.sharedBackgroundVisibility(.hidden)
+		} else {
+			ToolbarItem(placement: .topBarLeading) { logo }
+		}
+		ToolbarItem(placement: .topBarTrailing) {
+			NavigationLink(value: Route.profile) {
+				Avatar(initials: accounts.account?.initials, size: 36)
+			}
+			.accessibilityLabel(Text("Profile"))
+		}
+	}
+
+	/// An explicit width: without one, iOS 26 fits a toolbar image into a
+	/// square and the wordmark shrinks to a dot. The capsule is opaque cream:
+	/// glass darkens over the photo, and the wordmark is dark green.
+	private var logo: some View {
+		Image("littleLemonBanner")
+			.resizable()
+			.scaledToFit()
+			.frame(width: 112, height: 24)
+			.padding(.horizontal, Spacing.medium)
+			.padding(.vertical, Spacing.small + 2)
+			.background(Color(light: 0xFFFDF8, dark: 0xFFFDF8).opacity(0.94), in: Capsule())
+			.overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
+			.shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+			.accessibilityLabel(Text(verbatim: "Little Lemon"))
+	}
+
+	private var greeting: String {
+		MenuHero.greeting(for: .now, firstName: accounts.account?.firstName)
+	}
+}
+
+/// The person's initials in lemon on olive, or a person symbol for a guest.
+struct Avatar: View {
+	let initials: String?
+	var size: CGFloat = 36
+
+	var body: some View {
+		Group {
+			if let initials {
+				Text(verbatim: initials)
+					.font(size > 60 ? .sectionTitle : .secondaryBold)
+					.foregroundStyle(Color.lemon)
+			} else {
+				Image(systemName: "person.fill")
+					.font(.system(size: size * 0.45, weight: .semibold))
+					.foregroundStyle(Color.lemon)
+			}
+		}
+		.frame(width: size, height: size)
+		.background(Color.brand.gradient, in: Circle())
+		.accessibilityHidden(true)
+	}
+}

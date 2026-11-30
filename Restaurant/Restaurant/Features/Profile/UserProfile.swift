@@ -5,8 +5,7 @@ struct UserProfile: View {
 	@Environment(AccountStore.self) private var accounts
 
 	var body: some View {
-		NavigationStack {
-			VStack(spacing: Spacing.xLarge) {
+		VStack(spacing: Spacing.xLarge) {
 				if let account = accounts.account {
 					VStack(spacing: Spacing.medium) {
 						Text(account.initials)
@@ -32,6 +31,5 @@ struct UserProfile: View {
 			.frame(maxWidth: .infinity)
 			.background(GoldenHourBackground())
 			.navigationTitle("Profile")
-		}
 	}
 }

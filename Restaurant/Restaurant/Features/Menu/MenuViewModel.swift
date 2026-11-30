@@ -56,6 +56,43 @@ final class MenuViewModel {
 			|| dish.title.range(of: searchText, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) != nil
 	}
 
+	/// The matching dishes grouped by course, in menu order, the way a
+	/// printed menu lists them. Dishes without a course come last.
+	var sections: [MenuSection] {
+		let matching = filteredDishes
+		var result = categories.compactMap { category -> MenuSection? in
+			let dishes = matching.filter { $0.category == category }
+			return dishes.isEmpty ? nil : MenuSection(id: category, title: Self.title(forCategory: category), dishes: dishes)
+		}
+		let uncategorized = matching.filter { $0.category.isEmpty }
+		if !uncategorized.isEmpty {
+			result.append(MenuSection(id: "other", title: String(localized: "More dishes"), dishes: uncategorized))
+		}
+		return result
+	}
+
+	/// Up to two dishes from the other courses, suggested on a dish's screen.
+	func pairings(for dish: MenuDish) -> [MenuDish] {
+		categories
+			.filter { $0 != dish.category }
+			.compactMap { category in dishes.first { $0.category == category } }
+			.prefix(2)
+			.map { $0 }
+	}
+
+	/// The course's name as the menu shows it, translated.
+	static func title(forCategory category: String) -> String {
+		switch category {
+		case "starters": String(localized: "Starters")
+		case "mains": String(localized: "Mains")
+		case "desserts": String(localized: "Desserts")
+		case "drinks": String(localized: "Drinks")
+		case "sides": String(localized: "Sides")
+		case "specials": String(localized: "Specials")
+		default: category.capitalized
+		}
+	}
+
 	/// Cancels an in-flight menu download, e.g. when the menu screen goes away.
 	func cancelLoading() {
 		loadTask?.cancel()

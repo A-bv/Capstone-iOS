@@ -1,0 +1,84 @@
+import SwiftUI
+
+/// The top of the menu: the restaurant's own photo running under the status
+/// bar, with the greeting. The photo moves at under half the scroll speed, so
+/// the page feels layered, and stretches when the menu is pulled down.
+struct MenuHero: View {
+	/// The height of the status and navigation bars, which the photo runs under.
+	let topInset: CGFloat
+	let greeting: String
+
+	@State private var minY: CGFloat = 0
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+	private let height: CGFloat = 340
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			Spacer(minLength: topInset + 96)
+			Text("Mediterranean · Chicago")
+				.eyebrowStyle(.white.opacity(0.85))
+			Text(verbatim: greeting)
+				.font(.display)
+				.foregroundStyle(.white)
+				.shadow(color: .black.opacity(0.45), radius: 10)
+				.fixedSize(horizontal: false, vertical: true)
+				.accessibilityAddTraits(.isHeader)
+			Text("Family recipes, served with a modern twist.")
+				.font(.secondary)
+				.foregroundStyle(.white.opacity(0.92))
+				.fixedSize(horizontal: false, vertical: true)
+		}
+		.padding(.horizontal, Spacing.xLarge)
+		.padding(.bottom, Spacing.xxLarge + Spacing.large)
+		.frame(maxWidth: .infinity, minHeight: height + topInset, alignment: .bottomLeading)
+		.background { photo }
+		.clipShape(UnevenRoundedRectangle(bottomLeadingRadius: CornerRadius.sheet, bottomTrailingRadius: CornerRadius.sheet, style: .continuous))
+		.padding(.top, -topInset)
+		.onGeometryChange(for: CGFloat.self) { proxy in
+			proxy.frame(in: .scrollView).minY
+		} action: { newValue in
+			minY = newValue
+		}
+	}
+
+	private var photo: some View {
+		GeometryReader { proxy in
+			Image("MenuHeaderImage")
+				.resizable()
+				.scaledToFill()
+				.frame(width: proxy.size.width, height: proxy.size.height + stretch)
+				.offset(y: parallaxOffset - stretch)
+				.overlay { HeroScrim(textStart: 0.58).offset(y: -stretch) }
+				.clipped()
+		}
+		.accessibilityHidden(true)
+	}
+
+	/// How far the menu is pulled down past its top.
+	private var stretch: CGFloat {
+		max(0, minY + topInset)
+	}
+
+	/// Scrolling up moves the photo down at 45% of the scroll speed.
+	private var parallaxOffset: CGFloat {
+		guard !reduceMotion else { return 0 }
+		return max(0, -(minY + topInset)) * 0.45
+	}
+}
+
+extension MenuHero {
+	/// "Buongiorno", "Buon pomeriggio" or "Buonasera", by the time of day, with
+	/// the first name when the person gave one. Kept in Italian on purpose:
+	/// it's the restaurant's voice in every language.
+	static func greeting(for date: Date, firstName: String?, calendar: Calendar = .current) -> String {
+		let hour = calendar.component(.hour, from: date)
+		let salute = switch hour {
+		case 5..<12: "Buongiorno"
+		case 12..<17: "Buon pomeriggio"
+		default: "Buonasera"
+		}
+		guard let firstName, !firstName.isEmpty else { return salute }
+		return "\(salute), \(firstName)"
+	}
+}

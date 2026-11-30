@@ -32,11 +32,14 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(signUp.isEnabled, "Continue should enable once the form is valid")
 		signUp.tap()
 
-		// Signing up swaps the root to the tabbed home.
-		XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 10))
+		// Signing up opens the menu, which reaches the profile from the avatar
+		// in the navigation bar instead of a tab bar.
+		let profile = app.navigationBars.buttons["Profile"]
+		XCTAssertTrue(profile.waitForExistence(timeout: 10))
+		XCTAssertFalse(app.tabBars.firstMatch.exists, "The menu has no tab bar")
 
 		// The profile shows the account we just created.
-		app.tabBars.buttons["Profile"].tap()
+		profile.tap()
 		XCTAssertTrue(app.staticTexts["jane@example.com"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
 	}

@@ -1,0 +1,36 @@
+import SwiftUI
+
+/// The app once the person is in: one navigation stack rooted on the menu,
+/// with no tab bar. Every screen is reached by pushing a `Route`.
+struct MainStack: View {
+	@Environment(Router.self) private var router
+	@State private var menu: MenuViewModel
+
+	init(menu: MenuViewModel) {
+		_menu = State(initialValue: menu)
+	}
+
+	var body: some View {
+		@Bindable var router = router
+		NavigationStack(path: $router.path) {
+			MenuView(viewModel: menu)
+				.navigationDestination(for: Route.self) { route in
+					destination(for: route)
+				}
+		}
+	}
+
+	@ViewBuilder
+	private func destination(for route: Route) -> some View {
+		switch route {
+		case .dish(let dish):
+			MenuItemDetailView(dish: dish)
+		case .profile:
+			UserProfile()
+		case .legal(let page):
+			LegalView(page: page)
+		case .cart, .address, .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
+			ContentUnavailableView("Coming soon", systemImage: "hourglass")
+		}
+	}
+}
