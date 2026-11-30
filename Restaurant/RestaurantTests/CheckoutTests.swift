@@ -1,0 +1,164 @@
+import Foundation
+import Testing
+@testable import Restaurant
+
+@MainActor
+struct CheckoutTests {
+	private let defaults: UserDefaults
+	private let bruschetta = MenuDish(id: "Bruschetta", title: "Bruschetta", price: "10", description: "", imageURL: nil, category: "starters")
+	private let pasta = MenuDish(id: "Pasta", title: "Pasta", price: "10", description: "", imageURL: nil, category: "mains")
+
+	init() {
+		let suite = "CheckoutTests-\(UUID().uuidString)"
+		defaults = UserDefaults(suiteName: suite)!
+		defaults.removePersistentDomain(forName: suite)
+	}
+
+	// MARK: - Addresses
+
+	@Test func aNewAddressBecomesTheOneToDeliverTo() {
+		let book = AddressBook(defaults: defaults)
+		let home = DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago")
+		let work = DeliveryAddress(label: "Work", street: "120 Olive St", details: "", city: "Chicago")
+		book.add(home)
+		book.add(work)
+
+		#expect(book.selected == work)
+		book.select(home.id)
+		#expect(book.selected == home)
+		#expect(home.summary == "742 Lemon Grove Ave, Apt 4B")
+	}
+
+	@Test func anIncompleteAddressIsNotSaved() {
+		let book = AddressBook(defaults: defaults)
+		book.add(DeliveryAddress(label: "Home", street: " ", details: "", city: "Chicago"))
+		#expect(book.addresses.isEmpty)
+	}
+
+	@Test func addressesAndTheNoteSurviveARelaunch() {
+		let book = AddressBook(defaults: defaults)
+		book.add(DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "", city: "Chicago"))
+		book.courierNote = "Ring twice"
+
+		let relaunched = AddressBook(defaults: defaults)
+		#expect(relaunched.addresses.count == 1)
+		#expect(relaunched.courierNote == "Ring twice")
+	}
+
+	@Test func removingTheChosenAddressFallsBackToAnother() {
+		let book = AddressBook(defaults: defaults)
+		let home = DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago")
+		let work = DeliveryAddress(label: "Work", street: "2 B St", details: "", city: "Chicago")
+		book.add(home)
+		book.add(work)
+		book.remove(work.id)
+		#expect(book.selected == home)
+	}
+
+	// MARK: - Payment
+
+	@Test func simulatedPaymentReturnsAReceiptForTheAmount() async throws {
+		let receipt = try await SimulatedPaymentService(delay: .zero).charge(Decimal(string: "27.99")!, with: .card)
+		#expect(receipt.amount == Decimal(string: "27.99"))
+		#expect(receipt.method == .card)
+	}
+
+	// MARK: - Tracking
+
+	@Test func aPlacedOrderStartsConfirmedAndWalksEveryStep() {
+		let tracker = makeTracker()
+		let order = place(on: tracker)
+
+		#expect(tracker.order(order.id)?.status == .confirmed)
+		for expected in [OrderStatus.preparing, .onTheWay, .delivered] {
+			tracker.advance(order.id)
+			#expect(tracker.order(order.id)?.status == expected)
+		}
+		tracker.advance(order.id)
+		#expect(tracker.order(order.id)?.status == .delivered, "A delivered order stays delivered")
+		#expect(tracker.activeOrder == nil)
+	}
+
+	@Test func anOrderCanBeCancelledOnlyBeforeTheKitchenStarts() {
+		let tracker = makeTracker()
+		let order = place(on: tracker)
+		#expect(tracker.canCancel(order.id))
+
+		tracker.advance(order.id)
+		#expect(!tracker.canCancel(order.id))
+		tracker.cancel(order.id)
+		#expect(tracker.order(order.id)?.isCancelled == false)
+	}
+
+	@Test func historySurvivesARelaunchNewestFirst() {
+		let tracker = makeTracker()
+		let first = place(on: tracker)
+		let second = place(on: tracker)
+
+		let relaunched = makeTracker()
+		#expect(relaunched.orders.map(\.id) == [second.id, first.id])
+	}
+
+	@Test func theLiveActivityFollowsTheOrder() {
+		let tracker = makeTracker()
+		let presenter = ActivitySpy()
+		tracker.activityPresenter = presenter
+		let order = place(on: tracker)
+		(0..<3).forEach { _ in tracker.advance(order.id) }
+
+		#expect(presenter.events == ["start", "update", "update", "end"])
+	}
+
+	@Test func pickupNamesItsLastStepsDifferently() {
+		// Compared to the delivery names rather than to English text, so the
+		// test passes whatever the simulator's language.
+		#expect(OrderStatus.onTheWay.title(for: .pickup) != OrderStatus.onTheWay.title(for: .delivery))
+		#expect(OrderStatus.delivered.title(for: .pickup) != OrderStatus.delivered.title(for: .delivery))
+		#expect(OrderStatus.confirmed.title(for: .pickup) == OrderStatus.confirmed.title(for: .delivery))
+	}
+
+	// MARK: - Feedback
+
+	@Test func feedbackIsKeptOncePerOrder() {
+		let store = FeedbackStore(defaults: defaults)
+		let id = UUID()
+		store.submit(Feedback(orderID: id, rating: 4, highlights: [.taste], note: "", date: .now))
+		store.submit(Feedback(orderID: id, rating: 5, highlights: [], note: "Lovely", date: .now))
+
+		#expect(store.entries.count == 1)
+		#expect(store.entries.first?.rating == 5)
+		#expect(FeedbackStore(defaults: defaults).hasFeedback(for: id))
+	}
+
+	@Test func aRatingOutsideOneToFiveIsIgnored() {
+		let store = FeedbackStore(defaults: defaults)
+		store.submit(Feedback(orderID: UUID(), rating: 0, highlights: [], note: "", date: .now))
+		#expect(store.entries.isEmpty)
+	}
+
+	// MARK: - Helpers
+
+	private func makeTracker() -> OrderTracker {
+		OrderTracker(defaults: defaults, autoAdvance: false)
+	}
+
+	@discardableResult
+	private func place(on tracker: OrderTracker) -> PlacedOrder {
+		let lines = [OrderLine(dish: bruschetta, quantity: 1), OrderLine(dish: pasta, quantity: 1)]
+		return tracker.place(
+			lines: lines,
+			pricing: OrderPricing(subtotal: 20, fulfillment: .delivery, tip: .fifteen),
+			fulfillment: .delivery,
+			address: "742 Lemon Grove Ave",
+			paymentMethod: .applePay
+		)
+	}
+}
+
+@MainActor
+private final class ActivitySpy: OrderActivityPresenting {
+	private(set) var events: [String] = []
+	func start(_ order: PlacedOrder) { events.append("start") }
+	func update(_ order: PlacedOrder) { events.append("update") }
+	func end(_ order: PlacedOrder) { events.append("end") }
+}

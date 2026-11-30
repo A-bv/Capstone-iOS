@@ -29,7 +29,7 @@ enum TipChoice: String, Codable, CaseIterable, Identifiable {
 
 /// The lines of a receipt. A pure value computed from the subtotal and the
 /// checkout choices, so every total in the app is tested in one place.
-struct OrderPricing: Codable, Equatable {
+struct OrderPricing: Codable, Hashable {
 	/// Example values for this demo; a real restaurant sets its own.
 	enum Policy {
 		static let deliveryFee = Decimal(string: "2.99")!
