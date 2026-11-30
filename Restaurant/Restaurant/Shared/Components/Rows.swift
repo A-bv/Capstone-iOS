@@ -94,21 +94,25 @@ struct MenuLine<Leading: View, Trailing: View>: View {
 	@ViewBuilder var trailing: Trailing
 
 	var body: some View {
-		HStack(alignment: .lastTextBaseline, spacing: Spacing.medium) {
+		// The name, dots and price share a baseline; a thumbnail or button on
+		// either side is centred on them, and stays its own VoiceOver element.
+		HStack(spacing: Spacing.medium) {
 			leading
-			Text(title)
-				.font(titleFont)
-				.foregroundStyle(Color.ink)
-				.layoutPriority(1)
-			DottedLeader()
-			Text(price)
-				.font(.body17Bold)
-				.monospacedDigit()
-				.foregroundStyle(Color.ink)
-				.layoutPriority(1)
+			HStack(alignment: .lastTextBaseline, spacing: Spacing.medium) {
+				Text(title)
+					.font(titleFont)
+					.foregroundStyle(Color.ink)
+					.layoutPriority(1)
+				DottedLeader()
+				Text(price)
+					.font(.body17Bold)
+					.monospacedDigit()
+					.foregroundStyle(Color.ink)
+					.layoutPriority(1)
+			}
+			.accessibilityElement(children: .combine)
 			trailing
 		}
-		.accessibilityElement(children: .combine)
 	}
 }
 

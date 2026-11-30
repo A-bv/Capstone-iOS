@@ -24,7 +24,7 @@ struct MainStack: View {
 	private func destination(for route: Route) -> some View {
 		switch route {
 		case .dish(let dish):
-			MenuItemDetailView(dish: dish)
+			DishDetailView(dish: dish, pairings: menu.pairings(for: dish))
 		case .profile:
 			UserProfile()
 		case .legal(let page):
