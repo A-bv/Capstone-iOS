@@ -35,11 +35,13 @@ struct MainStack: View {
 				payment: app.paymentService,
 				router: app.router
 			))
+		case .address:
+			AddressView()
 		case .profile:
 			UserProfile()
 		case .legal(let page):
 			LegalView(page: page)
-		case .address, .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
+		case .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
 			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		}
 	}

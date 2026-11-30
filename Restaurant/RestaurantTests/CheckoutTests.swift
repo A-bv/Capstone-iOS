@@ -45,6 +45,15 @@ struct CheckoutTests {
 		#expect(relaunched.courierNote == "Ring twice")
 	}
 
+	@Test(arguments: [
+		("225 S Wacker Dr, Chicago", "Chicago", "225 S Wacker Dr"),
+		("225 S Wacker Dr", "Chicago", "225 S Wacker Dr"),
+		("1 Rue de Rivoli, Paris", "", "1 Rue de Rivoli, Paris"),
+	])
+	func aFoundAddressKeepsTheCityOutOfTheStreet(shortAddress: String, city: String, street: String) {
+		#expect(CurrentAddressFinder.street(from: shortAddress, city: city) == street)
+	}
+
 	@Test func removingTheChosenAddressFallsBackToAnother() {
 		let book = AddressBook(defaults: defaults)
 		let home = DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago")
