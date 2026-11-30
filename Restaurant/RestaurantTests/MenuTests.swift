@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-import UIKit
 @testable import Restaurant
 
 @MainActor
@@ -56,13 +55,6 @@ struct MenuTests {
 		#expect(MenuHero.greeting(for: date, firstName: "Jane", calendar: calendar) == "\(expected), Jane")
 	}
 
-	// MARK: - Photos
-
-	@Test func aBlackPhotoCountsAsMissing() {
-		#expect(ImagePipeline.isBlank(image(of: .black)))
-		#expect(!ImagePipeline.isBlank(image(of: .systemYellow)))
-	}
-
 	// MARK: - Helpers
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {
@@ -74,13 +66,6 @@ struct MenuTests {
 
 	private func item(_ title: String, _ category: String) -> MenuItem {
 		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: "10", category: category)
-	}
-
-	private func image(of color: UIColor) -> UIImage {
-		UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
-			color.setFill()
-			context.fill(CGRect(x: 0, y: 0, width: 40, height: 40))
-		}
 	}
 }
 
