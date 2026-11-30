@@ -7,6 +7,7 @@ struct MenuView: View {
 	@Bindable var viewModel: MenuViewModel
 
 	@Environment(AccountStore.self) private var accounts
+	@Environment(OrderStore.self) private var order
 
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 0
@@ -46,7 +47,7 @@ struct MenuView: View {
 							contentBottom = newValue
 						}
 				}
-				.padding(.bottom, 140)
+				.padding(.bottom, Spacing.xxLarge)
 			}
 			.scrollDismissesKeyboard(.immediately)
 			.refreshable { await viewModel.loadMenu() }
@@ -61,6 +62,13 @@ struct MenuView: View {
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbarBackground(.hidden, for: .navigationBar)
 		.toolbar { toolbar }
+		.safeAreaInset(edge: .bottom) {
+			if !order.isEmpty {
+				orderPill
+					.transition(.move(edge: .bottom).combined(with: .opacity))
+			}
+		}
+		.animation(reduceMotion ? nil : .snappy, value: order.isEmpty)
 		.onAppear { viewModel.getMenuData() }
 		.onDisappear { viewModel.cancelLoading() }
 	}
@@ -177,6 +185,22 @@ struct MenuView: View {
 		)
 		.padding(.horizontal, Spacing.large)
 		.padding(.vertical, Spacing.small)
+	}
+
+	// MARK: - Order pill
+
+	/// Replaces the tab bar: the order so far, and the way to the cart.
+	private var orderPill: some View {
+		OrderPill(
+			caption: Text("^[\(order.itemCount) item](inflect: true)"),
+			amount: Money.format(order.subtotal)
+		) {
+			NavigationLink(value: Route.cart) {
+				Text("View order")
+			}
+			.buttonStyle(.primary)
+			.frame(maxWidth: 200)
+		}
 	}
 
 	// MARK: - Toolbar

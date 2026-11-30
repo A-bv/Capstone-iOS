@@ -3,6 +3,7 @@ import SwiftUI
 /// The app once the person is in: one navigation stack rooted on the menu,
 /// with no tab bar. Every screen is reached by pushing a `Route`.
 struct MainStack: View {
+	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
 	@State private var menu: MenuViewModel
 
@@ -25,11 +26,20 @@ struct MainStack: View {
 		switch route {
 		case .dish(let dish):
 			DishDetailView(dish: dish, pairings: menu.pairings(for: dish))
+		case .cart:
+			CartView(checkout: CheckoutViewModel(
+				order: app.order,
+				addresses: app.addresses,
+				accounts: app.account,
+				tracker: app.tracker,
+				payment: app.paymentService,
+				router: app.router
+			))
 		case .profile:
 			UserProfile()
 		case .legal(let page):
 			LegalView(page: page)
-		case .cart, .address, .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
+		case .address, .confirmation, .tracking, .rate, .editDetails, .paymentMethods, .orders, .about:
 			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		}
 	}

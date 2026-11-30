@@ -1,0 +1,78 @@
+import SwiftUI
+
+extension PaymentMethod {
+	var title: String {
+		switch self {
+		case .applePay: String(localized: "Apple Pay")
+		// The demo card: Stripe's test number, so nobody mistakes it for a real one.
+		case .card: String(localized: "Visa •••• 4242")
+		}
+	}
+
+	var subtitle: String {
+		switch self {
+		case .applePay: String(localized: "Pay with Face ID")
+		case .card: String(localized: "Demo card · expires 08/28")
+		}
+	}
+
+	var systemImage: String {
+		switch self {
+		case .applePay: "apple.logo"
+		case .card: "creditcard.fill"
+		}
+	}
+
+	var tint: Color {
+		switch self {
+		case .applePay: .black
+		case .card: .brand
+		}
+	}
+}
+
+/// A payment method with a radio mark, for the cart and the profile.
+struct PaymentMethodRow: View {
+	let method: PaymentMethod
+	let isSelected: Bool
+
+	var body: some View {
+		HStack(spacing: Spacing.medium) {
+			IconTile(systemName: method.systemImage, tint: method.tint)
+			VStack(alignment: .leading, spacing: 2) {
+				Text(verbatim: method.title)
+					.font(.body17Semibold)
+					.foregroundStyle(Color.ink)
+				Text(verbatim: method.subtitle)
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+			}
+			.frame(maxWidth: .infinity, alignment: .leading)
+			RadioMark(isOn: isSelected)
+		}
+		.padding(Spacing.medium)
+		.contentShape(Rectangle())
+		.accessibilityElement(children: .combine)
+		.accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+	}
+}
+
+/// The round mark of a choice in a list: a ring, filled when chosen.
+struct RadioMark: View {
+	let isOn: Bool
+
+	var body: some View {
+		ZStack {
+			Circle()
+				.strokeBorder(isOn ? Color.brand : Color.ink.opacity(0.25), lineWidth: 2)
+			Circle()
+				.fill(Color.brand)
+				.padding(5)
+				.scaleEffect(isOn ? 1 : 0.2)
+				.opacity(isOn ? 1 : 0)
+		}
+		.frame(width: 24, height: 24)
+		.animation(.snappy, value: isOn)
+		.accessibilityHidden(true)
+	}
+}

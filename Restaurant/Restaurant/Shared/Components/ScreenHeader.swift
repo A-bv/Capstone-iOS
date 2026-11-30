@@ -1,0 +1,54 @@
+import SwiftUI
+
+/// A screen's title in the menu serif, at the top of its content. Once it has
+/// scrolled under the navigation bar, the bar shows it instead (see
+/// `barTitle(_:isShown:)`), so the screen always says where the person is.
+struct ScreenHeader: View {
+	let title: LocalizedStringKey
+	var subtitle: LocalizedStringKey?
+	@Binding var isScrolledAway: Bool
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: Spacing.xSmall) {
+			Text(title)
+				.font(.display)
+				.foregroundStyle(Color.ink)
+				.fixedSize(horizontal: false, vertical: true)
+				.accessibilityAddTraits(.isHeader)
+			if let subtitle {
+				Text(subtitle)
+					.font(.body17)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+			}
+		}
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.padding(.horizontal, Spacing.xSmall)
+		// In the scroll view's coordinates the content's top is 0 at rest, so
+		// the title has gone under the bar once its bottom is above 0.
+		.onGeometryChange(for: Bool.self) { proxy in
+			proxy.frame(in: .scrollView).maxY < 0
+		} action: { newValue in
+			isScrolledAway = newValue
+		}
+	}
+}
+
+extension View {
+	/// The screen's title in the navigation bar, shown only once the serif
+	/// title at the top of the content has scrolled away.
+	func barTitle(_ title: LocalizedStringKey, isShown: Bool) -> some View {
+		navigationTitle(Text(title))
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				ToolbarItem(placement: .principal) {
+					Text(title)
+						.font(.body17Bold)
+						.foregroundStyle(Color.ink)
+						.opacity(isShown ? 1 : 0)
+						.animation(.easeOut(duration: 0.15), value: isShown)
+						.accessibilityHidden(!isShown)
+				}
+			}
+	}
+}

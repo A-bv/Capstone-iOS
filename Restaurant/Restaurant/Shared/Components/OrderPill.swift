@@ -5,14 +5,14 @@ import SwiftUI
 /// tab bar. The trailing view is the action, so the caller decides whether it
 /// is a button or a navigation link.
 struct OrderPill<Trailing: View>: View {
-	let caption: String
+	let caption: Text
 	let amount: String
 	@ViewBuilder var trailing: Trailing
 
 	var body: some View {
 		HStack(spacing: Spacing.medium) {
 			VStack(alignment: .leading, spacing: 2) {
-				Text(caption)
+				caption
 					.font(.eyebrow)
 					.tracking(1.2)
 					.textCase(.uppercase)
@@ -40,7 +40,7 @@ struct OrderPill<Trailing: View>: View {
 }
 
 #Preview {
-	OrderPill(caption: "2 items", amount: "$20.00") {
+	OrderPill(caption: Text(verbatim: "2 items"), amount: "$20.00") {
 		Button("View order") {}
 			.buttonStyle(.primary)
 	}

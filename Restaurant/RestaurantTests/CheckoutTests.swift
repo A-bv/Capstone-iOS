@@ -63,6 +63,62 @@ struct CheckoutTests {
 		#expect(receipt.method == .card)
 	}
 
+	// MARK: - Paying
+
+	@Test func whatStandsInTheWayOfPaying() {
+		let checkout = makeCheckout()
+		#expect(checkout.viewModel.blocker == .emptyOrder)
+
+		checkout.order.add(bruschetta)
+		#expect(checkout.viewModel.blocker == .needsAddress)
+
+		checkout.order.fulfillment = .pickup
+		#expect(checkout.viewModel.blocker == .needsContact, "Pickup needs no address")
+
+		checkout.accounts.signUp(email: "jane@example.com", phone: "3125550142")
+		#expect(checkout.viewModel.blocker == nil)
+	}
+
+	@Test func payingPlacesTheOrderAndOpensItsConfirmation() async throws {
+		let checkout = makeCheckout(signedIn: true, address: true)
+		checkout.order.add(bruschetta, quantity: 2)
+		let total = checkout.order.pricing.total
+
+		let placed = try #require(await checkout.viewModel.pay())
+
+		#expect(placed.pricing.total == total)
+		#expect(placed.address == "742 Lemon Grove Ave, Apt 4B")
+		#expect(checkout.tracker.orders.map(\.id) == [placed.id])
+		#expect(checkout.order.isEmpty)
+		#expect(checkout.router.path == [.confirmation(placed.id)])
+	}
+
+	@Test func aPickupOrderHasNoAddress() async throws {
+		let checkout = makeCheckout(signedIn: true, address: true)
+		checkout.order.add(pasta)
+		checkout.order.fulfillment = .pickup
+
+		let placed = try #require(await checkout.viewModel.pay())
+		#expect(placed.address == nil)
+	}
+
+	@Test func aDeclinedPaymentKeepsTheOrder() async {
+		let checkout = makeCheckout(signedIn: true, address: true, declines: true)
+		checkout.order.add(bruschetta)
+
+		#expect(await checkout.viewModel.pay() == nil)
+		#expect(checkout.viewModel.failureMessage != nil)
+		#expect(checkout.order.itemCount == 1)
+		#expect(checkout.tracker.orders.isEmpty)
+		#expect(checkout.router.path.isEmpty)
+	}
+
+	@Test func withoutApplePayTheCardIsChosen() {
+		let checkout = makeCheckout(canUseApplePay: false)
+		#expect(checkout.viewModel.paymentMethods == [.card])
+		#expect(checkout.order.paymentMethod == .card)
+	}
+
 	// MARK: - Tracking
 
 	@Test func aPlacedOrderStartsConfirmedAndWalksEveryStep() {
@@ -138,6 +194,38 @@ struct CheckoutTests {
 
 	// MARK: - Helpers
 
+	private struct Checkout {
+		let viewModel: CheckoutViewModel
+		let order: OrderStore
+		let accounts: AccountStore
+		let tracker: OrderTracker
+		let router: Router
+	}
+
+	private func makeCheckout(signedIn: Bool = false, address: Bool = false, declines: Bool = false, canUseApplePay: Bool = true) -> Checkout {
+		let order = OrderStore()
+		let addresses = AddressBook(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults)
+		let tracker = makeTracker()
+		let router = Router()
+		if signedIn {
+			accounts.signUp(email: "jane@example.com", phone: "3125550142")
+		}
+		if address {
+			addresses.add(DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago"))
+		}
+		let viewModel = CheckoutViewModel(
+			order: order,
+			addresses: addresses,
+			accounts: accounts,
+			tracker: tracker,
+			payment: StubPayment(declines: declines),
+			router: router,
+			canUseApplePay: canUseApplePay
+		)
+		return Checkout(viewModel: viewModel, order: order, accounts: accounts, tracker: tracker, router: router)
+	}
+
 	private func makeTracker() -> OrderTracker {
 		OrderTracker(defaults: defaults, autoAdvance: false)
 	}
@@ -152,6 +240,16 @@ struct CheckoutTests {
 			address: "742 Lemon Grove Ave",
 			paymentMethod: .applePay
 		)
+	}
+}
+
+/// Pays at once, or declines, without waiting like the simulated service.
+private struct StubPayment: PaymentService {
+	let declines: Bool
+
+	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
+		if declines { throw PaymentError.declined }
+		return PaymentReceipt(id: "test", amount: amount, method: method, date: .now)
 	}
 }
 
