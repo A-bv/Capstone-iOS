@@ -2,24 +2,20 @@ import SwiftUI
 
 @main
 struct RestaurantApp: App {
-	@AppStorage(keyIsLoggedIn) private var isLoggedIn = false
+	@State private var model: AppModel
 
 	init() {
 		// UI tests pass this flag to start from a clean, logged-out state.
-		if ProcessInfo.processInfo.arguments.contains("--uitesting-reset") {
-			[keyFirstName, keyLastName, keyEmail, keyIsLoggedIn].forEach {
-				UserDefaults.standard.removeObject(forKey: $0)
-			}
+		if ProcessInfo.processInfo.arguments.contains("--uitesting-reset"), let domain = Bundle.main.bundleIdentifier {
+			UserDefaults.standard.removePersistentDomain(forName: domain)
 		}
+		_model = State(initialValue: AppModel())
 	}
 
 	var body: some Scene {
 		WindowGroup {
-			if isLoggedIn {
-				Home()
-			} else {
-				Onboarding()
-			}
+			RootView()
+				.appEnvironment(model)
 		}
 	}
 }

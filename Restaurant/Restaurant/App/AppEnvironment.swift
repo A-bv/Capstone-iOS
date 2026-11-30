@@ -1,0 +1,15 @@
+import SwiftUI
+
+extension View {
+	/// Puts the app's stores and services in the environment, so any screen
+	/// reads what it needs with `@Environment` and tests can swap them.
+	func appEnvironment(_ model: AppModel) -> some View {
+		environment(model)
+			.environment(model.account)
+			.environment(model.order)
+			.environment(model.addresses)
+			.environment(model.tracker)
+			.environment(model.feedback)
+			.environment(model.router)
+	}
+}

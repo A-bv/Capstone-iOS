@@ -7,8 +7,16 @@ import Observation
 @Observable
 final class AccountStore {
 	private(set) var account: Account?
+	/// Set by "Just browsing": the menu opens without an account, and the
+	/// details are asked for at payment. Not saved, so a relaunch asks again.
+	private(set) var isGuest = false
 
 	var isSignedIn: Bool { account != nil }
+	var canBrowse: Bool { isSignedIn || isGuest }
+
+	func continueAsGuest() {
+		isGuest = true
+	}
 
 	private let store: DefaultsStore<Account>
 	private let defaults: UserDefaults
@@ -32,11 +40,13 @@ final class AccountStore {
 	/// kept, since the app has no server to sign back in with.
 	func logOut() {
 		account = nil
+		isGuest = false
 		store.remove()
 	}
 
 	private func save(_ account: Account) {
 		self.account = account
+		isGuest = false
 		store.save(account)
 	}
 

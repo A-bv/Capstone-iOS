@@ -1,0 +1,133 @@
+import SwiftUI
+
+/// The first screen: the restaurant's photo, then two details and you're in.
+/// "Just browsing" opens the menu without an account; the details are asked
+/// for later, at payment.
+struct OnboardingView: View {
+	@Environment(AccountStore.self) private var accounts
+	@State private var viewModel = OnboardingViewModel()
+	@State private var legalPage: LegalPage?
+	@State private var showsSignInInfo = false
+
+	var body: some View {
+		ScrollView {
+			VStack(spacing: 0) {
+				hero
+				form
+					.padding(.top, -CornerRadius.sheet)
+			}
+		}
+		.scrollBounceBehavior(.basedOnSize)
+		.scrollDismissesKeyboard(.interactively)
+		.background(GoldenHourBackground())
+		.ignoresSafeArea(edges: .top)
+		.sheet(item: $legalPage) { page in
+			NavigationStack { LegalView(page: page) }
+				.presentationDetents([.medium, .large])
+		}
+		.alert("Accounts live on this iPhone", isPresented: $showsSignInInfo) {
+			Button("OK", role: .cancel) {}
+		} message: {
+			Text("Little Lemon has no online accounts yet. Sign up again with the same email to keep ordering.")
+		}
+		.sensoryFeedback(.success, trigger: accounts.isSignedIn)
+	}
+
+	/// The photo is the hero's background, so the hero grows with its text at
+	/// large Dynamic Type sizes instead of pushing the text off the photo.
+	private var hero: some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			Spacer(minLength: 200)
+			Text("Mediterranean · Chicago")
+				.eyebrowStyle(.white.opacity(0.85))
+			Text("Family recipes, delivered.")
+				.font(.display)
+				.foregroundStyle(.white)
+				.shadow(color: .black.opacity(0.45), radius: 10)
+				.fixedSize(horizontal: false, vertical: true)
+				.accessibilityAddTraits(.isHeader)
+		}
+		.padding(.horizontal, Spacing.xLarge)
+		.padding(.bottom, CornerRadius.sheet + Spacing.xLarge)
+		.frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
+		.background {
+			Image("MenuHeaderImage")
+				.resizable()
+				.scaledToFill()
+				.overlay { HeroScrim() }
+				.accessibilityHidden(true)
+		}
+		.clipped()
+		.overlay(alignment: .topLeading) {
+			Image("littleLemonBanner")
+				.resizable()
+				.scaledToFit()
+				.frame(height: 28)
+				.padding(.horizontal, Spacing.large)
+				.padding(.vertical, Spacing.small + 2)
+				.glass(.strong)
+				.padding(.leading, Spacing.large)
+				.padding(.top, 62)
+				.accessibilityLabel(Text(verbatim: "Little Lemon"))
+		}
+	}
+
+	private var form: some View {
+		VStack(alignment: .leading, spacing: Spacing.xLarge) {
+			VStack(alignment: .leading, spacing: 6) {
+				Text("Get started")
+					.font(.sectionTitle)
+					.foregroundStyle(Color.ink)
+					.accessibilityAddTraits(.isHeader)
+				Text("Two details and you're ready to order.")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+			}
+
+			ContactForm(viewModel: viewModel) { viewModel.signUp(with: accounts) }
+
+			Button("Continue") { viewModel.signUp(with: accounts) }
+				.buttonStyle(.primary)
+				.frame(maxWidth: .infinity)
+				.disabled(!viewModel.canContinue)
+
+			HStack {
+				Button("I have an account") { showsSignInInfo = true }
+				Spacer()
+				Button("Just browsing") { accounts.continueAsGuest() }
+			}
+			.font(.body17Semibold)
+			.foregroundStyle(Color.brand)
+			.frame(minHeight: Metrics.minimumTapTarget)
+
+			legalLine
+		}
+		.padding(Spacing.xLarge)
+		.padding(.bottom, Spacing.large)
+		.background {
+			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
+				.fill(Color.groundTop)
+				.shadow(color: .black.opacity(0.18), radius: 24, y: -8)
+				.ignoresSafeArea(edges: .bottom)
+		}
+	}
+
+	/// One sentence with two links, so it wraps as text and translates whole.
+	private var legalLine: some View {
+		Text("By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
+			.font(.secondary)
+			.foregroundStyle(Color.inkSecondary)
+			.tint(Color.brand)
+			.multilineTextAlignment(.center)
+			.frame(maxWidth: .infinity)
+			.environment(\.openURL, OpenURLAction { url in
+				legalPage = LegalPage(rawValue: url.lastPathComponent)
+				return .handled
+			})
+	}
+}
+
+#Preview {
+	OnboardingView()
+		.environment(AccountStore(defaults: UserDefaults(suiteName: "preview")!))
+}

@@ -45,6 +45,25 @@ struct GlassButtonStyle: ButtonStyle {
 	}
 }
 
+/// A secondary action in the content, such as "Get help": text on an opaque
+/// surface with a hairline. Opaque rather than glass, since glass is for what
+/// floats above the content, and so its contrast can be measured.
+struct SurfaceButtonStyle: ButtonStyle {
+	var role: ButtonRole?
+
+	func makeBody(configuration: Configuration) -> some View {
+		configuration.label
+			.font(.body17Bold)
+			.foregroundStyle(role == .destructive ? Color.destructive : Color.ink)
+			.padding(.horizontal, Spacing.xLarge)
+			.frame(maxWidth: .infinity, minHeight: 52)
+			.background(Color.surface, in: Capsule())
+			.overlay(Capsule().strokeBorder(role == .destructive ? Color.destructive.opacity(0.3) : Color.hairline, lineWidth: 1))
+			.contentShape(Capsule())
+			.opacity(configuration.isPressed ? 0.7 : 1)
+	}
+}
+
 /// A 48-point round glass button holding one symbol, such as back or close.
 struct GlassCircleButtonStyle: ButtonStyle {
 	func makeBody(configuration: Configuration) -> some View {
@@ -64,6 +83,11 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
 
 extension ButtonStyle where Self == GlassButtonStyle {
 	static var glassLabel: GlassButtonStyle { GlassButtonStyle() }
+}
+
+extension ButtonStyle where Self == SurfaceButtonStyle {
+	static var surface: SurfaceButtonStyle { SurfaceButtonStyle() }
+	static var destructiveSurface: SurfaceButtonStyle { SurfaceButtonStyle(role: .destructive) }
 }
 
 extension ButtonStyle where Self == GlassCircleButtonStyle {

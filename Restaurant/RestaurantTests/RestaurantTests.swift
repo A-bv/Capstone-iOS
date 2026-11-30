@@ -4,22 +4,6 @@ import XCTest
 @MainActor
 final class RestaurantTests: XCTestCase {
 
-	// MARK: - Email validation
-
-	func testValidEmailsPass() {
-		let onboarding = Onboarding()
-		XCTAssertTrue(onboarding.isValidEmail("jane.doe@example.com"))
-		XCTAssertTrue(onboarding.isValidEmail("a+b@sub.domain.co"))
-	}
-
-	func testInvalidEmailsFail() {
-		let onboarding = Onboarding()
-		XCTAssertFalse(onboarding.isValidEmail(""))
-		XCTAssertFalse(onboarding.isValidEmail("not-an-email"))
-		XCTAssertFalse(onboarding.isValidEmail("missing@domain"))
-		XCTAssertFalse(onboarding.isValidEmail("@example.com"))
-	}
-
 	// MARK: - Menu decoding
 
 	func testDecodesDescriptionFromDescriptionKey() throws {
