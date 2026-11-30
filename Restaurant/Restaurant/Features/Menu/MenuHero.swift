@@ -55,15 +55,18 @@ struct MenuHero: View {
 		.accessibilityHidden(true)
 	}
 
+	// In the scroll view's coordinates the hero's top sits at 0 at rest,
+	// above 0 once scrolled, and below 0 when the menu is pulled down.
+
 	/// How far the menu is pulled down past its top.
 	private var stretch: CGFloat {
-		max(0, minY + topInset)
+		max(0, minY)
 	}
 
 	/// Scrolling up moves the photo down at 45% of the scroll speed.
 	private var parallaxOffset: CGFloat {
 		guard !reduceMotion else { return 0 }
-		return max(0, -(minY + topInset)) * 0.45
+		return max(0, -minY) * 0.45
 	}
 }
 
