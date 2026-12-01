@@ -1,0 +1,44 @@
+import PassKit
+import SwiftUI
+
+/// How the customer pays by default. The choice is the one the cart starts
+/// with, and can still be changed there.
+struct PaymentMethodsView: View {
+	@Environment(OrderStore.self) private var order
+	@State private var isTitleInBar = false
+
+	private let canUseApplePay = PKPaymentAuthorizationController.canMakePayments()
+
+	var body: some View {
+		ScrollView {
+			VStack(alignment: .leading, spacing: Spacing.xLarge) {
+				ScreenHeader(title: "Payment methods", subtitle: "The one chosen is used at checkout.", isScrolledAway: $isTitleInBar)
+
+				GroupCard {
+					ForEach(Array(methods.enumerated()), id: \.element) { index, method in
+						if index > 0 { RowDivider() }
+						Button { order.paymentMethod = method } label: {
+							PaymentMethodRow(method: method, isSelected: order.paymentMethod == method)
+						}
+						.buttonStyle(.plain)
+					}
+				}
+
+				Text("Payment is simulated in this demo: no money moves. A real app would save cards through a payment provider, such as Stripe, rather than on the iPhone.")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+					.padding(.horizontal, Spacing.xSmall)
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.xxLarge)
+		}
+		.background(GoldenHourBackground())
+		.barTitle("Payment methods", isShown: isTitleInBar)
+		.sensoryFeedback(.selection, trigger: order.paymentMethod)
+	}
+
+	private var methods: [PaymentMethod] {
+		canUseApplePay ? PaymentMethod.allCases : [.card]
+	}
+}

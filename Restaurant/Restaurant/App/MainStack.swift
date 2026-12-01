@@ -43,10 +43,12 @@ struct MainStack: View {
 			ProfileView()
 		case .editDetails:
 			EditDetailsView(account: app.account.account)
+		case .paymentMethods:
+			PaymentMethodsView()
 		case .orders:
 			OrdersView()
-		case .paymentMethods, .about:
-			ContentUnavailableView("Coming soon", systemImage: "hourglass")
+		case .about:
+			AboutView()
 		case .legal(let page):
 			LegalView(page: page)
 		case .confirmation(let id):
