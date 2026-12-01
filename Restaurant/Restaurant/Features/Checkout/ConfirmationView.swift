@@ -55,14 +55,17 @@ struct ConfirmationView: View {
 			.padding(.bottom, Spacing.xxLarge)
 		}
 		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: Spacing.small) {
-				Button("Track your order") { router.showTracking(for: order.id) }
-					.buttonStyle(.primary)
-				Button("Back to the menu") { router.popToRoot() }
-					.buttonStyle(.surface)
+			VStack(spacing: 0) {
+				VStack(spacing: Spacing.small) {
+					Button("Track your order") { router.showTracking(for: order.id) }
+						.buttonStyle(.primary)
+					Button("Back to the menu") { router.popToRoot() }
+						.buttonStyle(.surface)
+				}
+				.padding(.horizontal, Spacing.large)
+				.padding(.bottom, Spacing.small)
 			}
-			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.small)
+			.floatingBar()
 		}
 	}
 

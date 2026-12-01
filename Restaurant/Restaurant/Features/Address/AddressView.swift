@@ -88,16 +88,19 @@ struct AddressView: View {
 		.background(GoldenHourBackground())
 		.barTitle(title, isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
-			if purpose == .delivery {
-				Button("Deliver here") {
-					if let currentSelection { book.select(currentSelection) }
-					dismiss()
+			VStack(spacing: 0) {
+				if purpose == .delivery {
+					Button("Deliver here") {
+						if let currentSelection { book.select(currentSelection) }
+						dismiss()
+					}
+					.buttonStyle(.primary)
+					.disabled(currentSelection == nil)
+					.padding(.horizontal, Spacing.large)
+					.padding(.bottom, Spacing.small)
 				}
-				.buttonStyle(.primary)
-				.disabled(currentSelection == nil)
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
 			}
+			.floatingBar()
 		}
 		.sheet(item: $form) { request in
 			AddressForm(prefilled: request.prefilled, suggestedKind: suggestedKind) { address in

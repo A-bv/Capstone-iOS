@@ -34,8 +34,19 @@ struct OrderPill<Trailing: View>: View {
 		.padding(.vertical, Spacing.small)
 		.glass(.pill)
 		.cardShadow()
+		.floatingBar()
 		.padding(.horizontal, Spacing.large)
 		.padding(.bottom, Spacing.small)
+	}
+}
+
+extension View {
+	/// Marks a bar that floats over the content at the bottom of a screen,
+	/// so UI tests can tell text hidden under it from text on screen. Its
+	/// controls stay separate VoiceOver elements.
+	func floatingBar() -> some View {
+		accessibilityElement(children: .contain)
+			.accessibilityIdentifier("floatingBar")
 	}
 }
 

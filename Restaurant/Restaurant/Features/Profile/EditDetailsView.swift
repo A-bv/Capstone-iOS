@@ -31,14 +31,17 @@ struct EditDetailsView: View {
 		.background(GoldenHourBackground())
 		.barTitle("Personal details", isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
-			Button(viewModel.justSaved ? "Saved" : "Save changes") {
-				focus = nil
-				viewModel.save(to: accounts)
+			VStack(spacing: 0) {
+				Button(viewModel.justSaved ? "Saved" : "Save changes") {
+					focus = nil
+					viewModel.save(to: accounts)
+				}
+				.buttonStyle(.primary)
+				.disabled(!viewModel.canSave)
+				.padding(.horizontal, Spacing.large)
+				.padding(.bottom, Spacing.small)
 			}
-			.buttonStyle(.primary)
-			.disabled(!viewModel.canSave)
-			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.small)
+			.floatingBar()
 		}
 		.onChange(of: focus) { previous, _ in
 			if previous == .email { viewModel.hasLeftEmail = true }

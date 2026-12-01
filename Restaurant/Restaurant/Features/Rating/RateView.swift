@@ -29,11 +29,14 @@ struct RateView: View {
 		.background(GoldenHourBackground())
 		.navigationBarTitleDisplayMode(.inline)
 		.safeAreaInset(edge: .bottom) {
-			Button("Send feedback", action: send)
-				.buttonStyle(.primary)
-				.disabled(rating == 0)
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
+			VStack(spacing: 0) {
+				Button("Send feedback", action: send)
+					.buttonStyle(.primary)
+					.disabled(rating == 0)
+					.padding(.horizontal, Spacing.large)
+					.padding(.bottom, Spacing.small)
+			}
+			.floatingBar()
 		}
 		.sensoryFeedback(.selection, trigger: rating)
 		.sensoryFeedback(.success, trigger: sentCount)

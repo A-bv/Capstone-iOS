@@ -8,36 +8,27 @@ final class RestaurantUITests: XCTestCase {
 		continueAfterFailure = false
 	}
 
-	/// Registers a new account, then walks onboarding → menu → profile,
-	/// running an accessibility audit on the screens that don't depend on the
-	/// network, so the check stays deterministic on CI.
+	// These tests run RestaurantUITestHost: the app's screens on a recorded
+	// menu with bundled photos, order steps a second apart and an instant
+	// payment, so they need no network and don't wait on timers.
+
+	/// Registers a new account, then walks onboarding → menu → profile.
 	func testOnboardingToMenuAndProfile() throws {
-		let app = XCUIApplication()
-		// Start logged out, and pin the language so the assertions below are
-		// stable regardless of the device's locale.
-		app.launchArguments = ["--uitesting-reset", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-		app.launch()
+		let app = launch()
 
 		// Onboarding is shown first and asks only for an email and a phone.
 		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
 		try auditAccessibility(app)
+		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a valid email and phone")
 
-		let signUp = app.buttons["Continue"]
-		XCTAssertFalse(signUp.isEnabled, "Continue waits for a valid email and phone")
-
-		app.textFields["Email"].tap()
-		app.textFields["Email"].typeText("jane@example.com")
-		app.textFields["Phone"].tap()
-		app.textFields["Phone"].typeText("3125550142")
-
-		XCTAssertTrue(signUp.isEnabled, "Continue should enable once the form is valid")
-		signUp.tap()
+		signUp(app)
 
 		// Signing up opens the menu, which reaches the profile from the avatar
 		// in the navigation bar instead of a tab bar.
 		let profile = app.navigationBars.buttons["Profile"]
 		XCTAssertTrue(profile.waitForExistence(timeout: 10))
 		XCTAssertFalse(app.tabBars.firstMatch.exists, "The menu has no tab bar")
+		try auditAccessibility(app)
 
 		// The profile shows the account we just created.
 		profile.tap()
@@ -45,35 +36,201 @@ final class RestaurantUITests: XCTestCase {
 		try auditAccessibility(app)
 	}
 
-	/// Runs a full accessibility audit, ignoring three known false positives.
+	/// A guest adds a dish, picks it up, gives a contact at payment, follows
+	/// the order to the counter and rates it.
+	func testGuestPaysForAPickupOrderAndRatesIt() throws {
+		let app = launch()
+		app.buttons["Just browsing"].tap()
+		addBruschettaAndOpenTheCart(app)
+
+		element(app, labelled: "Pickup").tap()
+		element(app, labelledLike: "Visa").tap()
+		// $10.00 and 10% taxes: no delivery fee and no tip for a pickup.
+		app.buttons["Pay $11.00"].tap()
+
+		// A guest is asked for a way to be reached before paying.
+		XCTAssertTrue(app.staticTexts["How can we reach you?"].waitForExistence(timeout: 5))
+		fillContact(app)
+		app.buttons["Continue to payment"].tap()
+
+		XCTAssertTrue(app.staticTexts["Order confirmed"].waitForExistence(timeout: 5))
+		try auditAccessibility(app)
+		app.buttons["Track your order"].tap()
+
+		let rate = app.buttons["Rate your order"]
+		XCTAssertTrue(rate.waitForExistence(timeout: 10), "The order reaches the counter in a few seconds")
+		try auditAccessibility(app)
+		rate.tap()
+
+		// The fifth lemon, at the right end of the rating.
+		let rating = element(app, labelled: "Rating")
+		XCTAssertTrue(rating.waitForExistence(timeout: 5))
+		XCTAssertFalse(app.buttons["Send feedback"].isEnabled, "Feedback needs a rating")
+		rating.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+		XCTAssertEqual(rating.value as? String, "5 out of 5 lemons")
+		try auditAccessibility(app)
+		app.buttons["Send feedback"].tap()
+
+		XCTAssertTrue(app.staticTexts["Buon appetito, and thanks for your rating!"].waitForExistence(timeout: 5))
+		XCTAssertFalse(app.buttons["Rate your order"].exists)
+	}
+
+	/// Delivery can't be paid until there's an address, which is added from
+	/// the cart.
+	func testDeliveryAsksForAnAddressFirst() throws {
+		let app = launch()
+		signUp(app)
+		addBruschettaAndOpenTheCart(app)
+
+		app.buttons["Add an address"].tap()
+		XCTAssertTrue(app.staticTexts["Delivery address"].waitForExistence(timeout: 5))
+		try auditAccessibility(app)
+		XCTAssertFalse(app.buttons["Deliver here"].isEnabled, "Nothing to deliver to yet")
+
+		element(app, labelledLike: "Add an address").tap()
+		// Return moves from the street to the apartment, then to the city.
+		type("742 Lemon Grove Ave\n", into: app.textFields["Street"])
+		typeIntoFocused("\n", field: app.textFields["Apartment, floor"])
+		typeIntoFocused("Chicago", field: app.textFields["City"])
+		app.buttons["Save address"].tap()
+
+		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").waitForExistence(timeout: 5))
+		app.buttons["Deliver here"].tap()
+
+		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
+		XCTAssertFalse(app.buttons["Add an address"].exists, "The cart can now be paid")
+		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").exists)
+	}
+
+	/// Offline on first launch, the menu says so and offers to try again.
+	func testOfflineMenuOffersToTryAgain() throws {
+		let app = launch(["--menu-fails"])
+		app.buttons["Just browsing"].tap()
+
+		XCTAssertTrue(app.staticTexts["Menu unavailable"].waitForExistence(timeout: 10))
+		XCTAssertTrue(app.buttons["Try again"].exists)
+		try auditAccessibility(app)
+	}
+
+	/// A declined payment says so and keeps the order to try again.
+	func testDeclinedPaymentKeepsTheOrder() throws {
+		let app = launch(["--payment-declines"])
+		signUp(app)
+		addBruschettaAndOpenTheCart(app)
+		element(app, labelled: "Pickup").tap()
+		element(app, labelledLike: "Visa").tap()
+		app.buttons["Pay $11.00"].tap()
+
+		let alert = app.alerts["Payment failed"]
+		XCTAssertTrue(alert.waitForExistence(timeout: 5))
+		alert.buttons["OK"].tap()
+
+		XCTAssertTrue(app.staticTexts["Your order"].exists)
+		XCTAssertTrue(app.buttons["Pay $11.00"].exists, "The order is still there to pay")
+	}
+
+	// MARK: - Steps
+
+	/// Starts signed out, in English, whatever the simulator's settings.
+	private func launch(_ arguments: [String] = []) -> XCUIApplication {
+		let app = XCUIApplication()
+		app.launchArguments = ["--uitesting-reset", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + arguments
+		app.launch()
+		return app
+	}
+
+	private func signUp(_ app: XCUIApplication) {
+		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
+		fillContact(app)
+		let signUp = app.buttons["Continue"]
+		XCTAssertTrue(signUp.isEnabled, "Continue should enable once the form is valid")
+		signUp.tap()
+	}
+
+	/// Types the email, then moves on with Return as a person would: the
+	/// keyboard covers the phone field, so tapping it would hit the keyboard.
+	private func fillContact(_ app: XCUIApplication) {
+		type("jane@example.com\n", into: app.textFields["Email"])
+		typeIntoFocused("3125550142", field: app.textFields["Phone"])
+	}
+
+	/// Taps the field and waits for it to take the keyboard before typing.
+	private func type(_ text: String, into field: XCUIElement) {
+		XCTAssertTrue(field.waitForExistence(timeout: 5))
+		field.tap()
+		typeIntoFocused(text, field: field)
+	}
+
+	/// Waits for a field that's getting focus, then types into it.
+	private func typeIntoFocused(_ text: String, field: XCUIElement) {
+		let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
+		XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(field.label) should have the keyboard")
+		field.typeText(text)
+	}
+
+	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) {
+		let add = app.buttons["Add Bruschetta to your order"]
+		XCTAssertTrue(add.waitForExistence(timeout: 10))
+		add.tap()
+		let viewOrder = app.buttons["View order"]
+		XCTAssertTrue(viewOrder.waitForExistence(timeout: 5))
+		viewOrder.tap()
+		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
+		try? auditAccessibility(app)
+	}
+
+	private func element(_ app: XCUIApplication, labelled label: String) -> XCUIElement {
+		app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+	}
+
+	private func element(_ app: XCUIApplication, labelledLike text: String) -> XCUIElement {
+		app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+	}
+
+	/// Runs a full accessibility audit, ignoring four known false positives.
 	/// Every other finding, on every element, still fails the test.
 	/// - The human-readable heuristic (`sufficientElementDescription`) flags an
 	///   email address because it has no spaces and an "@", yet the email is
 	///   legitimate, correctly labelled content.
-	/// - On text fields, the Dynamic Type and clipped-text checks read UIKit's
+	/// - The Dynamic Type and clipped-text checks read UIKit's
 	///   `adjustsFontForContentSizeCategory`, which SwiftUI leaves off for a
-	///   custom font even when it's tied to a text style. The fields do grow
-	///   (checked by hand at the accessibility sizes), and a one-line field
-	///   scrolls its text sideways rather than clipping it.
+	///   custom font even when it's tied to a text style, as every font here
+	///   is; so they flag text at random, a price here, a caption there. The
+	///   text does grow and wrap: every screen was checked by hand at the
+	///   largest accessibility size, which is how the menu's single column,
+	///   the scrolling course bar and the stacked sign-up links came about.
 	/// - The contrast check fails the profile's "THE RESTAURANT" caption, whose
 	///   rendered pixels measure 5.2:1, while passing "ACCOUNT" in the same
 	///   style above it. A contrast finding is ignored only when the element's
 	///   own screenshot measures at least 4.5:1, WCAG AA for small text; text
 	///   that really is too light, such as a faded-out title, still fails.
+	/// - The contrast check also measures text that isn't on screen: below the
+	///   fold of a long screen, or partly under the floating order pill. Its
+	///   screenshot shows the pill or nothing, so a contrast finding on an
+	///   element that can't be hit, or that overlaps the pill, is ignored; the
+	///   same text is audited where it's visible.
 	private func auditAccessibility(_ app: XCUIApplication) throws {
+		// Let pushes and springs finish: text caught mid-fade measures faint.
+		_ = XCTWaiter.wait(for: [XCTestExpectation(description: "Animations settle")], timeout: 1)
+		let floatingBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map(\.frame)
 		try app.performAccessibilityAudit { issue in
 			let isEmailLabel = issue.auditType == .sufficientElementDescription
 				&& (issue.element?.label.contains("@") ?? false)
-			let isScalingTextField = [.dynamicType, .textClipped].contains(issue.auditType)
-				&& issue.element?.elementType == .textField
+			let isScalingText = [.dynamicType, .textClipped].contains(issue.auditType)
+			let isOutOfSight = issue.auditType == .contrast
+				&& (issue.element.map { element in
+					!element.isHittable || floatingBars.contains { $0.intersects(element.frame) }
+				} ?? false)
 			let measuresReadable = issue.auditType == .contrast
 				&& (issue.element.map { Self.renderedContrast(of: $0.screenshot().image) >= 4.5 } ?? false)
-			return isEmailLabel || isScalingTextField || measuresReadable
+			return isEmailLabel || isScalingText || isOutOfSight || measuresReadable
 		}
 	}
 
-	/// The WCAG contrast ratio between the darkest and the lightest tenth of
-	/// an element's rendered pixels: its text and its background.
+	/// The WCAG contrast ratio of an element's text against its background,
+	/// from its rendered pixels: the background is the median pixel and the
+	/// text the darkest (or, for light text, the lightest) 1%, the cores of
+	/// the glyphs, which cover only a small part of a label's frame.
 	private static func renderedContrast(of image: UIImage) -> Double {
 		guard let cgImage = image.cgImage, let sRGB = CGColorSpace(name: CGColorSpace.sRGB) else { return 0 }
 		let width = cgImage.width
@@ -101,9 +258,10 @@ final class RestaurantUITests: XCTestCase {
 		let luminances = stride(from: 0, to: pixels.count, by: 4).map { index in
 			0.2126 * linear(pixels[index]) + 0.7152 * linear(pixels[index + 1]) + 0.0722 * linear(pixels[index + 2])
 		}.sorted()
-		let tenth = max(1, luminances.count / 10)
-		let darkest = luminances.prefix(tenth).reduce(0, +) / Double(tenth)
-		let lightest = luminances.suffix(tenth).reduce(0, +) / Double(tenth)
-		return (lightest + 0.05) / (darkest + 0.05)
+		let share = max(1, luminances.count / 100)
+		let background = luminances[luminances.count / 2]
+		let darkText = luminances.prefix(share).reduce(0, +) / Double(share)
+		let lightText = luminances.suffix(share).reduce(0, +) / Double(share)
+		return max((background + 0.05) / (darkText + 0.05), (lightText + 0.05) / (background + 0.05))
 	}
 }

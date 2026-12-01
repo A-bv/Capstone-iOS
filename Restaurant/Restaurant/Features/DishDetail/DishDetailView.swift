@@ -57,7 +57,10 @@ struct DishDetailView: View {
 					.accessibilityHidden(titleOpacity < 0.5)
 			}
 		}
-		.safeAreaInset(edge: .bottom) { actionBar }
+		.safeAreaInset(edge: .bottom) {
+			VStack(spacing: 0) { actionBar 			}
+			.floatingBar()
+		}
 		.sensoryFeedback(.success, trigger: addedCount)
 	}
 
