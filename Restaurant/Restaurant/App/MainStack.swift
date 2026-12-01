@@ -37,8 +37,14 @@ struct MainStack: View {
 			))
 		case .address:
 			AddressView()
+		case .addresses:
+			AddressView(purpose: .manage)
 		case .profile:
-			UserProfile()
+			ProfileView()
+		case .editDetails:
+			EditDetailsView(account: app.account.account)
+		case .paymentMethods, .orders, .about:
+			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		case .legal(let page):
 			LegalView(page: page)
 		case .confirmation(let id):
@@ -47,8 +53,6 @@ struct MainStack: View {
 			TrackingView(orderID: id)
 		case .rate(let id):
 			RateView(orderID: id)
-		case .editDetails, .paymentMethods, .orders, .about:
-			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		}
 	}
 }

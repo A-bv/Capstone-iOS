@@ -3,6 +3,15 @@ import SwiftUI
 /// Where the order goes: the saved addresses as a choice, a new one typed
 /// or found from the iPhone's location, and a note for the courier.
 struct AddressView: View {
+	enum Purpose {
+		/// From the cart: the choice is confirmed with "Deliver here".
+		case delivery
+		/// From the profile: a tap makes the address the usual one.
+		case manage
+	}
+
+	var purpose: Purpose = .delivery
+
 	@Environment(AddressBook.self) private var book
 	@Environment(\.dismiss) private var dismiss
 
@@ -23,7 +32,7 @@ struct AddressView: View {
 
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Delivery address", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: title, subtitle: purpose == .manage ? "The chosen one is used for your next order." : nil, isScrolledAway: $isTitleInBar)
 
 				GroupCard {
 					Button(action: useCurrentLocation) {
@@ -51,6 +60,7 @@ struct AddressView: View {
 								if index > 0 { RowDivider() }
 								AddressRow(address: address, isSelected: address.id == currentSelection) {
 									selection = address.id
+									if purpose == .manage { book.select(address.id) }
 								} onDelete: {
 									withAnimation(.snappy) { book.remove(address.id) }
 								}
@@ -76,21 +86,23 @@ struct AddressView: View {
 		}
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
-		.barTitle("Delivery address", isShown: isTitleInBar)
+		.barTitle(title, isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
-			Button("Deliver here") {
-				if let currentSelection { book.select(currentSelection) }
-				dismiss()
+			if purpose == .delivery {
+				Button("Deliver here") {
+					if let currentSelection { book.select(currentSelection) }
+					dismiss()
+				}
+				.buttonStyle(.primary)
+				.disabled(currentSelection == nil)
+				.padding(.horizontal, Spacing.large)
+				.padding(.bottom, Spacing.small)
 			}
-			.buttonStyle(.primary)
-			.disabled(currentSelection == nil)
-			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.small)
 		}
 		.sheet(item: $form) { request in
 			AddressForm(prefilled: request.prefilled, suggestedKind: suggestedKind) { address in
 				withAnimation(.snappy) { book.add(address) }
-				selection = address.id
+				selection = book.selected?.id
 			}
 		}
 		.alert("Location unavailable", isPresented: Binding(get: { locationProblem != nil }, set: { if !$0 { locationProblem = nil } })) {
@@ -99,6 +111,10 @@ struct AddressView: View {
 			Text(locationProblem ?? "")
 		}
 		.sensoryFeedback(.selection, trigger: selection)
+	}
+
+	private var title: LocalizedStringKey {
+		purpose == .delivery ? "Delivery address" : "Delivery addresses"
 	}
 
 	/// The chosen row, or the address the book delivers to now.

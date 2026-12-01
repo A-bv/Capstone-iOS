@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// The name, email and phone, editable, and the way to delete the account.
+struct EditDetailsView: View {
+	@Environment(AppModel.self) private var app
+	@Environment(AccountStore.self) private var accounts
+
+	@State private var viewModel: EditDetailsViewModel
+	@State private var isTitleInBar = false
+	@State private var isConfirmingDelete = false
+
+	private enum Field { case name, email, phone }
+	@FocusState private var focus: Field?
+
+	init(account: Account?) {
+		_viewModel = State(initialValue: EditDetailsViewModel(account: account))
+	}
+
+	var body: some View {
+		ScrollView {
+			VStack(alignment: .leading, spacing: Spacing.xLarge) {
+				ScreenHeader(title: "Personal details", isScrolledAway: $isTitleInBar)
+				fields
+				deleteSection
+				legalLinks
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.xxLarge)
+		}
+		.scrollDismissesKeyboard(.interactively)
+		.background(GoldenHourBackground())
+		.barTitle("Personal details", isShown: isTitleInBar)
+		.safeAreaInset(edge: .bottom) {
+			Button(viewModel.justSaved ? "Saved" : "Save changes") {
+				focus = nil
+				viewModel.save(to: accounts)
+			}
+			.buttonStyle(.primary)
+			.disabled(!viewModel.canSave)
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.small)
+		}
+		.onChange(of: focus) { previous, _ in
+			if previous == .email { viewModel.hasLeftEmail = true }
+			if previous == .phone { viewModel.hasLeftPhone = true }
+		}
+		.onChange(of: [viewModel.name, viewModel.email, viewModel.phone]) {
+			viewModel.didEdit()
+		}
+		.sensoryFeedback(.success, trigger: viewModel.justSaved) { _, isSaved in isSaved }
+		.confirmationDialog("Delete your account?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+			Button("Delete account", role: .destructive) { app.deleteAccount() }
+			Button("Keep account", role: .cancel) {}
+		} message: {
+			Text("Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone.")
+		}
+	}
+
+	private var fields: some View {
+		@Bindable var viewModel = viewModel
+
+		return VStack(alignment: .leading, spacing: Spacing.large) {
+			LabeledField(title: "Name", help: "Optional. Used to greet you on the menu.") {
+				TextField("Name", text: $viewModel.name, prompt: Text(verbatim: "Jane Doe"))
+					.textContentType(.name)
+					.submitLabel(.next)
+					.focused($focus, equals: .name)
+					.onSubmit { focus = .email }
+			}
+			LabeledField(title: "Email", help: "Kept with your account on this iPhone.", error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil) {
+				TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
+					.textContentType(.emailAddress)
+					.keyboardType(.emailAddress)
+					.textInputAutocapitalization(.never)
+					.autocorrectionDisabled()
+					.submitLabel(.next)
+					.focused($focus, equals: .email)
+					.onSubmit { focus = .phone }
+			}
+			LabeledField(title: "Phone", help: "Your courier uses it if they need to reach you.", error: viewModel.showsPhoneError ? "Enter a phone number with at least 10 digits." : nil) {
+				TextField("Phone", text: $viewModel.phone, prompt: Text(verbatim: "(312) 555-0142"))
+					.textContentType(.telephoneNumber)
+					.keyboardType(.phonePad)
+					.focused($focus, equals: .phone)
+			}
+		}
+	}
+
+	@ViewBuilder
+	private var deleteSection: some View {
+		if accounts.isSignedIn {
+			VStack(alignment: .leading, spacing: Spacing.small) {
+				Button("Delete account", role: .destructive) { isConfirmingDelete = true }
+					.buttonStyle(.destructiveSurface)
+				Text("Removes your account, addresses and order history. This can't be undone.")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+					.padding(.horizontal, Spacing.xSmall)
+			}
+			.padding(.top, Spacing.large)
+		}
+	}
+
+	private var legalLinks: some View {
+		HStack(spacing: Spacing.xSmall) {
+			NavigationLink("Privacy Policy", value: Route.legal(.privacy))
+			Text(verbatim: "·").accessibilityHidden(true)
+			NavigationLink("Terms of Sale", value: Route.legal(.terms))
+		}
+		.font(.secondaryBold)
+		.foregroundStyle(Color.brand)
+		.frame(maxWidth: .infinity)
+	}
+}
