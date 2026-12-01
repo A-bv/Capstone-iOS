@@ -58,6 +58,11 @@ final class OrderStore {
 		}
 	}
 
+	/// Adds every dish of a past order again, on top of what's already there.
+	func reorder(_ lines: [OrderLine]) {
+		lines.forEach { add($0.dish, quantity: $0.quantity) }
+	}
+
 	/// Empties the order once it's paid, keeping the customer's usual choices.
 	func clear() {
 		lines = []

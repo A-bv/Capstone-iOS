@@ -65,6 +65,20 @@ struct ProfileTests {
 		#expect(!accounts.isGuest)
 	}
 
+	// MARK: - Orders
+
+	@Test func orderingAgainAddsEveryDishOnTopOfTheCart() {
+		let pasta = MenuDish(id: "Pasta", title: "Pasta", price: "10", description: "", imageURL: nil, category: "mains")
+		let salad = MenuDish(id: "Greek Salad", title: "Greek Salad", price: "10", description: "", imageURL: nil, category: "starters")
+		let order = OrderStore()
+		order.add(pasta)
+
+		order.reorder([OrderLine(dish: pasta, quantity: 2), OrderLine(dish: salad, quantity: 1)])
+
+		#expect(order.quantity(of: pasta) == 3)
+		#expect(order.quantity(of: salad) == 1)
+	}
+
 	// MARK: - Deleting the account
 
 	@Test func deletingTheAccountErasesEverythingPersonal() {
