@@ -112,7 +112,7 @@ struct EditDetailsView: View {
 			NavigationLink("Terms of Sale", value: Route.legal(.terms))
 		}
 		.font(.secondaryBold)
-		.foregroundStyle(Color.brand)
+		.foregroundStyle(Color.brandText)
 		.frame(maxWidth: .infinity)
 	}
 }

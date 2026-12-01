@@ -15,6 +15,6 @@ struct RootView: View {
 			}
 		}
 		.animation(.smooth, value: accounts.canBrowse)
-		.tint(Color.brand)
+		.tint(Color.brandText)
 	}
 }

@@ -113,7 +113,7 @@ private struct StatusChip: View {
 
 	private var foreground: Color {
 		if order.isCancelled { return .destructive }
-		return order.isFinished ? .brand : .lemonInk
+		return order.isFinished ? .brandText : .lemonInk
 	}
 
 	private var background: Color {

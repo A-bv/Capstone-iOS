@@ -90,7 +90,7 @@ struct TrackingView: View {
 					Text("Paid with \(order.paymentMethod.title) · ")
 						.foregroundStyle(Color.inkSecondary)
 					+ Text("View receipt")
-						.foregroundStyle(Color.brand)
+						.foregroundStyle(Color.brandText)
 						.underline()
 				}
 				.font(.secondaryBold)

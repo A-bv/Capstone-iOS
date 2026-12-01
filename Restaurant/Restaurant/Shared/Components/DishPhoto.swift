@@ -23,7 +23,7 @@ struct DishPhoto: View {
 			.overlay {
 				switch phase {
 				case .loading:
-					ProgressView().tint(Color.brand)
+					ProgressView().tint(Color.brandText)
 				case .loaded(let image):
 					Image(uiImage: image)
 						.resizable()
@@ -74,7 +74,7 @@ struct PhotoPlaceholder: View {
 			)
 			Image(systemName: "fork.knife")
 				.font(.system(size: 34, weight: .regular))
-				.foregroundStyle(Color.brand.opacity(0.7))
+				.foregroundStyle(Color.brandText.opacity(0.8))
 		}
 		.accessibilityLabel(Text("No photo yet"))
 	}

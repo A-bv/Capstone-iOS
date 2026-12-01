@@ -92,7 +92,7 @@ struct OnboardingView: View {
 				justBrowsing
 			}
 			.font(.body17Semibold)
-			.foregroundStyle(Color.brand)
+			.foregroundStyle(Color.brandText)
 			.frame(minHeight: Metrics.minimumTapTarget)
 
 			legalLine
@@ -126,7 +126,7 @@ struct OnboardingView: View {
 		Text("By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
 			.font(.secondary)
 			.foregroundStyle(Color.inkSecondary)
-			.tint(Color.brand)
+			.tint(Color.brandText)
 			.multilineTextAlignment(.center)
 			.frame(maxWidth: .infinity)
 			.environment(\.openURL, OpenURLAction { url in

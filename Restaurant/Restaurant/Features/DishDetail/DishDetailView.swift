@@ -114,7 +114,7 @@ struct DishDetailView: View {
 			VStack(alignment: .leading, spacing: Spacing.small) {
 				if !dish.category.isEmpty {
 					Text(verbatim: MenuViewModel.title(forCategory: dish.category))
-						.eyebrowStyle(.brand)
+						.eyebrowStyle(.brandText)
 				}
 				HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
 					Text(verbatim: dish.title)
@@ -126,7 +126,7 @@ struct DishDetailView: View {
 					Text(dish.formattedPrice)
 						.font(.sectionTitle)
 						.monospacedDigit()
-						.foregroundStyle(Color.brand)
+						.foregroundStyle(Color.brandText)
 				}
 				if !dish.description.isEmpty {
 					Text(verbatim: dish.description)
@@ -227,7 +227,7 @@ private struct PairingRow: View {
 			} label: {
 				Image(systemName: isInOrder ? "checkmark" : "plus")
 					.font(.system(size: 16, weight: .bold))
-					.foregroundStyle(isInOrder ? Color.white : Color.brand)
+					.foregroundStyle(isInOrder ? Color.white : Color.brandText)
 					.frame(width: Metrics.minimumTapTarget, height: Metrics.minimumTapTarget)
 					.background(isInOrder ? Color.brand : Color.surface, in: Circle())
 					.overlay(Circle().strokeBorder(isInOrder ? Color.clear : Color.brand.opacity(0.35), lineWidth: 1.5))

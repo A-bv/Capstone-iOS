@@ -100,7 +100,7 @@ struct RateView: View {
 
 			Text(caption)
 				.font(.body17Semibold)
-				.foregroundStyle(rating == 0 ? Color.inkSecondary : Color.brand)
+				.foregroundStyle(rating == 0 ? Color.inkSecondary : Color.brandText)
 				.contentTransition(.opacity)
 				.accessibilityHidden(true)
 		}

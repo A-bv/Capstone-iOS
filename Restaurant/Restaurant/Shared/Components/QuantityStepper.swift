@@ -62,7 +62,7 @@ struct QuantityStepper: View {
 	}
 
 	private var foreground: Color {
-		look == .inline ? .brand : .white
+		look == .inline ? .brandText : .white
 	}
 
 	private var background: Color {

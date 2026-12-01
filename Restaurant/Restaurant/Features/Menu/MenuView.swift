@@ -100,7 +100,7 @@ struct MenuView: View {
 		} else if viewModel.dishes.isEmpty {
 			ProgressView("Loading the menu…")
 				.font(.body17)
-				.tint(Color.brand)
+				.tint(Color.brandText)
 				.frame(maxWidth: .infinity)
 				.padding(.top, 80)
 		} else if viewModel.sections.isEmpty {

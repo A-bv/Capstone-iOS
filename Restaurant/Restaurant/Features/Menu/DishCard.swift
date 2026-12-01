@@ -67,7 +67,7 @@ struct DishCard: View {
 			} label: {
 				Image(systemName: "plus")
 					.font(.system(size: 18, weight: .bold))
-					.foregroundStyle(Color.brand)
+					.foregroundStyle(Color.brandText)
 			}
 			.buttonStyle(.glassCircle)
 			.accessibilityLabel(Text("Add \(dish.title) to your order"))

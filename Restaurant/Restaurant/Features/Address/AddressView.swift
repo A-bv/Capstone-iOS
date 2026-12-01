@@ -47,7 +47,7 @@ struct AddressView: View {
 					.disabled(isLocating)
 					RowDivider()
 					Button { form = FormRequest() } label: {
-						RowLabel(title: "Add an address", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brand, showsChevron: false)
+						RowLabel(title: "Add an address", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
 					}
 					.buttonStyle(.plain)
 				}

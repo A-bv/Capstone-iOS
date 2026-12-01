@@ -75,7 +75,7 @@ struct CartView: View {
 		VStack(spacing: Spacing.large) {
 			Image(systemName: "bag")
 				.font(.system(size: 40, weight: .regular))
-				.foregroundStyle(Color.brand)
+				.foregroundStyle(Color.brandText)
 				.frame(width: 88, height: 88)
 				.background(Color.brand.opacity(0.1), in: Circle())
 				.accessibilityHidden(true)
@@ -133,7 +133,7 @@ struct CartView: View {
 					RowDivider()
 				}
 				Button { router.popToRoot() } label: {
-					RowLabel(title: "Add more dishes", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brand, showsChevron: false)
+					RowLabel(title: "Add more dishes", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
 				}
 				.buttonStyle(.plain)
 			}

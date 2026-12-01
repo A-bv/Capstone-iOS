@@ -21,6 +21,9 @@ extension Color {
 	/// The brand olive: selected states and "in your order". White text on it
 	/// is 6.9:1 by day and 5.3:1 at night.
 	static let brand = Color(light: 0x4D5D57, dark: 0x5E7068)
+	/// The olive as text or a symbol. Olive itself measures about 2.5:1 on
+	/// the night ground, so dark mode lightens it to sage.
+	static let brandText = Color(light: 0x4D5D57, dark: 0xA9BDB3)
 	/// The floating order and action bars.
 	static let brandDeep = Color(light: 0x2E3833, dark: 0x3A342B)
 	/// Lemon yellow, kept for the one primary action on a screen.
