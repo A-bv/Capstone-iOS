@@ -1,0 +1,287 @@
+import SwiftUI
+
+/// A paid order on its way: when it should arrive, the four steps with the
+/// time each was reached, where it goes and what was paid, with help and,
+/// once it's delivered, a way to rate it.
+struct TrackingView: View {
+	let orderID: PlacedOrder.ID
+
+	@Environment(OrderTracker.self) private var tracker
+	@Environment(FeedbackStore.self) private var feedback
+	@Environment(Router.self) private var router
+
+	@State private var isTitleInBar = false
+	@State private var isShowingReceipt = false
+	@State private var isShowingHelp = false
+
+	var body: some View {
+		Group {
+			if let order = tracker.order(orderID) {
+				content(for: order)
+			} else {
+				ContentUnavailableView("Order not found", systemImage: "bag")
+			}
+		}
+		.background(GoldenHourBackground())
+		.barTitle("Your order", isShown: isTitleInBar)
+	}
+
+	private func content(for order: PlacedOrder) -> some View {
+		ScrollView {
+			VStack(alignment: .leading, spacing: Spacing.xLarge) {
+				ScreenHeader(title: "Your order", subtitle: "Order #\(order.number.formatted(.number.grouping(.never)))", isScrolledAway: $isTitleInBar)
+				StatusCard(order: order, isRated: feedback.hasFeedback(for: order.id))
+				Timeline(order: order)
+				details(for: order)
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.xxLarge)
+		}
+		.safeAreaInset(edge: .bottom) {
+			VStack(spacing: Spacing.small) {
+				if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
+					Button("Rate your order") { router.push(.rate(order.id)) }
+						.buttonStyle(.primary)
+				}
+				Button {
+					isShowingHelp = true
+				} label: {
+					Label("Get help with this order", systemImage: "questionmark.bubble")
+						.frame(maxWidth: .infinity)
+				}
+				.buttonStyle(.surface)
+			}
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.small)
+		}
+		.sheet(isPresented: $isShowingReceipt) {
+			ReceiptSheet(order: order)
+		}
+		.sheet(isPresented: $isShowingHelp) {
+			HelpSheet(order: order)
+		}
+		.sensoryFeedback(.success, trigger: order.status) { _, status in status == .delivered }
+		.sensoryFeedback(.impact(weight: .light), trigger: order.status) { _, status in status != .delivered }
+	}
+
+	private func details(for order: PlacedOrder) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.medium) {
+			VStack(alignment: .leading, spacing: 2) {
+				Text(placeCaption(for: order))
+					.eyebrowStyle()
+				Text(verbatim: order.address ?? "Little Lemon, Chicago")
+					.font(.body17Semibold)
+					.foregroundStyle(Color.ink)
+			}
+			Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
+			VStack(alignment: .leading, spacing: Spacing.xSmall) {
+				Text("^[\(order.itemCount) item](inflect: true) · \(Money.format(order.pricing.total))")
+					.font(.dishName)
+					.foregroundStyle(Color.ink)
+				Text(verbatim: order.dishSummary)
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+				Button {
+					isShowingReceipt = true
+				} label: {
+					Text("Paid with \(order.paymentMethod.title) · ")
+						.foregroundStyle(Color.inkSecondary)
+					+ Text("View receipt")
+						.foregroundStyle(Color.brand)
+						.underline()
+				}
+				.font(.secondaryBold)
+				.buttonStyle(.plain)
+				.accessibilityLabel(Text("View the receipt, paid with \(order.paymentMethod.title)"))
+			}
+		}
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.padding(Spacing.large)
+		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
+		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+	}
+
+	private func placeCaption(for order: PlacedOrder) -> LocalizedStringKey {
+		switch (order.fulfillment, order.status == .delivered && !order.isCancelled) {
+		case (.delivery, false): "Delivering to"
+		case (.delivery, true): "Delivered to"
+		case (.pickup, false): "Pick up at"
+		case (.pickup, true): "Picked up at"
+		}
+	}
+}
+
+// MARK: - Status
+
+/// The arrival time in large type and one sentence on where the order is.
+private struct StatusCard: View {
+	let order: PlacedOrder
+	let isRated: Bool
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: Spacing.xSmall) {
+			if order.isCancelled {
+				Text("Cancelled")
+					.eyebrowStyle(Color.white.opacity(0.75))
+				Text("This order was cancelled before the kitchen started on it.")
+					.font(.body17)
+					.foregroundStyle(Color.white.opacity(0.9))
+			} else if order.isFinished {
+				Text(order.fulfillment == .delivery ? "Delivered at" : "Picked up at")
+					.eyebrowStyle(Color.white.opacity(0.75))
+				time(order.date(of: .delivered) ?? order.estimatedArrival)
+				Text(isRated ? "Buon appetito, and thanks for your rating!" : "Buon appetito!")
+					.font(.body17)
+					.foregroundStyle(Color.white.opacity(0.9))
+			} else {
+				Text(order.fulfillment == .delivery ? "Arriving around" : "Ready around")
+					.eyebrowStyle(Color.white.opacity(0.75))
+				time(order.estimatedArrival)
+				Text(sentence)
+					.font(.body17)
+					.foregroundStyle(Color.white.opacity(0.9))
+					.fixedSize(horizontal: false, vertical: true)
+			}
+		}
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.padding(Spacing.xLarge)
+		.background {
+			RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+				.fill(LinearGradient(colors: [Color.brand, Color.brandDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+		}
+		.cardShadow()
+		.accessibilityElement(children: .combine)
+		.animation(.snappy, value: order.status)
+	}
+
+	private func time(_ date: Date) -> some View {
+		Text(date, format: .dateTime.hour().minute())
+			.font(.display)
+			.foregroundStyle(Color.lemon)
+			.contentTransition(.numericText())
+	}
+
+	private var sentence: String {
+		switch (order.status, order.fulfillment) {
+		case (.confirmed, _): String(localized: "The kitchen has your order.")
+		case (.preparing, _): String(localized: "Your dishes are being prepared.")
+		case (.onTheWay, .delivery): String(localized: "Your order is on its way.")
+		case (.onTheWay, .pickup): String(localized: "Your order is waiting at the counter.")
+		case (.delivered, _): ""
+		}
+	}
+}
+
+// MARK: - Timeline
+
+/// The four steps, reached ones with their time, the current one pulsing.
+private struct Timeline: View {
+	let order: PlacedOrder
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 0) {
+			ForEach(OrderStatus.allCases, id: \.self) { step in
+				TimelineRow(
+					title: step.title(for: order.fulfillment),
+					time: order.date(of: step),
+					state: state(of: step),
+					isLast: step == OrderStatus.allCases.last
+				)
+			}
+		}
+		.padding(Spacing.large)
+		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
+		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+		.animation(.snappy, value: order.status)
+	}
+
+	private func state(of step: OrderStatus) -> TimelineRow.State {
+		if order.isCancelled { return step == .confirmed ? .done : .upcoming }
+		if step < order.status || (step == order.status && order.isFinished) { return .done }
+		return step == order.status ? .current : .upcoming
+	}
+}
+
+private struct TimelineRow: View {
+	enum State { case done, current, upcoming }
+
+	let title: String
+	let time: Date?
+	let state: State
+	let isLast: Bool
+
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@SwiftUI.State private var isPulsing = false
+
+	var body: some View {
+		HStack(alignment: .top, spacing: Spacing.medium) {
+			VStack(spacing: 0) {
+				dot
+				if !isLast {
+					Rectangle()
+						.fill(state == .done ? Color.brand : Color.hairline)
+						.frame(width: 2)
+						.frame(minHeight: 28, maxHeight: .infinity)
+				}
+			}
+			.frame(width: 24)
+
+			HStack(alignment: .firstTextBaseline) {
+				Text(verbatim: title)
+					.font(state == .upcoming ? .body17 : .body17Semibold)
+					.foregroundStyle(state == .upcoming ? Color.inkSecondary : Color.ink)
+				Spacer()
+				if let time, state != .upcoming {
+					Text(time, format: .dateTime.hour().minute())
+						.font(.secondary)
+						.monospacedDigit()
+						.foregroundStyle(Color.inkSecondary)
+				}
+			}
+			.padding(.bottom, isLast ? 0 : Spacing.large)
+		}
+		.accessibilityElement(children: .combine)
+		.accessibilityValue(Text(accessibilityState))
+	}
+
+	@ViewBuilder
+	private var dot: some View {
+		switch state {
+		case .done:
+			Image(systemName: "checkmark")
+				.font(.system(size: 11, weight: .heavy))
+				.foregroundStyle(.white)
+				.frame(width: 24, height: 24)
+				.background(Color.brand, in: Circle())
+		case .current:
+			Circle()
+				.fill(Color.lemon)
+				.frame(width: 14, height: 14)
+				.background {
+					Circle()
+						.fill(Color.lemon.opacity(0.35))
+						.scaleEffect(isPulsing ? 1.9 : 1)
+						.opacity(isPulsing ? 0 : 1)
+				}
+				.frame(width: 24, height: 24)
+				.onAppear {
+					guard !reduceMotion else { return }
+					withAnimation(.easeOut(duration: 1.2).repeatForever(autoreverses: false)) {
+						isPulsing = true
+					}
+				}
+		case .upcoming:
+			Circle()
+				.strokeBorder(Color.ink.opacity(0.2), lineWidth: 2)
+				.frame(width: 24, height: 24)
+		}
+	}
+
+	private var accessibilityState: String {
+		switch state {
+		case .done: String(localized: "Done")
+		case .current: String(localized: "In progress")
+		case .upcoming: String(localized: "Coming up")
+		}
+	}
+}

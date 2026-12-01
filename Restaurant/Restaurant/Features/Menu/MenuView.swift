@@ -8,6 +8,7 @@ struct MenuView: View {
 
 	@Environment(AccountStore.self) private var accounts
 	@Environment(OrderStore.self) private var order
+	@Environment(OrderTracker.self) private var tracker
 
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 0
@@ -66,9 +67,13 @@ struct MenuView: View {
 			if !order.isEmpty {
 				orderPill
 					.transition(.move(edge: .bottom).combined(with: .opacity))
+			} else if let active = tracker.activeOrder {
+				activeOrderPill(active)
+					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}
 		.animation(reduceMotion ? nil : .snappy, value: order.isEmpty)
+		.animation(reduceMotion ? nil : .snappy, value: tracker.activeOrder?.id)
 		.onAppear { viewModel.getMenuData() }
 		.onDisappear { viewModel.cancelLoading() }
 	}
@@ -200,6 +205,20 @@ struct MenuView: View {
 			}
 			.buttonStyle(.primary)
 			.frame(maxWidth: 200)
+		}
+	}
+
+	/// With nothing in the cart, the pill follows the order on its way.
+	private func activeOrderPill(_ active: PlacedOrder) -> some View {
+		OrderPill(
+			caption: Text(verbatim: active.status.title(for: active.fulfillment)),
+			amount: String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))")
+		) {
+			NavigationLink(value: Route.tracking(active.id)) {
+				Text("Track")
+			}
+			.buttonStyle(.primary)
+			.frame(maxWidth: 140)
 		}
 	}
 
