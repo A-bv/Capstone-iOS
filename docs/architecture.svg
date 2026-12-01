@@ -1,53 +1,141 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Little Lemon architecture</title>
+  <desc>SwiftUI screens read the stores and view models that AppModel owns and injects through the environment. The stores call services behind protocols: the menu service over a data session, the Core Data menu cache, the payment service, the Live Activity presenter, the image pipeline and the address finder. Services reach UserDefaults, Core Data, the URL cache, the public menu feed, MapKit and ActivityKit, which draws the order in the OrderActivity widget extension through shared attributes. In tests, each protocol is replaced by a recorded or instant stand-in.</desc>
   <defs>
-    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0,0 L7,3 L0,6 Z" fill="#4D5D57"/>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#4D5D57"/>
     </marker>
-    <marker id="arrowG" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0,0 L7,3 L0,6 Z" fill="#8A978F"/>
+    <marker id="arrowT" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#D9774F"/>
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="860" height="440" rx="16" fill="#F4F7F5"/>
+  <rect x="0" y="0" width="1200" height="900" rx="20" fill="#FCF7EF"/>
 
-  <rect x="40" y="188" width="170" height="80" rx="10" fill="#EAF0ED" stroke="#4D5D57" stroke-width="1.5"/>
-  <text x="125" y="234" text-anchor="middle" font-size="18" font-weight="600" fill="#33413B">SwiftUI Views</text>
+  <!-- Targets -->
+  <text x="40" y="44" font-size="13" font-weight="700" letter-spacing="1.4" fill="#4F4943">TARGETS</text>
+  <g font-size="14" font-weight="600" fill="#221F1B">
+    <rect x="40" y="58" width="250" height="40" rx="20" fill="#F4CE14"/>
+    <text x="165" y="83" text-anchor="middle" fill="#2B2716">Restaurant · the app</text>
+    <rect x="304" y="58" width="290" height="40" rx="20" fill="#FFFDF8" stroke="#4D5D57" stroke-width="1.5"/>
+    <text x="449" y="83" text-anchor="middle">OrderActivity · widget extension</text>
+    <rect x="608" y="58" width="290" height="40" rx="20" fill="#FFFDF8" stroke="#D9774F" stroke-width="1.5"/>
+    <text x="753" y="83" text-anchor="middle">RestaurantUITestHost · test app</text>
+    <rect x="912" y="58" width="248" height="40" rx="20" fill="#FFFDF8" stroke="#D9774F" stroke-width="1.5"/>
+    <text x="1036" y="83" text-anchor="middle">RestaurantTests · UITests</text>
+  </g>
 
-  <rect x="255" y="170" width="230" height="116" rx="12" fill="#EAF0ED" stroke="#F4CE14" stroke-width="3"/>
-  <text x="370" y="218" text-anchor="middle" font-size="19" font-weight="700" fill="#33413B">MenuViewModel</text>
-  <text x="370" y="244" text-anchor="middle" font-size="14" fill="#5A6B63">@MainActor, @Observable</text>
+  <!-- Screens -->
+  <rect x="40" y="128" width="330" height="470" rx="18" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+  <text x="62" y="160" font-size="18" font-weight="700" fill="#221F1B">Screens</text>
+  <text x="62" y="180" font-size="13" fill="#625B53">SwiftUI · feature folders</text>
+  <g font-size="13.5" fill="#221F1B">
+    <rect x="58" y="196" width="294" height="54" rx="10" fill="#EEF1EF"/>
+    <text x="72" y="218" font-weight="600">RootView</text>
+    <text x="72" y="238" fill="#625B53">onboarding, or the main stack</text>
+    <rect x="58" y="260" width="294" height="54" rx="10" fill="#EEF1EF"/>
+    <text x="72" y="282" font-weight="600">MainStack</text>
+    <text x="72" y="302" fill="#625B53">NavigationStack driven by Router</text>
+    <text x="72" y="342">Menu · DishDetail</text>
+    <text x="72" y="366">Cart · Address · Confirmation</text>
+    <text x="72" y="390">Tracking · Rate</text>
+    <text x="72" y="414">Profile · EditDetails · Orders</text>
+    <text x="72" y="438">PaymentMethods · About · Legal</text>
+    <text x="72" y="462">Onboarding</text>
+    <line x1="58" y1="484" x2="352" y2="484" stroke="#221F1B" stroke-opacity="0.12"/>
+    <text x="72" y="510" font-weight="600">Design system</text>
+    <text x="72" y="532" fill="#625B53">Palette · Typography · Theme</text>
+    <text x="72" y="554" fill="#625B53">Materials (Liquid Glass, fallbacks)</text>
+    <text x="72" y="576" fill="#625B53">Components: pill, stepper, rows…</text>
+  </g>
 
-  <rect x="520" y="104" width="150" height="58" rx="10" fill="#FFFFFF" stroke="#4D5D57" stroke-width="1.5"/>
-  <text x="595" y="139" text-anchor="middle" font-size="16" font-weight="600" fill="#33413B">fetch seam</text>
+  <!-- AppModel -->
+  <rect x="430" y="128" width="340" height="470" rx="18" fill="#FFFDF8" stroke="#F4CE14" stroke-width="3"/>
+  <text x="452" y="160" font-size="18" font-weight="700" fill="#221F1B">AppModel</text>
+  <text x="452" y="180" font-size="13" fill="#625B53">owns it all, injected by @Environment</text>
+  <text x="452" y="214" font-size="12" font-weight="700" letter-spacing="1.2" fill="#4F4943">STORES · @MainActor @Observable</text>
+  <g font-size="13.5" fill="#221F1B">
+    <rect x="448" y="226" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="522" y="253" text-anchor="middle">AccountStore</text>
+    <rect x="604" y="226" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="678" y="253" text-anchor="middle">OrderStore</text>
+    <rect x="448" y="278" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="522" y="305" text-anchor="middle">AddressBook</text>
+    <rect x="604" y="278" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="678" y="305" text-anchor="middle">OrderTracker</text>
+    <rect x="448" y="330" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="522" y="357" text-anchor="middle">FeedbackStore</text>
+    <rect x="604" y="330" width="148" height="44" rx="10" fill="#EEF1EF"/><text x="678" y="357" text-anchor="middle">Router</text>
+  </g>
+  <text x="452" y="410" font-size="12" font-weight="700" letter-spacing="1.2" fill="#4F4943">VIEW MODELS · tested without the UI</text>
+  <g font-size="13.5" fill="#221F1B">
+    <rect x="448" y="422" width="148" height="44" rx="10" fill="#FFF6CC"/><text x="522" y="449" text-anchor="middle">MenuViewModel</text>
+    <rect x="604" y="422" width="148" height="44" rx="10" fill="#FFF6CC"/><text x="678" y="449" text-anchor="middle">CheckoutViewModel</text>
+    <rect x="448" y="474" width="148" height="44" rx="10" fill="#FFF6CC"/><text x="522" y="501" text-anchor="middle">OnboardingVM</text>
+    <rect x="604" y="474" width="148" height="44" rx="10" fill="#FFF6CC"/><text x="678" y="501" text-anchor="middle">EditDetailsVM</text>
+  </g>
+  <text x="452" y="552" font-size="13" fill="#625B53">Pure values carry the rules:</text>
+  <text x="452" y="574" font-size="13" fill="#625B53">OrderPricing · PlacedOrder · Money</text>
 
-  <rect x="520" y="300" width="150" height="58" rx="10" fill="#FFFFFF" stroke="#4D5D57" stroke-width="1.5"/>
-  <text x="595" y="335" text-anchor="middle" font-size="16" font-weight="600" fill="#33413B">store seam</text>
+  <!-- Services -->
+  <rect x="830" y="128" width="330" height="470" rx="18" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+  <text x="852" y="160" font-size="18" font-weight="700" fill="#221F1B">Services</text>
+  <text x="852" y="180" font-size="13" fill="#625B53">protocol → what the app uses</text>
+  <g font-size="13.5" fill="#221F1B">
+    <text x="852" y="216" font-weight="600">MenuService</text>
+    <text x="852" y="236" fill="#625B53">→ MenuServiceImpl over a DataSession</text>
+    <text x="852" y="272" font-weight="600">MenuCache</text>
+    <text x="852" y="292" fill="#625B53">→ CoreDataMenuCache, self-healing</text>
+    <text x="852" y="328" font-weight="600">PaymentService</text>
+    <text x="852" y="348" fill="#625B53">→ SimulatedPaymentService</text>
+    <text x="852" y="384" font-weight="600">OrderActivityPresenting</text>
+    <text x="852" y="404" fill="#625B53">→ LiveActivityPresenter</text>
+    <text x="852" y="440" font-weight="600">ImagePipeline</text>
+    <text x="852" y="460" fill="#625B53">actor: memory, disk, downsampling</text>
+    <text x="852" y="496" font-weight="600">CurrentAddressFinder</text>
+    <text x="852" y="516" fill="#625B53">Core Location + MapKit geocoding</text>
+    <text x="852" y="552" font-weight="600">DefaultsStore&lt;Codable&gt;</text>
+    <text x="852" y="572" fill="#625B53">small values in UserDefaults</text>
+  </g>
 
-  <rect x="700" y="58" width="140" height="56" rx="10" fill="#EAF0ED" stroke="#4D5D57" stroke-width="1.5"/>
-  <text x="770" y="82" text-anchor="middle" font-size="15" font-weight="600" fill="#33413B">URLSession</text>
-  <text x="770" y="100" text-anchor="middle" font-size="12" fill="#5A6B63">timeout + retry</text>
+  <!-- Arrows between columns -->
+  <line x1="372" y1="330" x2="424" y2="330" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="398" y="318" font-size="12" text-anchor="middle" fill="#4D5D57">reads,</text>
+  <text x="398" y="350" font-size="12" text-anchor="middle" fill="#4D5D57">intents</text>
+  <line x1="772" y1="330" x2="824" y2="330" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="798" y="318" font-size="12" text-anchor="middle" fill="#4D5D57">calls</text>
 
-  <rect x="700" y="136" width="140" height="48" rx="10" fill="none" stroke="#8A978F" stroke-width="1.3" stroke-dasharray="5 4"/>
-  <text x="770" y="165" text-anchor="middle" font-size="13" fill="#5A6B63">canned JSON</text>
+  <!-- Outside world -->
+  <g font-size="13.5" fill="#221F1B">
+    <rect x="40" y="654" width="210" height="76" rx="14" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+    <text x="58" y="682" font-weight="600">UserDefaults</text>
+    <text x="58" y="704" fill="#625B53">account, addresses,</text>
+    <text x="58" y="722" fill="#625B53">orders, ratings</text>
+    <rect x="266" y="654" width="170" height="76" rx="14" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+    <text x="284" y="682" font-weight="600">Core Data</text>
+    <text x="284" y="704" fill="#625B53">the menu, offline</text>
+    <rect x="452" y="654" width="170" height="76" rx="14" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+    <text x="470" y="682" font-weight="600">URLCache</text>
+    <text x="470" y="704" fill="#625B53">photos, on disk</text>
+    <rect x="638" y="654" width="250" height="76" rx="14" fill="#FFFDF8" stroke="#221F1B" stroke-opacity="0.12"/>
+    <text x="656" y="682" font-weight="600">Menu feed and MapKit</text>
+    <text x="656" y="704" fill="#625B53">raw.githubusercontent.com,</text>
+    <text x="656" y="722" fill="#625B53">reverse geocoding</text>
+    <rect x="904" y="654" width="256" height="76" rx="14" fill="#2E3833"/>
+    <text x="922" y="682" font-weight="600" fill="#F4CE14">ActivityKit → OrderActivity</text>
+    <text x="922" y="704" fill="#F4EEE5">Lock Screen, Dynamic Island,</text>
+    <text x="922" y="722" fill="#F4EEE5">OrderActivityAttributes shared</text>
+  </g>
+  <line x1="995" y1="600" x2="995" y2="648" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 860 600 L 860 628 L 145 628 L 145 648" fill="none" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="351" y1="628" x2="351" y2="648" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="537" y1="628" x2="537" y2="648" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="763" y1="628" x2="763" y2="648" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <rect x="700" y="300" width="140" height="56" rx="10" fill="#EAF0ED" stroke="#4D5D57" stroke-width="1.5"/>
-  <text x="770" y="324" text-anchor="middle" font-size="15" font-weight="600" fill="#33413B">Core Data</text>
-  <text x="770" y="342" text-anchor="middle" font-size="12" fill="#5A6B63">self-healing cache</text>
-
-  <rect x="700" y="378" width="140" height="48" rx="10" fill="none" stroke="#8A978F" stroke-width="1.3" stroke-dasharray="5 4"/>
-  <text x="770" y="407" text-anchor="middle" font-size="13" fill="#5A6B63">in-memory store</text>
-
-  <line x1="210" y1="228" x2="251" y2="228" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="485" y1="205" x2="516" y2="150" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="485" y1="250" x2="516" y2="312" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="670" y1="124" x2="696" y2="92" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="670" y1="320" x2="696" y2="330" stroke="#4D5D57" stroke-width="2" marker-end="url(#arrow)"/>
-
-  <line x1="670" y1="148" x2="696" y2="158" stroke="#8A978F" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowG)"/>
-  <line x1="670" y1="340" x2="696" y2="398" stroke="#8A978F" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowG)"/>
-
-  <line x1="40" y1="410" x2="70" y2="410" stroke="#4D5D57" stroke-width="2"/>
-  <text x="77" y="414" font-size="12" fill="#5A6B63">app</text>
-  <line x1="120" y1="410" x2="150" y2="410" stroke="#8A978F" stroke-width="1.6" stroke-dasharray="5 4"/>
-  <text x="157" y="414" font-size="12" fill="#5A6B63">tests</text>
+  <!-- Tests -->
+  <rect x="40" y="756" width="1120" height="118" rx="18" fill="#FFFDF8" stroke="#D9774F" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="62" y="786" font-size="16" font-weight="700" fill="#221F1B">In tests, every seam has a stand-in</text>
+  <g font-size="13.5" fill="#221F1B">
+    <text x="62" y="814"><tspan font-weight="600">DataSession</tspan><tspan fill="#625B53"> → RecordedSession: the recorded feed, bundled photos</tspan></text>
+    <text x="62" y="838"><tspan font-weight="600">PaymentService</tspan><tspan fill="#625B53"> → instant, or declining on purpose</tspan></text>
+    <text x="62" y="862"><tspan font-weight="600">OrderTracker</tspan><tspan fill="#625B53"> → one-second steps, no Live Activity</tspan></text>
+    <text x="620" y="814"><tspan font-weight="600">UserDefaults</tspan><tspan fill="#625B53"> → a fresh suite per test</tspan></text>
+    <text x="620" y="838"><tspan font-weight="600">Core Data</tspan><tspan fill="#625B53"> → an in-memory store</tspan></text>
+    <text x="620" y="862"><tspan font-weight="600">Swift Testing</tspan><tspan fill="#625B53"> · XCTest · XCUITest with accessibility audits</tspan></text>
+  </g>
 </svg>
