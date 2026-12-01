@@ -9,7 +9,9 @@ struct PrimaryButtonStyle: ButtonStyle {
 	func makeBody(configuration: Configuration) -> some View {
 		configuration.label
 			.font(.body17Bold)
-			.foregroundStyle(isEnabled ? Color.lemonInk : Color.inkSecondary)
+			// The caption ink rather than the secondary one: on the sand fill
+			// the secondary ink fell short of 4.5:1.
+			.foregroundStyle(isEnabled ? Color.lemonInk : Color.inkCaption)
 			.multilineTextAlignment(.center)
 			.padding(.horizontal, Spacing.xLarge)
 			.frame(maxWidth: .infinity, minHeight: 52)

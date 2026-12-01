@@ -20,16 +20,17 @@ struct DishCard: View {
 		let quantity = order.quantity(of: dish)
 
 		ZStack(alignment: .bottom) {
+			// The panel is part of the link, so a tap on the name opens the dish
+			// too, and VoiceOver reads the card once, from the link's label.
 			NavigationLink(value: Route.dish(dish)) {
-				DishPhoto(url: dish.imageURL)
+				ZStack(alignment: .bottom) {
+					DishPhoto(url: dish.imageURL)
+					infoPanel
+				}
 			}
 			.buttonStyle(.plain)
 			.accessibilityLabel(Text(verbatim: "\(dish.title), \(dish.formattedPrice)"))
 			.accessibilityHint(Text("Shows the dish"))
-
-			infoPanel
-				.allowsHitTesting(false)
-				.accessibilityHidden(true)
 		}
 		.frame(maxWidth: .infinity, minHeight: layout == .wide ? 228 : 216)
 		.overlay(alignment: .topTrailing) {
@@ -89,7 +90,6 @@ struct DishCard: View {
 			}
 			Text(dish.formattedPrice)
 				.font(.body17Bold)
-				.monospacedDigit()
 				.foregroundStyle(Color.ink)
 		}
 		.padding(.horizontal, Spacing.medium + 2)

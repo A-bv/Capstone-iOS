@@ -16,8 +16,28 @@ struct SegmentedBar<ID: Hashable>: View {
 
 	@Namespace private var thumb
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	var body: some View {
+		// Equal widths at the usual text sizes; at accessibility sizes the bar
+		// scrolls sideways, so no title is shrunk or cut.
+		Group {
+			if dynamicTypeSize.isAccessibilitySize {
+				ScrollView(.horizontal, showsIndicators: false) {
+					row(equalWidths: false)
+				}
+			} else {
+				row(equalWidths: true)
+			}
+		}
+		.padding(Spacing.xSmall)
+		.glass(.control)
+		.accessibilityElement(children: .contain)
+		.accessibilityLabel(accessibilityLabel)
+		.sensoryFeedback(.selection, trigger: selection)
+	}
+
+	private func row(equalWidths: Bool) -> some View {
 		HStack(spacing: Spacing.xSmall) {
 			ForEach(options) { option in
 				let isSelected = option.id == selection
@@ -28,15 +48,15 @@ struct SegmentedBar<ID: Hashable>: View {
 				} label: {
 					HStack(spacing: 6) {
 						if let symbol = option.systemImage {
-							Image(systemName: symbol).imageScale(.small)
+							Image(systemName: symbol)
+								.imageScale(.small)
 						}
 						Text(option.title)
-							.lineLimit(1)
-							.minimumScaleFactor(0.8)
 					}
 					.font(isSelected ? .secondaryBold : .secondaryBold.weight(.semibold))
 					.foregroundStyle(Color.ink)
-					.frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget)
+					.padding(.horizontal, equalWidths ? 0 : Spacing.large)
+					.frame(maxWidth: equalWidths ? .infinity : nil, minHeight: Metrics.minimumTapTarget)
 					.background {
 						if isSelected {
 							Capsule()
@@ -51,11 +71,6 @@ struct SegmentedBar<ID: Hashable>: View {
 				.accessibilityAddTraits(isSelected ? [.isSelected] : [])
 			}
 		}
-		.padding(Spacing.xSmall)
-		.glass(.control)
-		.accessibilityElement(children: .contain)
-		.accessibilityLabel(accessibilityLabel)
-		.sensoryFeedback(.selection, trigger: selection)
 	}
 }
 

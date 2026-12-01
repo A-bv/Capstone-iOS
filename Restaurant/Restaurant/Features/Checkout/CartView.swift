@@ -278,6 +278,7 @@ struct SectionCaption: View {
 	var body: some View {
 		Text(text)
 			.eyebrowStyle()
+			.fixedSize(horizontal: false, vertical: true)
 			.padding(.horizontal, Spacing.xSmall)
 			.accessibilityAddTraits(.isHeader)
 	}
@@ -370,10 +371,13 @@ private struct TipChip: View {
 			VStack(spacing: 2) {
 				Text(title)
 					.font(.body17Bold)
-				Text(Money.format(amount))
-					.font(.secondary)
-					.monospacedDigit()
-					.opacity(choice == .none ? 0 : 1)
+				// Left out for "None" rather than faded out: invisible text
+				// still counts, and fails the contrast audit.
+				if choice != .none {
+					Text(Money.format(amount))
+						.font(.secondary)
+						.monospacedDigit()
+				}
 			}
 			.foregroundStyle(isSelected ? Color.white : Color.ink)
 			.frame(maxWidth: .infinity, minHeight: 60)

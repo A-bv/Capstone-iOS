@@ -5,6 +5,7 @@ import SwiftUI
 /// for later, at payment.
 struct OnboardingView: View {
 	@Environment(AccountStore.self) private var accounts
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@State private var viewModel = OnboardingViewModel()
 	@State private var legalPage: LegalPage?
 	@State private var showsSignInInfo = false
@@ -90,10 +91,12 @@ struct OnboardingView: View {
 				.buttonStyle(.primary)
 				.disabled(!viewModel.canContinue)
 
-			HStack {
-				Button("I have an account") { showsSignInInfo = true }
-				Spacer()
-				Button("Just browsing") { accounts.continueAsGuest() }
+			// Side by side, stacked at accessibility text sizes rather than
+			// broken in the middle of a word.
+			linksLayout {
+				haveAnAccount
+				Spacer(minLength: 0)
+				justBrowsing
 			}
 			.font(.body17Semibold)
 			.foregroundStyle(Color.brand)
@@ -112,6 +115,20 @@ struct OnboardingView: View {
 	}
 
 	/// One sentence with two links, so it wraps as text and translates whole.
+	private var linksLayout: AnyLayout {
+		dynamicTypeSize.isAccessibilitySize
+			? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.medium))
+			: AnyLayout(HStackLayout())
+	}
+
+	private var haveAnAccount: some View {
+		Button("I have an account") { showsSignInInfo = true }
+	}
+
+	private var justBrowsing: some View {
+		Button("Just browsing") { accounts.continueAsGuest() }
+	}
+
 	private var legalLine: some View {
 		Text("By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
 			.font(.secondary)

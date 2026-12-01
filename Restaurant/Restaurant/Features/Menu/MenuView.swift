@@ -16,6 +16,7 @@ struct MenuView: View {
 	@State private var sectionTops: [MenuSection.ID: CGFloat] = [:]
 	@FocusState private var isSearching: Bool
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	/// The course bar's height, so a course scrolled to lands just below it.
 	private let courseBarHeight: CGFloat = 72
@@ -85,8 +86,12 @@ struct MenuView: View {
 		if case .failed(let message) = viewModel.state, viewModel.dishes.isEmpty {
 			ContentUnavailableView {
 				Label("Menu unavailable", systemImage: "wifi.exclamationmark")
+					.foregroundStyle(Color.ink)
 			} description: {
+				// The system's secondary grey measures 2.5:1 on the warm ground.
 				Text(message)
+					.font(.body17)
+					.foregroundStyle(Color.inkSecondary)
 			} actions: {
 				Button("Try again") { viewModel.getMenuData() }
 					.buttonStyle(.primary)
@@ -142,17 +147,19 @@ struct MenuView: View {
 	}
 
 	/// Two columns of tiles. A course with an odd count shows its last dish
-	/// wide, so no card sits alone in a row.
+	/// wide, so no card sits alone in a row. At accessibility text sizes every
+	/// card is wide, so a dish's name isn't broken in the middle of a word.
 	private func dishGrid(_ dishes: [MenuDish]) -> some View {
-		let pairedCount = dishes.count.isMultiple(of: 2) ? dishes.count : dishes.count - 1
+		let pairedCount = dynamicTypeSize.isAccessibilitySize ? 0
+			: dishes.count.isMultiple(of: 2) ? dishes.count : dishes.count - 1
 		return VStack(spacing: Spacing.medium) {
 			LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.medium), GridItem(.flexible())], spacing: Spacing.medium) {
 				ForEach(dishes.prefix(pairedCount)) { dish in
 					DishCard(dish: dish)
 				}
 			}
-			if pairedCount < dishes.count, let last = dishes.last {
-				DishCard(dish: last, layout: .wide)
+			ForEach(dishes.dropFirst(pairedCount)) { dish in
+				DishCard(dish: dish, layout: .wide)
 			}
 		}
 		.animation(.snappy, value: dishes)
@@ -281,7 +288,9 @@ struct Avatar: View {
 			}
 		}
 		.frame(width: size, height: size)
-		.background(Color.brand.gradient, in: Circle())
+		// Olive into the deep olive: on plain olive the lemon initials
+		// measure only 4.5:1.
+		.background(LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom), in: Circle())
 		.accessibilityHidden(true)
 	}
 }
