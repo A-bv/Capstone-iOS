@@ -66,9 +66,11 @@ struct MenuView: View {
 		.safeAreaInset(edge: .bottom) {
 			if !order.isEmpty {
 				orderPill
+					.bottomBarBackdrop()
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			} else if let active = tracker.activeOrder {
 				activeOrderPill(active)
+					.bottomBarBackdrop()
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}

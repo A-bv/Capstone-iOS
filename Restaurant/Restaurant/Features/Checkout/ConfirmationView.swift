@@ -66,6 +66,7 @@ struct ConfirmationView: View {
 				.padding(.bottom, Spacing.small)
 			}
 			.floatingBar()
+			.bottomBarBackdrop()
 		}
 	}
 

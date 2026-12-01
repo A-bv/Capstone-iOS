@@ -207,12 +207,17 @@ final class RestaurantUITests: XCTestCase {
 	/// - The contrast check also measures text that isn't on screen: below the
 	///   fold of a long screen, or partly under the floating order pill. Its
 	///   screenshot shows the pill or nothing, so a contrast finding on an
-	///   element that can't be hit, or that overlaps the pill, is ignored; the
+	///   element that can't be hit, or that overlaps the pill or the fade
+	///   above it, is ignored; the
 	///   same text is audited where it's visible.
 	private func auditAccessibility(_ app: XCUIApplication) throws {
 		// Let pushes and springs finish: text caught mid-fade measures faint.
 		_ = XCTWaiter.wait(for: [XCTestExpectation(description: "Animations settle")], timeout: 1)
-		let floatingBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map(\.frame)
+		// Each bar's frame, raised by the fade the app draws above it
+		// (`bottomBarBackdrop`), where text scrolling under it fades out.
+		let floatingBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map {
+			$0.frame.insetBy(dx: 0, dy: -48).offsetBy(dx: 0, dy: 24)
+		}
 		try app.performAccessibilityAudit { issue in
 			let isEmailLabel = issue.auditType == .sufficientElementDescription
 				&& (issue.element?.label.contains("@") ?? false)

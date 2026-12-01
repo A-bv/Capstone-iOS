@@ -101,6 +101,7 @@ struct AddressView: View {
 				}
 			}
 			.floatingBar()
+			.bottomBarBackdrop()
 		}
 		.sheet(item: $form) { request in
 			AddressForm(prefilled: request.prefilled, suggestedKind: suggestedKind) { address in

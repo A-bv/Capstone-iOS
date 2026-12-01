@@ -42,6 +42,7 @@ struct EditDetailsView: View {
 				.padding(.bottom, Spacing.small)
 			}
 			.floatingBar()
+			.bottomBarBackdrop()
 		}
 		.onChange(of: focus) { previous, _ in
 			if previous == .email { viewModel.hasLeftEmail = true }

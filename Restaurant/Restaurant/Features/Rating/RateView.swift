@@ -37,6 +37,7 @@ struct RateView: View {
 					.padding(.bottom, Spacing.small)
 			}
 			.floatingBar()
+			.bottomBarBackdrop()
 		}
 		.sensoryFeedback(.selection, trigger: rating)
 		.sensoryFeedback(.success, trigger: sentCount)

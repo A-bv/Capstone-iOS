@@ -56,6 +56,7 @@ struct TrackingView: View {
 				.padding(.bottom, Spacing.small)
 			}
 			.floatingBar()
+			.bottomBarBackdrop()
 		}
 		.sheet(isPresented: $isShowingReceipt) {
 			ReceiptSheet(order: order)

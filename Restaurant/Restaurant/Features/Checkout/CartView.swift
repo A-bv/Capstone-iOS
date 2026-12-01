@@ -52,7 +52,7 @@ struct CartView: View {
 		.background(GoldenHourBackground())
 		.barTitle("Your order", isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
-			if !order.isEmpty { payBar }
+			if !order.isEmpty { payBar.bottomBarBackdrop() }
 		}
 		.sheet(isPresented: $isAskingForContact) {
 			GuestContactSheet { startPayment() }

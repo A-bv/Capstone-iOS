@@ -66,6 +66,22 @@ extension View {
 		accessibilityElement(children: .contain)
 			.accessibilityIdentifier("floatingBar")
 	}
+
+	/// The page's ground rising behind a bottom bar, so content scrolling
+	/// under it fades out instead of running into the buttons.
+	func bottomBarBackdrop() -> some View {
+		background(alignment: .bottom) {
+			LinearGradient(
+				stops: [.init(color: Color.groundBottom.opacity(0), location: 0), .init(color: Color.groundBottom, location: 0.5)],
+				startPoint: .top,
+				endPoint: .bottom
+			)
+			.padding(.top, -Spacing.xLarge)
+			.ignoresSafeArea(edges: .bottom)
+			.allowsHitTesting(false)
+			.accessibilityHidden(true)
+		}
+	}
 }
 
 #Preview {
