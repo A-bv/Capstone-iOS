@@ -82,7 +82,12 @@ struct ProfileTests {
 	// MARK: - Deleting the account
 
 	@Test func deletingTheAccountErasesEverythingPersonal() {
-		let app = AppModel(defaults: defaults, menuService: EmptyMenuService(), menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext))
+		let app = AppModel(
+			defaults: defaults,
+			menuService: EmptyMenuService(),
+			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
+			activityPresenter: nil
+		)
 		app.account.update(jane)
 		app.addresses.add(DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago"))
 		app.router.push(.profile)

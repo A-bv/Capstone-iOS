@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		8FCC07D2F3C8D11B7612D662 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E87D8F4590A0549F434C8F68 /* Foundation.framework */; };
+		5A1E00000000000000000028 /* OrderActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1E00000000000000000027 /* OrderActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -25,13 +26,35 @@
 			remoteGlobalIDString = EF8C79682C2822A000671158;
 			remoteInfo = Restaurant;
 		};
+		5A1E0000000000000000002B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EF8C79612C2822A000671158 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1E00000000000000000020;
+			remoteInfo = OrderActivity;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5A1E00000000000000000029 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A1E00000000000000000028 /* OrderActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		709E65D657FAB19F4991A9BE /* RestaurantUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RestaurantUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD0000000000000000000008 /* RestaurantTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RestaurantTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E87D8F4590A0549F434C8F68 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EF8C79692C2822A000671158 /* Restaurant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Restaurant.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1E00000000000000000027 /* OrderActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OrderActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -42,6 +65,27 @@
 			);
 			target = EF8C79682C2822A000671158 /* Restaurant */;
 		};
+		5A1E00000000000000000011 /* Exceptions for "OrderActivity" folder in "OrderActivity" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A1E00000000000000000020 /* OrderActivity */;
+		};
+		5A1E00000000000000000012 /* Exceptions for "Restaurant" folder in "OrderActivity" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Features/Tracking/OrderActivityAttributes.swift,
+				Localizable.xcstrings,
+				Resources/Fonts/Karla-Bold.ttf,
+				Resources/Fonts/Karla-Regular.ttf,
+				Resources/Fonts/MarkaziText-SemiBold.ttf,
+				Shared/DesignSystem/Palette.swift,
+				Shared/DesignSystem/Theme.swift,
+				Shared/DesignSystem/Typography.swift,
+			);
+			target = 5A1E00000000000000000020 /* OrderActivity */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -49,6 +93,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				5A1E00000000000000000010 /* Exceptions for "Restaurant" folder in "Restaurant" target */,
+				5A1E00000000000000000012 /* Exceptions for "Restaurant" folder in "OrderActivity" target */,
 			);
 			path = Restaurant;
 			sourceTree = "<group>";
@@ -61,6 +106,14 @@
 		5A1E00000000000000000003 /* RestaurantUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = RestaurantUITests;
+			sourceTree = "<group>";
+		};
+		5A1E00000000000000000004 /* OrderActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A1E00000000000000000011 /* Exceptions for "OrderActivity" folder in "OrderActivity" target */,
+			);
+			path = OrderActivity;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +135,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EF8C79662C2822A000671158 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1E00000000000000000025 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -113,6 +173,7 @@
 				5A1E00000000000000000001 /* Restaurant */,
 				5A1E00000000000000000002 /* RestaurantTests */,
 				5A1E00000000000000000003 /* RestaurantUITests */,
+				5A1E00000000000000000004 /* OrderActivity */,
 				EF8C796A2C2822A000671158 /* Products */,
 				034EC70B56B4CB5257C0B9E5 /* Frameworks */,
 			);
@@ -124,6 +185,7 @@
 				EF8C79692C2822A000671158 /* Restaurant.app */,
 				DD0000000000000000000008 /* RestaurantTests.xctest */,
 				709E65D657FAB19F4991A9BE /* RestaurantUITests.xctest */,
+				5A1E00000000000000000027 /* OrderActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -131,6 +193,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5A1E00000000000000000020 /* OrderActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1E00000000000000000021 /* Build configuration list for PBXNativeTarget "OrderActivity" */;
+			buildPhases = (
+				5A1E00000000000000000024 /* Sources */,
+				5A1E00000000000000000025 /* Frameworks */,
+				5A1E00000000000000000026 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A1E00000000000000000004 /* OrderActivity */,
+			);
+			name = OrderActivity;
+			productName = OrderActivity;
+			productReference = 5A1E00000000000000000027 /* OrderActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		46815E849039C81C940F0E0C /* RestaurantUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 154E36434DE9AA22938628F2 /* Build configuration list for PBXNativeTarget "RestaurantUITests" */;
@@ -180,10 +262,12 @@
 				EF8C79652C2822A000671158 /* Sources */,
 				EF8C79662C2822A000671158 /* Frameworks */,
 				EF8C79672C2822A000671158 /* Resources */,
+				5A1E00000000000000000029 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5A1E0000000000000000002A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5A1E00000000000000000001 /* Restaurant */,
@@ -210,6 +294,9 @@
 					EF8C79682C2822A000671158 = {
 						CreatedOnToolsVersion = 15.2;
 					};
+					5A1E00000000000000000020 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = EF8C79642C2822A000671158 /* Build configuration list for PBXProject "Restaurant" */;
@@ -230,6 +317,7 @@
 				EF8C79682C2822A000671158 /* Restaurant */,
 				DD0000000000000000000001 /* RestaurantTests */,
 				46815E849039C81C940F0E0C /* RestaurantUITests */,
+				5A1E00000000000000000020 /* OrderActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -250,6 +338,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EF8C79672C2822A000671158 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1E00000000000000000026 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -280,6 +375,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1E00000000000000000024 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -293,6 +395,11 @@
 			isa = PBXTargetDependency;
 			target = EF8C79682C2822A000671158 /* Restaurant */;
 			targetProxy = DD000000000000000000000D /* PBXContainerItemProxy */;
+		};
+		5A1E0000000000000000002A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1E00000000000000000020 /* OrderActivity */;
+			targetProxy = 5A1E0000000000000000002B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -545,6 +652,54 @@
 			};
 			name = Debug;
 		};
+		5A1E00000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OrderActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Little Lemon";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.littlelemon.Restaurant.OrderActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A1E00000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = OrderActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Little Lemon";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.littlelemon.Restaurant.OrderActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -580,6 +735,15 @@
 			buildConfigurations = (
 				EF8C79782C2822A800671158 /* Debug */,
 				EF8C79792C2822A800671158 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1E00000000000000000021 /* Build configuration list for PBXNativeTarget "OrderActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1E00000000000000000022 /* Debug */,
+				5A1E00000000000000000023 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

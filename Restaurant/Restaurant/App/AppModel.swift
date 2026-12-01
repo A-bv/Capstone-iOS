@@ -22,12 +22,14 @@ final class AppModel {
 		menuService: MenuService = MenuServiceImpl(),
 		menuCache: MenuCache = CoreDataMenuCache(),
 		paymentService: PaymentService = SimulatedPaymentService(),
-		orderStepDuration: Duration = .seconds(25)
+		orderStepDuration: Duration = .seconds(25),
+		activityPresenter: OrderActivityPresenting? = LiveActivityPresenter()
 	) {
 		account = AccountStore(defaults: defaults)
 		order = OrderStore()
 		addresses = AddressBook(defaults: defaults)
 		tracker = OrderTracker(defaults: defaults, stepDuration: orderStepDuration)
+		tracker.activityPresenter = activityPresenter
 		feedback = FeedbackStore(defaults: defaults)
 		router = Router()
 		self.menuService = menuService
