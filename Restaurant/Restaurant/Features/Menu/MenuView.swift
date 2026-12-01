@@ -49,10 +49,9 @@ struct MenuView: View {
 							contentBottom = newValue
 						}
 				}
-				.padding(.bottom, Spacing.xxLarge)
+				.padding(.bottom, Spacing.xxxLarge)
 			}
 			.scrollDismissesKeyboard(.immediately)
-			.refreshable { await viewModel.loadMenu() }
 			.onGeometryChange(for: CGSize.self) { proxy in
 				CGSize(width: proxy.safeAreaInsets.top, height: proxy.size.height)
 			} action: { newValue in
@@ -138,7 +137,9 @@ struct MenuView: View {
 			dishGrid(section.dishes)
 		}
 		.padding(.horizontal, Spacing.large)
-		.padding(.top, Spacing.xxxLarge)
+		// The first course sits close under the course bar; the next ones
+		// get more air, so each reads as its own part of the menu.
+		.padding(.top, section.id == viewModel.sections.first?.id ? Spacing.large : Spacing.xxLarge)
 		.onGeometryChange(for: CGFloat.self) { proxy in
 			proxy.frame(in: .scrollView).minY
 		} action: { newValue in
