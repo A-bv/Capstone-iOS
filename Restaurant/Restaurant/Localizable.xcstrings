@@ -1,35 +1,528 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
+    "%@" : {
+      "shouldTranslate" : false
     },
-    "%@ %@" : {
+    "%@ left the kitchen at %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ %2$@"
+            "value" : "%1$@ left the kitchen at %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : en route depuis %2$@."
           }
         }
       }
     },
-    "$%@" : {
-
+    "%@ tip, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ tip, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourboire de %1$@, %2$@"
+          }
+        }
+      }
     },
-    "All" : {
-      "comment" : "Show every category",
+    "%@ · Order #%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Order #%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Commande n° %2$@"
+          }
+        }
+      }
+    },
+    "%@ · Track it" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout"
+            "value" : "%@ · Suivre"
           }
         }
       }
     },
-    "Chicago" : {
+    "%lld out of 5 lemons" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld citrons sur 5"
+          }
+        }
+      }
+    },
+    "(312) 555-0100" : {
       "shouldTranslate" : false
+    },
+    "(312) 555-0100 · a demo number" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(312) 555-0100 · numéro de démonstration"
+          }
+        }
+      }
+    },
+    "A demo number" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numéro de démonstration"
+          }
+        }
+      }
+    },
+    "A family-owned Mediterranean restaurant in Chicago, with traditional recipes served with a modern twist." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un restaurant méditerranéen familial à Chicago, aux recettes traditionnelles revisitées avec modernité."
+          }
+        }
+      }
+    },
+    "A word for the kitchen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mot pour la cuisine"
+          }
+        }
+      }
+    },
+    "About 30 minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 30 minutes"
+          }
+        }
+      }
+    },
+    "About Little Lemon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos de Little Lemon"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte"
+          }
+        }
+      }
+    },
+    "Accounts live on this iPhone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les comptes restent sur cet iPhone"
+          }
+        }
+      }
+    },
+    "Add %@ to your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %@ à votre commande"
+          }
+        }
+      }
+    },
+    "Add %lld to order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %lld à la commande"
+          }
+        }
+      }
+    },
+    "Add a delivery address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une adresse de livraison"
+          }
+        }
+      }
+    },
+    "Add a dish from the menu to get started." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez un plat depuis le menu pour commencer."
+          }
+        }
+      }
+    },
+    "Add an address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une adresse"
+          }
+        }
+      }
+    },
+    "Add more dishes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter d’autres plats"
+          }
+        }
+      }
+    },
+    "Add to order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à la commande"
+          }
+        }
+      }
+    },
+    "Add your details to order faster." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez vos coordonnées pour commander plus vite."
+          }
+        }
+      }
+    },
+    "Add your email and phone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez votre e-mail et votre téléphone"
+          }
+        }
+      }
+    },
+    "Allow Little Lemon to use your location in Settings, or type the address." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez Little Lemon à utiliser votre position dans Réglages, ou saisissez l’adresse."
+          }
+        }
+      }
+    },
+    "Apartment, floor" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appartement, étage"
+          }
+        }
+      }
+    },
+    "Apple Pay" : {
+      "shouldTranslate" : false
+    },
+    "Apple Pay and the demo card" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Pay et la carte de démonstration"
+          }
+        }
+      }
+    },
+    "Around %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers %@"
+          }
+        }
+      }
+    },
+    "Arriving" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrivée"
+          }
+        }
+      }
+    },
+    "Arriving around" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrivée vers"
+          }
+        }
+      }
+    },
+    "Arriving around %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrivée vers %@"
+          }
+        }
+      }
+    },
+    "As soon as possible" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dès que possible"
+          }
+        }
+      }
+    },
+    "At the counter, under your name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au comptoir, à votre nom"
+          }
+        }
+      }
+    },
+    "Back to the menu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au menu"
+          }
+        }
+      }
+    },
+    "Browse the menu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le menu"
+          }
+        }
+      }
+    },
+    "Buon appetito!" : {
+      "shouldTranslate" : false
+    },
+    "Buon appetito, and thanks for your rating!" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buon appetito, et merci pour votre avis !"
+          }
+        }
+      }
+    },
+    "By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En continuant, vous acceptez les [conditions de vente](littlelemon://legal/terms) et la [politique de confidentialité](littlelemon://legal/privacy)."
+          }
+        }
+      }
+    },
+    "Call Little Lemon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeler Little Lemon"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Cancel order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler la commande"
+          }
+        }
+      }
+    },
+    "Cancel this order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler cette commande"
+          }
+        }
+      }
+    },
+    "Cancel this order?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler cette commande ?"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulée"
+          }
+        }
+      }
+    },
+    "Chicago, Illinois" : {
+      "shouldTranslate" : false
+    },
+    "City" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ville"
+          }
+        }
+      }
+    },
+    "Clear search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer la recherche"
+          }
+        }
+      }
+    },
+    "Coming up" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À venir"
+          }
+        }
+      }
+    },
+    "Confirmed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmée"
+          }
+        }
+      }
+    },
+    "Contact" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Continue to payment" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer vers le paiement"
+          }
+        }
+      }
+    },
+    "Could be better" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peut mieux faire"
+          }
+        }
+      }
     },
     "Couldn't load the menu. Please check your connection and try again." : {
       "localizations" : {
@@ -51,19 +544,208 @@
         }
       }
     },
-    "Create your account" : {
+    "Courier tip" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Créez votre compte"
+            "value" : "Pourboire du livreur"
+          }
+        }
+      }
+    },
+    "Courses" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégories du menu"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le compte"
+          }
+        }
+      }
+    },
+    "Delete your account?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte ?"
+          }
+        }
+      }
+    },
+    "Deleting your account in Profile › Personal details erases all of it from the app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte dans Profil › Informations personnelles efface tout de l’app."
+          }
+        }
+      }
+    },
+    "Deliver here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livrer ici"
+          }
+        }
+      }
+    },
+    "Deliver to" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livrer à"
+          }
+        }
+      }
+    },
+    "Delivered" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livrée"
+          }
+        }
+      }
+    },
+    "Delivered at" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livrée à"
+          }
+        }
+      }
+    },
+    "Delivered to" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livrée à"
+          }
+        }
+      }
+    },
+    "Delivering to" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livraison à"
+          }
+        }
+      }
+    },
+    "Delivery" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livraison"
+          }
+        }
+      }
+    },
+    "Delivery address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse de livraison"
+          }
+        }
+      }
+    },
+    "Delivery addresses" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresses de livraison"
+          }
+        }
+      }
+    },
+    "Delivery fee" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frais de livraison"
+          }
+        }
+      }
+    },
+    "Delivery fees, taxes and times shown in the app are examples." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les frais de livraison, taxes et délais affichés dans l’app sont des exemples."
+          }
+        }
+      }
+    },
+    "Demo card · expires 08/28" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte de démonstration · expire 08/28"
+          }
+        }
+      }
+    },
+    "Desserts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desserts"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
     },
     "Drinks" : {
       "comment" : "Menu category",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -83,52 +765,315 @@
         }
       }
     },
-    "Enter a valid email address." : {
+    "Enter a phone number with at least 10 digits." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez une adresse e-mail valide."
+            "value" : "Saisissez un numéro d’au moins 10 chiffres."
           }
         }
       }
     },
-    "First name" : {
+    "Enter an email like jane@example.com." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prénom"
+            "value" : "Saisissez un e-mail comme jane@example.com."
           }
         }
       }
     },
-    "First Name" : {
+    "Family recipes, delivered." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prénom"
+            "value" : "Recettes de famille, livrées."
           }
         }
       }
     },
-    "Last name" : {
+    "Family recipes, served with a modern twist." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom"
+            "value" : "Recettes de famille, revisitées avec modernité."
           }
         }
       }
     },
-    "Last Name" : {
+    "Friday and Saturday" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom"
+            "value" : "Vendredi et samedi"
+          }
+        }
+      }
+    },
+    "Gate code, floor, where to leave it…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digicode, étage, où la déposer…"
+          }
+        }
+      }
+    },
+    "Get help" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir de l’aide"
+          }
+        }
+      }
+    },
+    "Get help with this order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir de l’aide pour cette commande"
+          }
+        }
+      }
+    },
+    "Get started" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        }
+      }
+    },
+    "Good" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien"
+          }
+        }
+      }
+    },
+    "Grazie!" : {
+      "shouldTranslate" : false
+    },
+    "Guest" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invité"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domicile"
+          }
+        }
+      }
+    },
+    "Hours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horaires"
+          }
+        }
+      }
+    },
+    "Hours and phone are examples: Little Lemon is the restaurant of Meta's iOS Developer course. The menu and its photos come from the course's Working With Data API. Typefaces: Markazi Text and Karla, under the SIL Open Font License." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les horaires et le téléphone sont des exemples : Little Lemon est le restaurant du cours iOS Developer de Meta. Le menu et ses photos viennent de l’API Working With Data du cours. Polices : Markazi Text et Karla, sous licence SIL Open Font License."
+          }
+        }
+      }
+    },
+    "Hours, address and contact" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horaires, adresse et contact"
+          }
+        }
+      }
+    },
+    "How can we reach you?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment vous joindre ?"
+          }
+        }
+      }
+    },
+    "How was dinner?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment était le repas ?"
+          }
+        }
+      }
+    },
+    "How you get your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de réception de la commande"
+          }
+        }
+      }
+    },
+    "I have an account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai un compte"
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        }
+      }
+    },
+    "In the kitchen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cuisine"
+          }
+        }
+      }
+    },
+    "Instructions for the courier" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instructions pour le livreur"
+          }
+        }
+      }
+    },
+    "Just browsing" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste regarder"
+          }
+        }
+      }
+    },
+    "Keep account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder le compte"
+          }
+        }
+      }
+    },
+    "Keep order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder la commande"
+          }
+        }
+      }
+    },
+    "Kept with your account on this iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservé avec votre compte sur cet iPhone."
+          }
+        }
+      }
+    },
+    "Kitchen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuisine"
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        }
+      }
+    },
+    "Leave guest mode" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le mode invité"
+          }
+        }
+      }
+    },
+    "Leave guest mode?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter le mode invité ?"
+          }
+        }
+      }
+    },
+    "Legal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentions légales"
           }
         }
       }
@@ -136,12 +1081,52 @@
     "Little Lemon" : {
       "shouldTranslate" : false
     },
-    "Loading menu…" : {
+    "Little Lemon has no online accounts yet. Sign up again with the same email to keep ordering." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Little Lemon n’a pas encore de comptes en ligne. Inscrivez-vous à nouveau avec le même e-mail pour continuer à commander."
+          }
+        }
+      }
+    },
+    "Little Lemon keeps your email, phone number, name, delivery addresses, orders and reviews on this iPhone only." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Little Lemon conserve votre e-mail, votre numéro, votre nom, vos adresses de livraison, vos commandes et vos avis sur cet iPhone uniquement."
+          }
+        }
+      }
+    },
+    "Little Lemon · ^[%lld item](inflect: true)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Little Lemon · ^[%lld article](inflect: true)"
+          }
+        }
+      }
+    },
+    "Loading the menu…" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement du menu…"
+          }
+        }
+      }
+    },
+    "Location unavailable" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position indisponible"
           }
         }
       }
@@ -156,9 +1141,28 @@
         }
       }
     },
+    "Log out?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter ?"
+          }
+        }
+      }
+    },
+    "Loved it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un délice"
+          }
+        }
+      }
+    },
     "Mains" : {
       "comment" : "Menu category",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -168,8 +1172,15 @@
         }
       }
     },
-    "Menu" : {
-
+    "Mediterranean · Chicago" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méditerranéen · Chicago"
+          }
+        }
+      }
     },
     "Menu unavailable" : {
       "localizations" : {
@@ -181,22 +1192,484 @@
         }
       }
     },
-    "No dishes found" : {
+    "Monday to Thursday" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun plat trouvé"
+            "value" : "Du lundi au jeudi"
           }
         }
       }
     },
-    "ORDER FOR DELIVERY!" : {
+    "More dishes" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "COMMANDEZ EN LIVRAISON !"
+            "value" : "Autres plats"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Name of the address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de l’adresse"
+          }
+        }
+      }
+    },
+    "Name, email and phone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom, e-mail et téléphone"
+          }
+        }
+      }
+    },
+    "Needed before you pay" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessaire avant de payer"
+          }
+        }
+      }
+    },
+    "New address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle adresse"
+          }
+        }
+      }
+    },
+    "No orders yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune commande pour l’instant"
+          }
+        }
+      }
+    },
+    "No photo yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de photo"
+          }
+        }
+      }
+    },
+    "No tip" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans pourboire"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "None saved yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune enregistrée"
+          }
+        }
+      }
+    },
+    "Not great" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décevant"
+          }
+        }
+      }
+    },
+    "Not rated" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non noté"
+          }
+        }
+      }
+    },
+    "Note for the kitchen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note pour la cuisine"
+          }
+        }
+      }
+    },
+    "Note for the kitchen: allergies, no onions…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note pour la cuisine : allergies, sans oignons…"
+          }
+        }
+      }
+    },
+    "Nothing is sent to a server, sold or used to track you. The menu is downloaded from a public feed, and dish photos are loaded from it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est envoyé à un serveur, vendu ni utilisé pour vous suivre. Le menu est téléchargé depuis un flux public, qui fournit aussi les photos des plats."
+          }
+        }
+      }
+    },
+    "Nothing was charged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été débité."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On the way" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En route"
+          }
+        }
+      }
+    },
+    "Only used for your orders, and kept on this iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisés seulement pour vos commandes, et conservés sur cet iPhone."
+          }
+        }
+      }
+    },
+    "Optional" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif"
+          }
+        }
+      }
+    },
+    "Optional. Used to greet you on the menu." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Sert à vous saluer sur le menu."
+          }
+        }
+      }
+    },
+    "Order #%@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande n° %@"
+          }
+        }
+      }
+    },
+    "Order #%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Order #%1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande n° %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Order #%@ · Delivered at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Order #%1$@ · Delivered at %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande n° %1$@ · Livrée à %2$@"
+          }
+        }
+      }
+    },
+    "Order %@ again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommander %@"
+          }
+        }
+      }
+    },
+    "Order again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommander"
+          }
+        }
+      }
+    },
+    "Order cancelled" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande annulée"
+          }
+        }
+      }
+    },
+    "Order confirmed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande confirmée"
+          }
+        }
+      }
+    },
+    "Order not found" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande introuvable"
+          }
+        }
+      }
+    },
+    "Orders" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes"
+          }
+        }
+      }
+    },
+    "Orders are not sent to the restaurant, and payments are simulated: no money is taken, whatever payment method you choose." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les commandes ne sont pas envoyées au restaurant et les paiements sont simulés : aucun argent n’est prélevé, quel que soit le moyen de paiement choisi."
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        }
+      }
+    },
+    "Packaging" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emballage"
+          }
+        }
+      }
+    },
+    "Paid with %@ · " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payé avec %@ · "
+          }
+        }
+      }
+    },
+    "Paid with %@. Payment is simulated in this demo: no money moved." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payé avec %@. Le paiement est simulé dans cette démo : aucun argent n’a été débité."
+          }
+        }
+      }
+    },
+    "Pairs well with" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se marie bien avec"
+          }
+        }
+      }
+    },
+    "Pay %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer %@"
+          }
+        }
+      }
+    },
+    "Pay with" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer avec"
+          }
+        }
+      }
+    },
+    "Pay with Face ID" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer avec Face ID"
+          }
+        }
+      }
+    },
+    "Paying" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paiement en cours"
+          }
+        }
+      }
+    },
+    "Payment failed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec du paiement"
+          }
+        }
+      }
+    },
+    "Payment is simulated in this demo: no money moves. A real app would save cards through a payment provider, such as Stripe, rather than on the iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le paiement est simulé dans cette démo : aucun argent n’est débité. Une vraie app enregistrerait les cartes chez un prestataire de paiement, comme Stripe, plutôt que sur l’iPhone."
+          }
+        }
+      }
+    },
+    "Payment methods" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyens de paiement"
+          }
+        }
+      }
+    },
+    "Personal details" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informations personnelles"
+          }
+        }
+      }
+    },
+    "Phone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléphone"
           }
         }
       }
@@ -211,6 +1684,106 @@
         }
       }
     },
+    "Pick up at" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À retirer chez"
+          }
+        }
+      }
+    },
+    "Pick up at Little Lemon, Chicago" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À retirer chez Little Lemon, Chicago"
+          }
+        }
+      }
+    },
+    "Picked up" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirée"
+          }
+        }
+      }
+    },
+    "Picked up at" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirée à"
+          }
+        }
+      }
+    },
+    "Pickup" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À emporter"
+          }
+        }
+      }
+    },
+    "Pickup at the counter" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrait au comptoir"
+          }
+        }
+      }
+    },
+    "Portions" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portions"
+          }
+        }
+      }
+    },
+    "Possible until the kitchen starts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possible tant que la cuisine n’a pas commencé"
+          }
+        }
+      }
+    },
+    "Prepared in the kitchen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparée en cuisine"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "fr" : {
@@ -221,32 +1794,142 @@
         }
       }
     },
-    "Register" : {
+    "Rate your order" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "S'inscrire"
+            "value" : "Noter votre commande"
           }
         }
       }
     },
-    "Register to start ordering from Little Lemon." : {
+    "Rating" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inscrivez-vous pour commander chez Little Lemon."
+            "value" : "Note"
           }
         }
       }
     },
-    "Retry" : {
+    "Ready" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réessayer"
+            "value" : "Prête"
+          }
+        }
+      }
+    },
+    "Ready around" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête vers"
+          }
+        }
+      }
+    },
+    "Ready in about 20 minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête dans environ 20 minutes"
+          }
+        }
+      }
+    },
+    "Ready to collect" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête à retirer"
+          }
+        }
+      }
+    },
+    "Ready to collect around %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête à retirer vers %@"
+          }
+        }
+      }
+    },
+    "Receipt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reçu"
+          }
+        }
+      }
+    },
+    "Remove %@ from your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@ de votre commande"
+          }
+        }
+      }
+    },
+    "Removes your account, addresses and order history. This can't be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprime votre compte, vos adresses et l’historique de vos commandes. Action irréversible."
+          }
+        }
+      }
+    },
+    "Save address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer l’adresse"
+          }
+        }
+      }
+    },
+    "Save changes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré"
+          }
+        }
+      }
+    },
+    "Saved addresses" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresses enregistrées"
           }
         }
       }
@@ -261,9 +1944,38 @@
         }
       }
     },
+    "Send feedback" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer l’avis"
+          }
+        }
+      }
+    },
+    "Shows the dish" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche le plat"
+          }
+        }
+      }
+    },
+    "Shows the order and its receipt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la commande et son reçu"
+          }
+        }
+      }
+    },
     "Sides" : {
       "comment" : "Menu category",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -273,9 +1985,18 @@
         }
       }
     },
+    "Something missing or wrong?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un oubli ou une erreur ?"
+          }
+        }
+      }
+    },
     "Specials" : {
       "comment" : "Menu category",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -287,7 +2008,6 @@
     },
     "Starters" : {
       "comment" : "Menu category",
-      "extractionState" : "stale",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -297,22 +2017,577 @@
         }
       }
     },
-    "Try a different search or category." : {
+    "Stay" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essayez une autre recherche ou catégorie."
+            "value" : "Rester"
           }
         }
       }
     },
-    "We are a family owned Mediterranean restaurant, focused on traditional recipes served with a modern twist." : {
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Still warm" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous sommes un restaurant méditerranéen familial, attaché aux recettes traditionnelles revisitées avec modernité."
+            "value" : "Encore chaud"
+          }
+        }
+      }
+    },
+    "Street" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rue"
+          }
+        }
+      }
+    },
+    "Subtotal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-total"
+          }
+        }
+      }
+    },
+    "Subtotal · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-total · %@"
+          }
+        }
+      }
+    },
+    "Sunday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimanche"
+          }
+        }
+      }
+    },
+    "Tap a lemon to rate" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez un citron pour noter"
+          }
+        }
+      }
+    },
+    "Taste" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goût"
+          }
+        }
+      }
+    },
+    "Taxes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxes"
+          }
+        }
+      }
+    },
+    "Terms of Sale" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions de vente"
+          }
+        }
+      }
+    },
+    "The chosen one is used for your next order." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’adresse choisie sert pour votre prochaine commande."
+          }
+        }
+      }
+    },
+    "The delivery fee, taxes and tip are example values. Payment is simulated in this demo: no money moves." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les frais de livraison, les taxes et le pourboire sont des exemples. Le paiement est simulé dans cette démo : aucun argent n’est débité."
+          }
+        }
+      }
+    },
+    "The kitchen has started on your order, so it can no longer be cancelled." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuisine a commencé votre commande : elle ne peut plus être annulée."
+          }
+        }
+      }
+    },
+    "The kitchen has your order." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuisine a reçu votre commande."
+          }
+        }
+      }
+    },
+    "The kitchen hasn't started yet. You won't be charged." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuisine n’a pas encore commencé. Vous ne serez pas débité."
+          }
+        }
+      }
+    },
+    "The kitchen is preparing %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuisine prépare %@."
+          }
+        }
+      }
+    },
+    "The one chosen is used at checkout." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le moyen choisi sert au paiement."
+          }
+        }
+      }
+    },
+    "The payment didn't go through. Nothing was charged; try again or choose another way to pay." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le paiement n’a pas abouti. Rien n’a été débité ; réessayez ou choisissez un autre moyen de paiement."
+          }
+        }
+      }
+    },
+    "The restaurant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le restaurant"
+          }
+        }
+      }
+    },
+    "This app is a demo of an ordering app for Little Lemon, a family-owned Mediterranean restaurant in Chicago." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette app est la démo d’une app de commande pour Little Lemon, un restaurant méditerranéen familial à Chicago."
+          }
+        }
+      }
+    },
+    "This order was cancelled before the kitchen started on it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette commande a été annulée avant que la cuisine ne la commence."
+          }
+        }
+      }
+    },
+    "Tip for your courier" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourboire pour le livreur"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
+          }
+        }
+      }
+    },
+    "Track" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre"
+          }
+        }
+      }
+    },
+    "Track your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre la commande"
+          }
+        }
+      }
+    },
+    "Track, receipts and reorder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi, reçus et nouvelle commande"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "Two details and you're ready to order." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux informations et vous pouvez commander."
+          }
+        }
+      }
+    },
+    "Use my current location" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ma position actuelle"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
+    "Very good" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très bien"
+          }
+        }
+      }
+    },
+    "View order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir la commande"
+          }
+        }
+      }
+    },
+    "View receipt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le reçu"
+          }
+        }
+      }
+    },
+    "View the receipt, paid with %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le reçu, payé avec %@"
+          }
+        }
+      }
+    },
+    "Visa •••• 4242" : {
+      "shouldTranslate" : false
+    },
+    "Waiting for you at the counter since %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous attend au comptoir depuis %@."
+          }
+        }
+      }
+    },
+    "What stood out?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’avez-vous apprécié ?"
+          }
+        }
+      }
+    },
+    "When" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand"
+          }
+        }
+      }
+    },
+    "Work" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travail"
+          }
+        }
+      }
+    },
+    "Your account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte"
+          }
+        }
+      }
+    },
+    "Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte, vos adresses, vos commandes et vos avis sont supprimés de cet iPhone. Action irréversible."
+          }
+        }
+      }
+    },
+    "Your courier uses it if they need to reach you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre livreur l’utilise s’il doit vous joindre."
+          }
+        }
+      }
+    },
+    "Your details stay off this iPhone until you sign up again. Your order in progress is cleared." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos informations sont retirées de cet iPhone jusqu’à votre prochaine inscription. Votre commande en cours est vidée."
+          }
+        }
+      }
+    },
+    "Your dishes are being prepared." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos plats sont en préparation."
+          }
+        }
+      }
+    },
+    "Your items" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos articles"
+          }
+        }
+      }
+    },
+    "Your location couldn't be found. Type the address instead." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de trouver votre position. Saisissez plutôt l’adresse."
+          }
+        }
+      }
+    },
+    "Your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre commande"
+          }
+        }
+      }
+    },
+    "Your order is empty" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre commande est vide"
+          }
+        }
+      }
+    },
+    "Your order is on its way." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre commande est en route."
+          }
+        }
+      }
+    },
+    "Your order is waiting at the counter." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre commande vous attend au comptoir."
+          }
+        }
+      }
+    },
+    "Your orders and their receipts show up here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos commandes et leurs reçus apparaissent ici."
+          }
+        }
+      }
+    },
+    "Your receipt is in Profile, under Orders." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre reçu est dans Profil, rubrique Commandes."
+          }
+        }
+      }
+    },
+    "^[%lld dish](inflect: true)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld plat](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld item](inflect: true)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld article](inflect: true)"
+          }
+        }
+      }
+    },
+    "^[%lld item](inflect: true) · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "^[%1$lld item](inflect: true) · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld article](inflect: true) · %@"
+          }
+        }
+      }
+    },
+    "^[%lld order](inflect: true) · Receipts and reorder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld commande](inflect: true) · Reçus et nouvelle commande"
           }
         }
       }
