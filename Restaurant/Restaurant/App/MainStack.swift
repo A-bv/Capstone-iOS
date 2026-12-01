@@ -45,7 +45,9 @@ struct MainStack: View {
 			ConfirmationView(orderID: id)
 		case .tracking(let id):
 			TrackingView(orderID: id)
-		case .rate, .editDetails, .paymentMethods, .orders, .about:
+		case .rate(let id):
+			RateView(orderID: id)
+		case .editDetails, .paymentMethods, .orders, .about:
 			ContentUnavailableView("Coming soon", systemImage: "hourglass")
 		}
 	}
