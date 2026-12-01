@@ -10,6 +10,11 @@ extension Color {
 	static let ink = Color(light: 0x221F1B, dark: 0xF4EEE5)
 	/// Secondary text: 6.3:1 on cream, 8.0:1 on the night ground.
 	static let inkSecondary = Color(light: 0x625B53, dark: 0xB3AA9F)
+	/// Small uppercase captions. A step darker than `inkSecondary`: at 12
+	/// points their thin strokes render lighter than the color itself, and on
+	/// the warm bottom of the page the secondary ink measured 3.9:1; this one
+	/// measures 5.2:1 there.
+	static let inkCaption = Color(light: 0x4F4943, dark: 0xC2B9AE)
 	/// Chevrons and other marks that carry no meaning of their own.
 	static let inkTertiary = Color(light: 0x8A8279, dark: 0x8C8378)
 

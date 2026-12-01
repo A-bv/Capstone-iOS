@@ -41,13 +41,19 @@ extension View {
 		navigationTitle(Text(title))
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {
+				// Left out, not faded out, while the serif title is on screen:
+				// an invisible title still counts as text, and the
+				// accessibility audit fails its contrast.
 				ToolbarItem(placement: .principal) {
-					Text(title)
-						.font(.body17Bold)
-						.foregroundStyle(Color.ink)
-						.opacity(isShown ? 1 : 0)
-						.animation(.easeOut(duration: 0.15), value: isShown)
-						.accessibilityHidden(!isShown)
+					ZStack {
+						if isShown {
+							Text(title)
+								.font(.body17Bold)
+								.foregroundStyle(Color.ink)
+								.transition(.opacity)
+						}
+					}
+					.animation(.easeOut(duration: 0.15), value: isShown)
 				}
 			}
 	}

@@ -28,7 +28,7 @@ extension Font {
 
 extension View {
 	/// A capitalized label above a group, such as "YOUR ITEMS".
-	func eyebrowStyle(_ color: Color = .inkSecondary) -> some View {
+	func eyebrowStyle(_ color: Color = .inkCaption) -> some View {
 		font(.eyebrow)
 			.tracking(1.2)
 			.textCase(.uppercase)
