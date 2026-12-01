@@ -62,6 +62,16 @@
         }
       }
     },
+    "%lld kcal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kcal"
+          }
+        }
+      }
+    },
     "%lld out of 5 lemons" : {
       "localizations" : {
         "fr" : {
@@ -165,16 +175,6 @@
         }
       }
     },
-    "Add %lld to order" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter %lld à la commande"
-          }
-        }
-      }
-    },
     "Add a delivery address" : {
       "localizations" : {
         "fr" : {
@@ -215,12 +215,12 @@
         }
       }
     },
-    "Add to order" : {
+    "Add to order, %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter à la commande"
+            "value" : "Ajouter à la commande, %@"
           }
         }
       }
@@ -241,6 +241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutez votre e-mail et votre téléphone"
+          }
+        }
+      }
+    },
+    "Add · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter · %@"
           }
         }
       }
@@ -391,6 +401,16 @@
         }
       }
     },
+    "Calories and allergens are example values in this demo. If you have an allergy, ask the restaurant before ordering." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories et les allergènes sont des exemples dans cette démo. En cas d’allergie, demandez au restaurant avant de commander."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "fr" : {
@@ -494,6 +514,16 @@
         }
       }
     },
+    "Contains %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contient : %@."
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "fr" : {
@@ -560,6 +590,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catégories du menu"
+          }
+        }
+      }
+    },
+    "Crisp romaine, tomatoes, cucumber, green peppers, red onion and Kalamata olives, under a slab of feta and our oregano vinaigrette." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romaine croquante, tomates, concombre, poivrons verts, oignon rouge et olives Kalamata, sous une tranche de feta et notre vinaigrette à l’origan."
           }
         }
       }
@@ -765,6 +805,16 @@
         }
       }
     },
+    "Empty" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vide"
+          }
+        }
+      }
+    },
     "Enter a phone number with at least 10 digits." : {
       "localizations" : {
         "fr" : {
@@ -781,6 +831,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un e-mail comme jane@example.com."
+          }
+        }
+      }
+    },
+    "Extra chilli" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piment en plus"
+          }
+        }
+      }
+    },
+    "Extra feta" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feta en plus"
+          }
+        }
+      }
+    },
+    "Extras" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppléments"
           }
         }
       }
@@ -805,12 +885,32 @@
         }
       }
     },
+    "Free" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offert"
+          }
+        }
+      }
+    },
     "Friday and Saturday" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vendredi et samedi"
+          }
+        }
+      }
+    },
+    "Garlic aioli" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aïoli"
           }
         }
       }
@@ -855,6 +955,16 @@
         }
       }
     },
+    "Gluten-free" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans gluten"
+          }
+        }
+      }
+    },
     "Good" : {
       "localizations" : {
         "fr" : {
@@ -867,6 +977,16 @@
     },
     "Grazie!" : {
       "shouldTranslate" : false
+    },
+    "Grilled sourdough rubbed with garlic, piled with diced tomatoes and basil, and finished with olive oil and sea salt." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pain au levain grillé frotté à l’ail, garni de tomates en dés et de basilic, avec un filet d’huile d’olive et du sel de mer."
+          }
+        }
+      }
     },
     "Guest" : {
       "localizations" : {
@@ -884,6 +1004,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Domicile"
+          }
+        }
+      }
+    },
+    "Honey drizzle" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filet de miel"
           }
         }
       }
@@ -978,6 +1108,16 @@
         }
       }
     },
+    "Ingredients" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrédients"
+          }
+        }
+      }
+    },
     "Instructions for the courier" : {
       "localizations" : {
         "fr" : {
@@ -994,6 +1134,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juste regarder"
+          }
+        }
+      }
+    },
+    "Kalamata olives" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "olives Kalamata"
           }
         }
       }
@@ -1074,6 +1224,19 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mentions légales"
+          }
+        }
+      }
+    },
+    "Lemon Dessert" : {
+      "shouldTranslate" : false
+    },
+    "Lemon and herb sauce" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauce citron et herbes"
           }
         }
       }
@@ -1544,6 +1707,16 @@
         }
       }
     },
+    "Our grandmother's lemon ricotta cake: light, moist and bright with lemon zest, dusted with icing sugar." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le gâteau ricotta-citron de notre grand-mère : léger, moelleux, parfumé au zeste de citron et saupoudré de sucre glace."
+          }
+        }
+      }
+    },
     "Packaging" : {
       "localizations" : {
         "fr" : {
@@ -1570,16 +1743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payé avec %@. Le paiement est simulé dans cette démo : aucun argent n’a été débité."
-          }
-        }
-      }
-    },
-    "Pairs well with" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se marie bien avec"
           }
         }
       }
@@ -1650,6 +1813,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moyens de paiement"
+          }
+        }
+      }
+    },
+    "Penne with fried aubergine, cherry tomatoes, tomato sauce, fresh chilli, garlic and basil, finished with salted ricotta." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penne aux aubergines frites, tomates cerises, sauce tomate, piment frais, ail et basilic, finies à la ricotta salée."
           }
         }
       }
@@ -1874,22 +2047,22 @@
         }
       }
     },
-    "Remove %@ from your order" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer %@ de votre commande"
-          }
-        }
-      }
-    },
     "Removes your account, addresses and order history. This can't be undone." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprime votre compte, vos adresses et l’historique de vos commandes. Action irréversible."
+          }
+        }
+      }
+    },
+    "Sauces" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauces"
           }
         }
       }
@@ -1934,6 +2107,16 @@
         }
       }
     },
+    "Scoop of lemon sorbet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boule de sorbet citron"
+          }
+        }
+      }
+    },
     "Search the menu" : {
       "localizations" : {
         "fr" : {
@@ -1974,6 +2157,16 @@
         }
       }
     },
+    "Side salad" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salade d’accompagnement"
+          }
+        }
+      }
+    },
     "Sides" : {
       "comment" : "Menu category",
       "localizations" : {
@@ -2002,6 +2195,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spécialités"
+          }
+        }
+      }
+    },
+    "Spicy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épicé"
           }
         }
       }
@@ -2153,6 +2356,16 @@
         }
       }
     },
+    "The fish of the day, grilled over charcoal with lemon, capers and parsley, on a bed of dressed greens." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson du jour, grillé au charbon de bois avec citron, câpres et persil, sur un lit de jeunes pousses assaisonnées."
+          }
+        }
+      }
+    },
     "The kitchen has started on your order, so it can no longer be cancelled." : {
       "localizations" : {
         "fr" : {
@@ -2253,6 +2466,16 @@
         }
       }
     },
+    "Toasted pita" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pita grillée"
+          }
+        }
+      }
+    },
     "Total" : {
       "localizations" : {
         "fr" : {
@@ -2313,12 +2536,35 @@
         }
       }
     },
+    "Tzatziki" : {
+      "shouldTranslate" : false
+    },
     "Use my current location" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser ma position actuelle"
+          }
+        }
+      }
+    },
+    "Vegan" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Végan"
+          }
+        }
+      }
+    },
+    "Vegetarian" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Végétarien"
           }
         }
       }
@@ -2402,6 +2648,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand"
+          }
+        }
+      }
+    },
+    "Whipped cream" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chantilly"
           }
         }
       }
@@ -2588,6 +2844,326 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld commande](inflect: true) · Reçus et nouvelle commande"
+          }
+        }
+      }
+    },
+    "aubergine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aubergine"
+          }
+        }
+      }
+    },
+    "basil" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "basilic"
+          }
+        }
+      }
+    },
+    "butter" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beurre"
+          }
+        }
+      }
+    },
+    "capers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "câpres"
+          }
+        }
+      }
+    },
+    "cherry tomatoes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomates cerises"
+          }
+        }
+      }
+    },
+    "cucumber" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "concombre"
+          }
+        }
+      }
+    },
+    "eggs" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "œufs"
+          }
+        }
+      }
+    },
+    "feta" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "feta"
+          }
+        }
+      }
+    },
+    "fish" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poisson"
+          }
+        }
+      }
+    },
+    "flour" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "farine"
+          }
+        }
+      }
+    },
+    "fresh chilli" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "piment frais"
+          }
+        }
+      }
+    },
+    "garlic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ail"
+          }
+        }
+      }
+    },
+    "gluten" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gluten"
+          }
+        }
+      }
+    },
+    "green peppers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poivrons verts"
+          }
+        }
+      }
+    },
+    "lemon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "citron"
+          }
+        }
+      }
+    },
+    "lemon zest" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeste de citron"
+          }
+        }
+      }
+    },
+    "milk" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lait"
+          }
+        }
+      }
+    },
+    "mixed greens" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jeunes pousses"
+          }
+        }
+      }
+    },
+    "olive oil" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "huile d’olive"
+          }
+        }
+      }
+    },
+    "oregano vinaigrette" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vinaigrette à l’origan"
+          }
+        }
+      }
+    },
+    "parsley" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "persil"
+          }
+        }
+      }
+    },
+    "penne" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "penne"
+          }
+        }
+      }
+    },
+    "red onion" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oignon rouge"
+          }
+        }
+      }
+    },
+    "ricotta" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ricotta"
+          }
+        }
+      }
+    },
+    "romaine lettuce" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "laitue romaine"
+          }
+        }
+      }
+    },
+    "salted ricotta" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ricotta salée"
+          }
+        }
+      }
+    },
+    "sea salt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sel de mer"
+          }
+        }
+      }
+    },
+    "sourdough bread" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pain au levain"
+          }
+        }
+      }
+    },
+    "sugar" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sucre"
+          }
+        }
+      }
+    },
+    "tomato sauce" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sauce tomate"
+          }
+        }
+      }
+    },
+    "tomatoes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomates"
+          }
+        }
+      }
+    },
+    "white fish fillet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "filet de poisson blanc"
           }
         }
       }

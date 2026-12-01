@@ -37,10 +37,11 @@ final class RestaurantTests: XCTestCase {
 	// MARK: - Transformer
 
 	func testTransformerMapsItemToDish() {
-		let item = MenuItem(title: "Bruschetta", image: "https://x/b.jpg", price: "10", itemDescription: "Tomatoes.", category: "starters")
+		// A dish the facts catalog doesn't know keeps the feed's text.
+		let item = MenuItem(title: "Focaccia", image: "https://x/b.jpg", price: "10", itemDescription: "Tomatoes.", category: "starters")
 		let dish = MenuTransformer().transform(item)
-		XCTAssertEqual(dish.id, "Bruschetta")
-		XCTAssertEqual(dish.title, "Bruschetta")
+		XCTAssertEqual(dish.id, "Focaccia")
+		XCTAssertEqual(dish.title, "Focaccia")
 		XCTAssertEqual(dish.price, "10")
 		XCTAssertEqual(dish.description, "Tomatoes.")
 		XCTAssertEqual(dish.imageURL, URL(string: "https://x/b.jpg"))

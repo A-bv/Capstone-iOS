@@ -1,13 +1,39 @@
 import Foundation
 import Observation
 
-/// One dish in the order and how many of it.
+/// One dish in the order, with its sauces and extras, and how many of it.
+/// The same dish with other extras is another line.
 struct OrderLine: Identifiable, Codable, Hashable {
 	let dish: MenuDish
 	var quantity: Int
+	var extras: [DishExtra]
 
-	var id: MenuDish.ID { dish.id }
-	var lineTotal: Decimal { dish.priceValue * Decimal(quantity) }
+	init(dish: MenuDish, quantity: Int, extras: [DishExtra] = []) {
+		self.dish = dish
+		self.quantity = quantity
+		self.extras = extras.sorted { $0.id < $1.id }
+	}
+
+	/// Orders saved before extras existed have none.
+	init(from decoder: Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		dish = try container.decode(MenuDish.self, forKey: .dish)
+		quantity = try container.decode(Int.self, forKey: .quantity)
+		extras = try container.decodeIfPresent([DishExtra].self, forKey: .extras) ?? []
+	}
+
+	var id: String {
+		([dish.id] + extras.map(\.id)).joined(separator: "+")
+	}
+
+	/// The dish's price with its extras, for one.
+	var unitPrice: Decimal { dish.priceValue + extras.reduce(0) { $0 + $1.price } }
+	var lineTotal: Decimal { unitPrice * Decimal(quantity) }
+
+	/// "Tzatziki and side salad", or nil without extras.
+	var extrasSummary: String? {
+		extras.isEmpty ? nil : extras.map(\.name).formatted(.list(type: .and))
+	}
 }
 
 /// How the customer pays. Payment in this demo is simulated: no money moves.
@@ -35,22 +61,37 @@ final class OrderStore {
 	var subtotal: Decimal { lines.reduce(0) { $0 + $1.lineTotal } }
 	var pricing: OrderPricing { OrderPricing(subtotal: subtotal, fulfillment: fulfillment, tip: tip) }
 
+	/// How many of a dish are in the order, whatever their extras.
 	func quantity(of dish: MenuDish) -> Int {
-		lines.first { $0.id == dish.id }?.quantity ?? 0
+		lines.filter { $0.dish.id == dish.id }.reduce(0) { $0 + $1.quantity }
 	}
 
-	func add(_ dish: MenuDish, quantity: Int = 1) {
+	func add(_ dish: MenuDish, quantity: Int = 1, extras: [DishExtra] = []) {
 		guard quantity > 0 else { return }
-		if let index = lines.firstIndex(where: { $0.id == dish.id }) {
+		let line = OrderLine(dish: dish, quantity: quantity, extras: extras)
+		if let index = lines.firstIndex(where: { $0.id == line.id }) {
 			lines[index].quantity += quantity
 		} else {
-			lines.append(OrderLine(dish: dish, quantity: quantity))
+			lines.append(line)
 		}
 	}
 
-	/// Removes one; the dish leaves the order when its count reaches zero.
+	/// Removes one of a dish, from the line added last; the dish leaves the
+	/// order when its count reaches zero.
 	func removeOne(_ dish: MenuDish) {
-		guard let index = lines.firstIndex(where: { $0.id == dish.id }) else { return }
+		guard let line = lines.last(where: { $0.dish.id == dish.id }) else { return }
+		decrement(line.id)
+	}
+
+	/// One more of a line in the cart, with the same extras.
+	func increment(_ lineID: OrderLine.ID) {
+		guard let index = lines.firstIndex(where: { $0.id == lineID }) else { return }
+		lines[index].quantity += 1
+	}
+
+	/// One fewer of a line in the cart; the line goes at zero.
+	func decrement(_ lineID: OrderLine.ID) {
+		guard let index = lines.firstIndex(where: { $0.id == lineID }) else { return }
 		if lines[index].quantity > 1 {
 			lines[index].quantity -= 1
 		} else {
@@ -60,7 +101,7 @@ final class OrderStore {
 
 	/// Adds every dish of a past order again, on top of what's already there.
 	func reorder(_ lines: [OrderLine]) {
-		lines.forEach { add($0.dish, quantity: $0.quantity) }
+		lines.forEach { add($0.dish, quantity: $0.quantity, extras: $0.extras) }
 	}
 
 	/// Empties the order once it's paid, keeping the customer's usual choices.

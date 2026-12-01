@@ -2,21 +2,31 @@ import SwiftUI
 
 /// One dish: the photo runs under the bar and moves slower than the sheet
 /// that rises over it, and the dish's name moves into the bar once the photo
-/// has scrolled away. The action bar floats above the home indicator.
+/// has scrolled away. The sheet says what's in the dish and lets the person
+/// add sauces and extras; the action bar floats above the home indicator
+/// with the price of what they've chosen.
 struct DishDetailView: View {
 	let dish: MenuDish
-	let pairings: [MenuDish]
 
 	@Environment(OrderStore.self) private var order
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	@State private var quantity = 1
+	@State private var chosenExtras: Set<DishExtra.ID> = []
 	@State private var topInset: CGFloat = 0
+	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
 	@State private var addedCount = 0
 
-	private let photoHeight: CGFloat = 420
+	private var facts: DishFacts? { DishFacts.for(feedTitle: dish.id) }
+	private var extras: [DishExtra] { DishExtra.options(forCategory: dish.category) }
+
+	/// About two fifths of the screen, so the name and the start of the
+	/// description show without scrolling on every iPhone.
+	private var photoHeight: CGFloat {
+		min(420, max(260, viewportHeight * 0.4))
+	}
 
 	var body: some View {
 		ScrollView {
@@ -38,10 +48,11 @@ struct DishDetailView: View {
 				.allowsHitTesting(false)
 				.accessibilityHidden(true)
 		}
-		.onGeometryChange(for: CGFloat.self) { proxy in
-			proxy.safeAreaInsets.top
+		.onGeometryChange(for: CGSize.self) { proxy in
+			CGSize(width: proxy.safeAreaInsets.top, height: proxy.size.height)
 		} action: { newValue in
-			topInset = newValue
+			topInset = newValue.width
+			viewportHeight = newValue.height
 		}
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbarBackground(.hidden, for: .navigationBar)
@@ -49,17 +60,27 @@ struct DishDetailView: View {
 		.toolbarColorScheme(isPhotoUnderBar ? .dark : nil, for: .navigationBar)
 		.modifier(TopEdgeEffect(isHidden: isPhotoUnderBar))
 		.toolbar {
+			// Left out, not faded out, while the photo shows: invisible text
+			// still counts for VoiceOver and the contrast audit.
 			ToolbarItem(placement: .principal) {
-				Text(verbatim: dish.title)
-					.font(.body17Bold)
-					.foregroundStyle(Color.ink)
-					.opacity(titleOpacity)
-					.accessibilityHidden(titleOpacity < 0.5)
+				ZStack {
+					if !isPhotoUnderBar {
+						Text(verbatim: dish.title)
+							.font(.body17Bold)
+							.foregroundStyle(Color.ink)
+							.transition(.opacity)
+					}
+				}
+				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
+			}
+			ToolbarItem(placement: .topBarTrailing) {
+				BasketButton()
 			}
 		}
-		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) { actionBar 			}
-			.floatingBar()
+		.safeAreaInset(edge: .bottom, spacing: 0) {
+			actionBar
+				.floatingBar()
+				.bottomBarBackdrop()
 		}
 		.sensoryFeedback(.success, trigger: addedCount)
 	}
@@ -99,59 +120,50 @@ struct DishDetailView: View {
 		return max(0, -photoMinY) * 0.35
 	}
 
-	/// The name fades into the bar as the sheet's top reaches it.
-	private var titleOpacity: Double {
-		let sheetReachesBar = photoHeight - CornerRadius.sheet
-		return min(1, max(0, (-photoMinY - (sheetReachesBar - 60)) / 60))
+	/// The photo is under the bar until the sheet's top reaches it.
+	private var isPhotoUnderBar: Bool {
+		-photoMinY < photoHeight - CornerRadius.sheet - 30
 	}
-
-	private var isPhotoUnderBar: Bool { titleOpacity < 0.5 }
 
 	// MARK: - Details
 
 	private var details: some View {
 		VStack(alignment: .leading, spacing: Spacing.xLarge) {
-			VStack(alignment: .leading, spacing: Spacing.small) {
-				if !dish.category.isEmpty {
-					Text(verbatim: MenuViewModel.title(forCategory: dish.category))
-						.eyebrowStyle(.brandText)
-				}
-				HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
-					Text(verbatim: dish.title)
-						.font(.display)
-						.foregroundStyle(Color.ink)
-						.fixedSize(horizontal: false, vertical: true)
-						.accessibilityAddTraits(.isHeader)
-					Spacer(minLength: 0)
-					Text(dish.formattedPrice)
-						.font(.sectionTitle)
-						.monospacedDigit()
-						.foregroundStyle(Color.brandText)
-				}
-				if !dish.description.isEmpty {
-					Text(verbatim: dish.description)
-						.font(.body17)
-						.foregroundStyle(Color.inkSecondary)
-						.fixedSize(horizontal: false, vertical: true)
-						.padding(.top, Spacing.xSmall)
-				}
+			header
+
+			if let facts {
+				factsRow(facts)
 			}
 
-			if !pairings.isEmpty {
-				VStack(alignment: .leading, spacing: Spacing.large) {
-					Text("Pairs well with")
-						.font(.sectionTitle)
-						.foregroundStyle(Color.ink)
-						.accessibilityAddTraits(.isHeader)
-					ForEach(pairings) { pairing in
-						PairingRow(dish: pairing)
-					}
-				}
-				.padding(.top, Spacing.small)
+			if !dish.description.isEmpty {
+				Text(verbatim: dish.description)
+					.font(.body17)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+			}
+
+			if let facts {
+				ingredients(facts)
+			}
+
+			let sauces = extras.filter { $0.kind == .sauce }
+			let others = extras.filter { $0.kind == .extra }
+			if !sauces.isEmpty {
+				extrasGroup(title: "Sauces", options: sauces)
+			}
+			if !others.isEmpty {
+				extrasGroup(title: "Extras", options: others)
+			}
+
+			if facts != nil {
+				Text("Calories and allergens are example values in this demo. If you have an allergy, ask the restaurant before ordering.")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
 			}
 		}
 		.padding(Spacing.xLarge)
-		.padding(.bottom, Spacing.xxLarge)
+		.padding(.bottom, Spacing.large)
 		.frame(maxWidth: .infinity, alignment: .leading)
 		.background {
 			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
@@ -160,7 +172,107 @@ struct DishDetailView: View {
 		}
 	}
 
+	private var header: some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			if !dish.category.isEmpty {
+				Text(verbatim: MenuViewModel.title(forCategory: dish.category))
+					.eyebrowStyle(.brandText)
+			}
+			ViewThatFits(in: .horizontal) {
+				HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
+					title
+					Spacer(minLength: 0)
+					price
+				}
+				VStack(alignment: .leading, spacing: Spacing.xSmall) {
+					title
+					price
+				}
+			}
+		}
+	}
+
+	private var title: some View {
+		Text(verbatim: dish.title)
+			.font(.display)
+			.foregroundStyle(Color.ink)
+			.fixedSize(horizontal: false, vertical: true)
+			.accessibilityAddTraits(.isHeader)
+	}
+
+	private var price: some View {
+		Text(dish.formattedPrice)
+			.font(.sectionTitle)
+			.monospacedDigit()
+			.foregroundStyle(Color.brandText)
+	}
+
+	/// Calories and diet, as small chips under the name.
+	private func factsRow(_ facts: DishFacts) -> some View {
+		FlowLayout(spacing: Spacing.small) {
+			FactChip(systemImage: "flame", text: Text("\(facts.calories) kcal"))
+			ForEach(facts.tags) { tag in
+				FactChip(systemImage: tag.systemImage, text: Text(verbatim: tag.title))
+			}
+		}
+	}
+
+	private func ingredients(_ facts: DishFacts) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.medium) {
+			SectionCaption("Ingredients")
+			Text(verbatim: Self.sentence(facts.ingredients))
+				.font(.body17)
+				.foregroundStyle(Color.ink)
+				.fixedSize(horizontal: false, vertical: true)
+				.padding(.horizontal, Spacing.xSmall)
+			if !facts.allergens.isEmpty {
+				Label {
+					Text("Contains \(facts.allergens.map(\.title).formatted(.list(type: .and))).")
+				} icon: {
+					Image(systemName: "exclamationmark.triangle.fill")
+						.foregroundStyle(Color.terracotta)
+				}
+				.font(.secondaryBold)
+				.foregroundStyle(Color.ink)
+				.padding(.horizontal, Spacing.xSmall)
+			}
+		}
+	}
+
+	/// "Romaine lettuce, tomatoes and feta": the list as a sentence.
+	static func sentence(_ items: [String]) -> String {
+		let list = items.formatted(.list(type: .and))
+		return list.prefix(1).uppercased() + list.dropFirst()
+	}
+
+	private func extrasGroup(title: LocalizedStringKey, options: [DishExtra]) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.medium) {
+			SectionCaption(title)
+			GroupCard {
+				ForEach(Array(options.enumerated()), id: \.element.id) { index, extra in
+					if index > 0 { RowDivider() }
+					ExtraRow(extra: extra, isOn: chosenExtras.contains(extra.id)) {
+						if chosenExtras.contains(extra.id) {
+							chosenExtras.remove(extra.id)
+						} else {
+							chosenExtras.insert(extra.id)
+						}
+					}
+				}
+			}
+		}
+		.sensoryFeedback(.selection, trigger: chosenExtras)
+	}
+
 	// MARK: - Action bar
+
+	private var chosen: [DishExtra] {
+		extras.filter { chosenExtras.contains($0.id) }
+	}
+
+	private var total: Decimal {
+		(dish.priceValue + chosen.reduce(0) { $0 + $1.price }) * Decimal(quantity)
+	}
 
 	private var actionBar: some View {
 		HStack(spacing: Spacing.small) {
@@ -175,19 +287,26 @@ struct DishDetailView: View {
 			.padding(2)
 
 			Button {
-				order.add(dish, quantity: quantity)
+				order.add(dish, quantity: quantity, extras: chosen)
 				addedCount += 1
 				dismiss()
 			} label: {
-				Text(quantity == 1 ? "Add to order" : "Add \(quantity) to order")
+				// Short, so it stays on one line in every language: the
+				// stepper already says how many.
+				Text("Add · \(Money.format(total))")
+					.lineLimit(1)
+					.minimumScaleFactor(0.85)
+					.contentTransition(.numericText())
 			}
 			.buttonStyle(.primary)
+			.accessibilityLabel(Text("Add to order, \(Money.format(total))"))
 		}
 		.padding(Spacing.small)
 		.glass(.pill)
 		.cardShadow()
 		.padding(.horizontal, Spacing.large)
 		.padding(.bottom, Spacing.small)
+		.animation(.snappy, value: total)
 	}
 }
 
@@ -206,36 +325,50 @@ private struct TopEdgeEffect: ViewModifier {
 	}
 }
 
-/// A suggested dish, written like a line of a printed menu, with a button to
-/// add it to the order or take it back out.
-private struct PairingRow: View {
-	let dish: MenuDish
-	@Environment(OrderStore.self) private var order
+/// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.
+private struct FactChip: View {
+	let systemImage: String
+	let text: Text
 
 	var body: some View {
-		let isInOrder = order.quantity(of: dish) > 0
+		Label { text } icon: { Image(systemName: systemImage) }
+			.font(.secondaryBold)
+			.foregroundStyle(Color.brandText)
+			.padding(.horizontal, Spacing.medium)
+			.padding(.vertical, 6)
+			.background(Color.brand.opacity(0.1), in: Capsule())
+			.accessibilityElement(children: .combine)
+	}
+}
 
-		MenuLine(title: dish.title, price: dish.formattedPrice) {
-			DishPhoto(url: dish.imageURL)
-				.frame(width: 48, height: 48)
-				.clipShape(Circle())
-				.overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
-				.accessibilityHidden(true)
-		} trailing: {
-			Button {
-				if isInOrder { order.removeOne(dish) } else { order.add(dish) }
-			} label: {
-				Image(systemName: isInOrder ? "checkmark" : "plus")
-					.font(.system(size: 16, weight: .bold))
-					.foregroundStyle(isInOrder ? Color.white : Color.brandText)
-					.frame(width: Metrics.minimumTapTarget, height: Metrics.minimumTapTarget)
-					.background(isInOrder ? Color.brand : Color.surface, in: Circle())
-					.overlay(Circle().strokeBorder(isInOrder ? Color.clear : Color.brand.opacity(0.35), lineWidth: 1.5))
+/// A sauce or an extra with its price and a check, toggled by a tap.
+private struct ExtraRow: View {
+	let extra: DishExtra
+	let isOn: Bool
+	let toggle: () -> Void
+
+	var body: some View {
+		Button(action: toggle) {
+			HStack(spacing: Spacing.medium) {
+				Text(verbatim: extra.name)
+					.font(.body17Semibold)
+					.foregroundStyle(Color.ink)
+					.frame(maxWidth: .infinity, alignment: .leading)
+				Text(extra.price == 0 ? String(localized: "Free") : "+\(Money.format(extra.price))")
+					.font(.secondaryBold)
+					.monospacedDigit()
+					.foregroundStyle(Color.inkSecondary)
+				Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+					.font(.system(size: 22))
+					.foregroundStyle(isOn ? Color.brandText : Color.ink.opacity(0.25))
 					.contentTransition(.symbolEffect(.replace))
 			}
-			.buttonStyle(.plain)
-			.accessibilityLabel(Text(isInOrder ? "Remove \(dish.title) from your order" : "Add \(dish.title) to your order"))
+			.padding(.horizontal, Spacing.medium)
+			.frame(minHeight: Metrics.minimumTapTarget + 8)
+			.contentShape(Rectangle())
 		}
-		.sensoryFeedback(.selection, trigger: isInOrder)
+		.buttonStyle(.plain)
+		.accessibilityElement(children: .combine)
+		.accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
 	}
 }

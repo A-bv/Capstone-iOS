@@ -29,20 +29,6 @@ struct MenuTests {
 		#expect(viewModel.sections.map(\.id) == ["mains"])
 	}
 
-	// MARK: - Pairings
-
-	@Test func pairingsComeFromTheOtherCourses() async {
-		let viewModel = await loadedViewModel([
-			item("Bruschetta", "starters"),
-			item("Greek Salad", "starters"),
-			item("Pasta", "mains"),
-			item("Lemon Dessert", "desserts"),
-		])
-		let bruschetta = viewModel.dishes.first { $0.title == "Bruschetta" }!
-
-		#expect(viewModel.pairings(for: bruschetta).map(\.title) == ["Pasta", "Lemon Dessert"])
-	}
-
 	// MARK: - Greeting
 
 	@Test(arguments: [(9, "Buongiorno"), (14, "Buon pomeriggio"), (20, "Buonasera"), (2, "Buonasera")])

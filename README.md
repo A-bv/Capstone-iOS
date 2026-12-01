@@ -35,7 +35,7 @@ Both are on one private page for now: they open for whoever it's shared with.
 ## Features
 
 - **Menu by course.** The restaurant's photo moves at under half the scroll speed, the course bar sticks under the navigation bar and follows the scroll, and search keeps only the courses that match.
-- **Dish screen.** The photo runs under the bar, the name moves into it as the sheet rises, and two dishes from other courses are suggested with an add button each.
+- **Dish screen.** The photo runs under the bar and the name moves into it as the sheet rises. The sheet gives a proper description, calories, diet, ingredients and allergens, and offers sauces and extras that add to the price shown on the button.
 - **Order and pay.** Delivery or pickup, steppers, a note for the kitchen, a tip for the courier, Apple Pay or the demo card, and a receipt with every fee. A guest is asked for a contact only when paying.
 - **Delivery addresses.** Saved addresses to choose from, a new one typed or found from the iPhone's location, and instructions for the courier.
 - **Confirmation and tracking.** The arrival time, a timeline that moves on its own, the receipt, help, and cancelling until the kitchen starts.
@@ -56,7 +56,7 @@ MVVM in feature folders. `AppModel` builds the stores and services once and hand
 
 ### App
 
-- **One navigation stack, no tab bar.** The menu is the root; the profile sits behind the avatar and the order behind a pill at the bottom. A `Router` holds the path, so paying can replace the cart with its confirmation.
+- **One navigation stack, no tab bar.** The menu is the root; the profile sits behind the avatar, and the order behind the basket next to it and a pill at the bottom. A `Router` holds the path, so paying can replace the cart with its confirmation.
 - **Stores.** `AccountStore`, `OrderStore`, `AddressBook`, `OrderTracker` and `FeedbackStore` keep their values on the device through a small `DefaultsStore<Codable>`.
 - **View models** where a screen has logic worth testing on its own: the menu's courses and pairings, checkout (what still blocks payment, then charging, placing and clearing), sign-up and personal details.
 
@@ -112,7 +112,7 @@ Run the `Restaurant` scheme with **⌘R** and the tests with **⌘U**.
 
 ## Tests
 
-- **Swift Testing**, 54 tests: pricing and rounding, the order and the cart, checkout and what blocks it, addresses, tracking and cancelling, the Live Activity calls, ratings, accounts and their migration, personal details, the menu's courses, pairings and greeting, and the image pipeline against a stub URL protocol.
+- **Swift Testing**, 59 tests: pricing and rounding, the order and the cart with extras, checkout and what blocks it, addresses, tracking and cancelling, the Live Activity calls, ratings, accounts and their migration, personal details, the menu's courses and greeting, the dish facts and the feed's corrections, and the image pipeline against a stub URL protocol.
 - **XCTest**, 18 tests from the first version: decoding, loading, cancellation and the retry.
 - **XCUITest**, 5 flows on `RestaurantUITestHost`: sign-up to the profile, a guest's pickup order paid and rated, delivery asking for an address, the offline menu, and a declined payment. The host runs the app's own screens on a recorded menu with bundled photos, order steps a second apart and an instant payment, so no test touches the network. Every flow runs an accessibility audit; the few findings it ignores are documented in the test with the reason and the check made by hand.
 - **CI** runs all of it on GitHub Actions, on Xcode 26 and one simulator.
@@ -129,7 +129,7 @@ This is a capstone with no restaurant behind it, and the app says so where it ma
 - **No server.** Orders aren't sent anywhere, and tracking moves through its steps on a timer. Accounts live on the iPhone only.
 - **Payment is simulated.** The Apple Pay button and the demo Visa card lead to a payment service that waits a moment and succeeds; no money moves. A real app would use a payment provider with a merchant account.
 - **Example values.** The delivery fee, the 10% tax, the times, the hours and the phone number are examples.
-- **The feed's data.** It comes from Meta's course API as is: the dessert is spelled "Lemon Desert", the Grilled Fish describes a bruschetta, and two photos are entirely black, so they show a placeholder.
+- **The feed's data.** Meta's course API sends a title, a price, one line of text and a photo per dish, and spells the dessert "Lemon Desert" and describes the Grilled Fish as a bruschetta. The app corrects those and adds descriptions, ingredients, calories, allergens and extras from its own catalog (`DishFacts`); calories, allergens and extra prices are examples. Two of the feed's photos are entirely black, so they show a placeholder.
 
 ## Credits
 

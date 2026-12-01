@@ -63,13 +63,13 @@ final class CoreDataMenuCache: MenuCache {
 	}
 
 	private static func toDomain(_ entity: Dish) -> MenuDish {
-		MenuDish(
+		DishFacts.corrected(MenuDish(
 			id: entity.title ?? "",
 			title: entity.title ?? "",
 			price: entity.price ?? "",
 			description: entity.itemDescription ?? "",
 			imageURL: entity.image.flatMap { URL(string: $0) },
 			category: entity.category ?? ""
-		)
+		))
 	}
 }

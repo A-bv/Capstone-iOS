@@ -25,7 +25,7 @@ struct MainStack: View {
 	private func destination(for route: Route) -> some View {
 		switch route {
 		case .dish(let dish):
-			DishDetailView(dish: dish, pairings: menu.pairings(for: dish))
+			DishDetailView(dish: dish)
 		case .cart:
 			CartView(checkout: CheckoutViewModel(
 				order: app.order,

@@ -85,7 +85,7 @@ struct RowDivider: View {
 }
 
 /// The printed-menu line: a dish name in the menu serif, a dotted leader and
-/// the price. Used for pairings and in the receipt.
+/// the price. Used in the receipt.
 struct MenuLine<Leading: View, Trailing: View>: View {
 	let title: String
 	let price: String

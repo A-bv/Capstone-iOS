@@ -337,6 +337,12 @@ private struct CartLineRow: View {
 					.font(.dishName)
 					.foregroundStyle(Color.ink)
 					.lineLimit(2)
+				if let extras = line.extrasSummary {
+					Text(verbatim: extras)
+						.font(.secondary)
+						.foregroundStyle(Color.inkSecondary)
+						.fixedSize(horizontal: false, vertical: true)
+				}
 				Text(Money.format(line.lineTotal))
 					.font(.secondaryBold)
 					.monospacedDigit()
@@ -349,8 +355,8 @@ private struct CartLineRow: View {
 				name: line.dish.title,
 				quantity: line.quantity,
 				look: .inline,
-				onDecrement: { order.removeOne(line.dish) },
-				onIncrement: { order.add(line.dish) }
+				onDecrement: { order.decrement(line.id) },
+				onIncrement: { order.increment(line.id) }
 			)
 		}
 		.padding(Spacing.small)

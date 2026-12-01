@@ -21,7 +21,7 @@ struct ReceiptSheet: View {
 
 					VStack(spacing: Spacing.medium) {
 						ForEach(order.lines) { line in
-							MenuLine(title: "\(line.quantity) × \(line.dish.title)", price: Money.format(line.lineTotal))
+							MenuLine(title: [("\(line.quantity) × \(line.dish.title)"), line.extrasSummary].compactMap { $0 }.joined(separator: " · "), price: Money.format(line.lineTotal))
 						}
 						Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
 						MenuLine(title: String(localized: "Subtotal"), price: Money.format(order.pricing.subtotal))

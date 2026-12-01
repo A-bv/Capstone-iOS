@@ -71,15 +71,6 @@ final class MenuViewModel {
 		return result
 	}
 
-	/// Up to two dishes from the other courses, suggested on a dish's screen.
-	func pairings(for dish: MenuDish) -> [MenuDish] {
-		categories
-			.filter { $0 != dish.category }
-			.compactMap { category in dishes.first { $0.category == category } }
-			.prefix(2)
-			.map { $0 }
-	}
-
 	/// The course's name as the menu shows it, translated.
 	static func title(forCategory category: String) -> String {
 		switch category {

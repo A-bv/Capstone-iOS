@@ -28,6 +28,68 @@ struct OrderTests {
 		#expect(order.quantity(of: bruschetta) == 0)
 	}
 
+	@Test func extrasMakeAnotherLineAndAddToThePrice() throws {
+		let order = OrderStore()
+		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first { $0.id == "tzatziki" })
+		order.add(pasta)
+		order.add(pasta, quantity: 2, extras: [tzatziki])
+		order.add(pasta, extras: [tzatziki])
+
+		#expect(order.lines.count == 2)
+		#expect(order.quantity(of: pasta) == 4)
+		#expect(order.lines.last?.quantity == 3)
+		#expect(order.lines.last?.lineTotal == Decimal(string: "40.50"), "3 × (12.50 + 1.00)")
+		#expect(order.lines.last?.extrasSummary == tzatziki.name)
+	}
+
+	@Test func theCartStepsOneLineWithoutTouchingTheOther() throws {
+		let order = OrderStore()
+		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first)
+		order.add(pasta)
+		order.add(pasta, extras: [tzatziki])
+		let plain = try #require(order.lines.first)
+
+		order.increment(plain.id)
+		order.decrement(plain.id)
+		order.decrement(plain.id)
+
+		#expect(order.lines.count == 1)
+		#expect(order.lines.first?.extras == [tzatziki])
+	}
+
+	@Test func anOrderSavedBeforeExtrasStillLoads() throws {
+		let json = Data(#"{"dish":{"id":"Pasta","title":"Pasta","price":"10","description":"","category":"mains"},"quantity":2}"#.utf8)
+		let line = try JSONDecoder().decode(OrderLine.self, from: json)
+		#expect(line.extras.isEmpty)
+		#expect(line.lineTotal == 20)
+	}
+
+	// MARK: - Dish facts
+
+	@Test func theFeedsMistakesAreCorrected() {
+		let dessert = MenuTransformer().transform(MenuItem(title: "Lemon Desert", image: "i", price: "10", itemDescription: "Cake.", category: "desserts"))
+		let fish = MenuTransformer().transform(MenuItem(title: "Grilled Fish", image: "i", price: "10", itemDescription: "Our Bruschetta is made from grilled bread", category: "mains"))
+
+		#expect(dessert.id == "Lemon Desert", "The id stays the feed's, so saved orders still match")
+		#expect(dessert.title != "Lemon Desert")
+		#expect(!fish.description.contains("Bruschetta"))
+	}
+
+	@Test(arguments: ["Greek Salad", "Bruschetta", "Grilled Fish", "Pasta", "Lemon Desert"])
+	func everyDishOfTheFeedHasItsFacts(title: String) throws {
+		let facts = try #require(DishFacts.for(feedTitle: title))
+		#expect(!facts.ingredients.isEmpty)
+		#expect(facts.calories > 0)
+	}
+
+	@Test func everyCourseOffersSaucesAndExtras() {
+		for course in ["starters", "mains", "desserts"] {
+			let options = DishExtra.options(forCategory: course)
+			#expect(options.contains { $0.kind == .sauce }, "\(course) has a sauce")
+			#expect(options.contains { $0.kind == .extra }, "\(course) has an extra")
+		}
+	}
+
 	@Test func subtotalAddsEveryLine() {
 		let order = OrderStore()
 		order.add(bruschetta, quantity: 2)
