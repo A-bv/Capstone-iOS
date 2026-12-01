@@ -236,10 +236,10 @@ struct MenuView: View {
 		// The wordmark is dark green, so it sits on the light "strong" glass
 		// rather than the bar's own glass, which darkens over the photo.
 		if #available(iOS 26.0, *) {
-			ToolbarItem(placement: .topBarLeading) { logo }
+			ToolbarItem(placement: .topBarLeading) { LogoBadge() }
 				.sharedBackgroundVisibility(.hidden)
 		} else {
-			ToolbarItem(placement: .topBarLeading) { logo }
+			ToolbarItem(placement: .topBarLeading) { LogoBadge() }
 		}
 		ToolbarItem(placement: .topBarTrailing) {
 			NavigationLink(value: Route.profile) {
@@ -247,22 +247,6 @@ struct MenuView: View {
 			}
 			.accessibilityLabel(Text("Profile"))
 		}
-	}
-
-	/// An explicit width: without one, iOS 26 fits a toolbar image into a
-	/// square and the wordmark shrinks to a dot. The capsule is opaque cream:
-	/// glass darkens over the photo, and the wordmark is dark green.
-	private var logo: some View {
-		Image("littleLemonBanner")
-			.resizable()
-			.scaledToFit()
-			.frame(width: 112, height: 24)
-			.padding(.horizontal, Spacing.medium)
-			.padding(.vertical, Spacing.small + 2)
-			.background(Color(light: 0xFFFDF8, dark: 0xFFFDF8).opacity(0.94), in: Capsule())
-			.overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1))
-			.shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-			.accessibilityLabel(Text(verbatim: "Little Lemon"))
 	}
 
 	private var greeting: String {

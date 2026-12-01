@@ -60,16 +60,9 @@ struct OnboardingView: View {
 		}
 		.clipped()
 		.overlay(alignment: .topLeading) {
-			Image("littleLemonBanner")
-				.resizable()
-				.scaledToFit()
-				.frame(height: 28)
-				.padding(.horizontal, Spacing.large)
-				.padding(.vertical, Spacing.small + 2)
-				.glass(.strong)
+			LogoBadge()
 				.padding(.leading, Spacing.large)
 				.padding(.top, 62)
-				.accessibilityLabel(Text(verbatim: "Little Lemon"))
 		}
 	}
 
