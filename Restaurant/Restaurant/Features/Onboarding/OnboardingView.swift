@@ -20,7 +20,10 @@ struct OnboardingView: View {
 		}
 		.scrollBounceBehavior(.basedOnSize)
 		.scrollDismissesKeyboard(.interactively)
-		.background(GoldenHourBackground())
+		// The sheet's own colour: on a tall iPhone the form ends above the
+		// bottom edge, and the sheet should run on to it.
+		.background(Color.groundTop)
+		.modifier(NoBottomEdgeEffect())
 		.ignoresSafeArea(edges: .top)
 		.sheet(item: $legalPage) { page in
 			NavigationStack { LegalView(page: page) }
@@ -139,4 +142,16 @@ struct OnboardingView: View {
 #Preview {
 	OnboardingView()
 		.environment(AccountStore(defaults: UserDefaults(suiteName: "preview")!))
+}
+
+/// iOS 26 greys the bottom of a scroll view under the home indicator. The
+/// sign-up sheet runs to that edge, so the band would only cut it.
+private struct NoBottomEdgeEffect: ViewModifier {
+	func body(content: Content) -> some View {
+		if #available(iOS 26.0, *) {
+			content.scrollEdgeEffectHidden(true, for: .bottom)
+		} else {
+			content
+		}
+	}
 }
