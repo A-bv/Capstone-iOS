@@ -7,10 +7,21 @@ import SwiftUI
 struct OrderPill<Trailing: View>: View {
 	let caption: Text
 	let amount: String
+	/// How wide the action may grow beside the total.
+	var actionWidth: CGFloat = 200
 	@ViewBuilder var trailing: Trailing
 
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
 	var body: some View {
-		HStack(spacing: Spacing.medium) {
+		// Side by side, or the total above a full-width action at
+		// accessibility text sizes, so the action's title stays whole.
+		let isStacked = dynamicTypeSize.isAccessibilitySize
+		let layout = isStacked
+			? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
+			: AnyLayout(HStackLayout(spacing: Spacing.medium))
+
+		layout {
 			VStack(alignment: .leading, spacing: 2) {
 				caption
 					.font(.eyebrow)
@@ -25,14 +36,21 @@ struct OrderPill<Trailing: View>: View {
 			}
 			.accessibilityElement(children: .combine)
 
-			Spacer(minLength: Spacing.small)
+			if !isStacked {
+				Spacer(minLength: Spacing.small)
+			}
 
 			trailing
+				.frame(maxWidth: isStacked ? .infinity : actionWidth)
 		}
-		.padding(.leading, Spacing.xLarge)
-		.padding(.trailing, Spacing.small)
-		.padding(.vertical, Spacing.small)
-		.glass(.pill)
+		.padding(.leading, isStacked ? Spacing.large : Spacing.xLarge)
+		.padding(.trailing, isStacked ? Spacing.large : Spacing.small)
+		.padding(.vertical, isStacked ? Spacing.large : Spacing.small)
+		// A capsule only while it's one line: stacked, its round ends
+		// would cut into the text.
+		.glass(.pill, in: isStacked
+			? AnyShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+			: AnyShape(Capsule()))
 		.cardShadow()
 		.floatingBar()
 		.padding(.horizontal, Spacing.large)

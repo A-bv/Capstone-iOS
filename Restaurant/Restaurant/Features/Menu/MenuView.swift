@@ -211,7 +211,6 @@ struct MenuView: View {
 				Text("View order")
 			}
 			.buttonStyle(.primary)
-			.frame(maxWidth: 200)
 		}
 	}
 
@@ -219,13 +218,13 @@ struct MenuView: View {
 	private func activeOrderPill(_ active: PlacedOrder) -> some View {
 		OrderPill(
 			caption: Text(verbatim: active.status.title(for: active.fulfillment)),
-			amount: String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))")
+			amount: String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))"),
+			actionWidth: 140
 		) {
 			NavigationLink(value: Route.tracking(active.id)) {
 				Text("Track")
 			}
 			.buttonStyle(.primary)
-			.frame(maxWidth: 140)
 		}
 	}
 

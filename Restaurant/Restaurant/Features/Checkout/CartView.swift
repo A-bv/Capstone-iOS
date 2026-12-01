@@ -227,7 +227,7 @@ struct CartView: View {
 	// MARK: - Pay bar
 
 	private var payBar: some View {
-		OrderPill(caption: Text("Total"), amount: Money.format(order.pricing.total)) {
+		OrderPill(caption: Text("Total"), amount: Money.format(order.pricing.total), actionWidth: 220) {
 			Group {
 				if checkout.isPaying {
 					ProgressView()
@@ -248,7 +248,6 @@ struct CartView: View {
 						.buttonStyle(.primary)
 				}
 			}
-			.frame(maxWidth: 220)
 		}
 		.sensoryFeedback(.success, trigger: checkout.isPaying) { wasPaying, isPaying in
 			wasPaying && !isPaying && checkout.failureMessage == nil
