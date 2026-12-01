@@ -242,6 +242,12 @@ struct MenuView: View {
 			ToolbarItem(placement: .topBarLeading) { LogoBadge() }
 		}
 		ToolbarItem(placement: .topBarTrailing) {
+			BasketButton()
+		}
+		if #available(iOS 26.0, *) {
+			ToolbarSpacer(.fixed, placement: .topBarTrailing)
+		}
+		ToolbarItem(placement: .topBarTrailing) {
 			NavigationLink(value: Route.profile) {
 				Avatar(initials: accounts.account?.initials, size: 36)
 			}
