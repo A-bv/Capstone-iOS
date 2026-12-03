@@ -23,11 +23,9 @@ final class RestaurantUITests: XCTestCase {
 
 		signUp(app)
 
-		// Signing up opens the menu, which reaches the profile from the avatar
-		// in the navigation bar instead of a tab bar.
-		let profile = app.navigationBars.buttons["Profile"]
+		// Signing up opens the menu, with the tab bar under it.
+		let profile = app.tabBars.buttons["Profile"]
 		XCTAssertTrue(profile.waitForExistence(timeout: 10))
-		XCTAssertFalse(app.tabBars.firstMatch.exists, "The menu has no tab bar")
 		try auditAccessibility(app)
 
 		// The profile shows the account we just created.
@@ -172,9 +170,7 @@ final class RestaurantUITests: XCTestCase {
 		let add = app.buttons["Add Bruschetta to your order"]
 		XCTAssertTrue(add.waitForExistence(timeout: 10))
 		add.tap()
-		let viewOrder = app.buttons["View order"]
-		XCTAssertTrue(viewOrder.waitForExistence(timeout: 5))
-		viewOrder.tap()
+		app.tabBars.buttons["Order"].tap()
 		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
 		try? auditAccessibility(app)
 	}

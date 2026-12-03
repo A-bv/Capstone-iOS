@@ -7,7 +7,6 @@ struct MenuView: View {
 	@Bindable var viewModel: MenuViewModel
 
 	@Environment(AccountStore.self) private var accounts
-	@Environment(OrderStore.self) private var order
 	@Environment(OrderTracker.self) private var tracker
 
 	@State private var topInset: CGFloat = 0
@@ -26,7 +25,7 @@ struct MenuView: View {
 		ScrollViewReader { proxy in
 			ScrollView {
 				LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-					MenuHero(topInset: topInset, greeting: greeting, isUnderBar: $isHeroUnderBar)
+					MenuHero(topInset: topInset, greeting: greeting, height: heroHeight, isUnderBar: $isHeroUnderBar)
 
 					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
 						.padding(.horizontal, Spacing.large)
@@ -53,12 +52,13 @@ struct MenuView: View {
 				.padding(.bottom, Spacing.xxxLarge)
 			}
 			.scrollDismissesKeyboard(.immediately)
-			.onGeometryChange(for: CGSize.self) { proxy in
-				CGSize(width: proxy.safeAreaInsets.top, height: proxy.size.height)
+			.onGeometryChange(for: [CGFloat].self) { proxy in
+				[proxy.safeAreaInsets.top, proxy.size.height]
 			} action: { newValue in
-				topInset = newValue.width
-				viewportHeight = newValue.height
+				topInset = newValue[0]
+				viewportHeight = newValue[1]
 			}
+			.tabBarFade()
 		}
 		.background(GoldenHourBackground())
 		.navigationBarTitleDisplayMode(.inline)
@@ -68,20 +68,26 @@ struct MenuView: View {
 		.modifier(TopEdgeEffect(isHidden: isHeroUnderBar))
 		.toolbar { toolbar }
 		.safeAreaInset(edge: .bottom) {
-			if !order.isEmpty {
-				orderPill
-					.bottomBarBackdrop()
-					.transition(.move(edge: .bottom).combined(with: .opacity))
-			} else if let active = tracker.activeOrder {
+			if let active = tracker.activeOrder {
 				activeOrderPill(active)
 					.bottomBarBackdrop()
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}
-		.animation(reduceMotion ? nil : .snappy, value: order.isEmpty)
 		.animation(reduceMotion ? nil : .snappy, value: tracker.activeOrder?.id)
 		.onAppear { viewModel.getMenuData() }
 		.onDisappear { viewModel.cancelLoading() }
+	}
+
+	/// The photo takes what the screen has left once the search field, the
+	/// course bar and one row of dishes (382 points at the default text
+	/// size) are placed above the tab bar: taller on a tall iPhone, shorter
+	/// on a small one.
+	private var heroHeight: CGFloat {
+		guard viewportHeight > 0 else { return 240 }
+		// The measured height is the space between the bars already.
+		let free = viewportHeight - 382 - Spacing.medium
+		return min(340, max(200, free))
 	}
 
 	// MARK: - Content
@@ -208,20 +214,7 @@ struct MenuView: View {
 
 	// MARK: - Order pill
 
-	/// Replaces the tab bar: the order so far, and the way to the cart.
-	private var orderPill: some View {
-		OrderPill(
-			caption: Text("^[\(order.itemCount) item](inflect: true)"),
-			amount: Money.format(order.subtotal)
-		) {
-			NavigationLink(value: Route.cart) {
-				Text("View order")
-			}
-			.buttonStyle(.primary)
-		}
-	}
-
-	/// With nothing in the cart, the pill follows the order on its way.
+	/// The order on its way, with the way to follow it.
 	private func activeOrderPill(_ active: PlacedOrder) -> some View {
 		OrderPill(
 			caption: Text(verbatim: active.status.title(for: active.fulfillment)),
@@ -239,15 +232,13 @@ struct MenuView: View {
 
 	@ToolbarContentBuilder
 	private var toolbar: some ToolbarContent {
-		// Each item draws its own shape, so none sits in the bar's glass.
-		BareToolbarItem(placement: .topBarLeading) { LogoBadge() }
-		BareToolbarItem(placement: .topBarTrailing) { BasketButton() }
-		BareToolbarItem(placement: .topBarTrailing) {
-			NavigationLink(value: Route.profile) {
-				Avatar(initials: accounts.account?.initials, size: 44)
-					.toolbarCircle()
-			}
-			.accessibilityLabel(Text("Profile"))
+		// The wordmark belongs to the photo: it leaves with it, and it
+		// isn't a button.
+		BareToolbarItem(placement: .topBarLeading) {
+			LogoBadge()
+				.opacity(isHeroUnderBar ? 1 : 0)
+				.animation(.easeOut(duration: 0.2), value: isHeroUnderBar)
+				.accessibilityHidden(!isHeroUnderBar)
 		}
 	}
 

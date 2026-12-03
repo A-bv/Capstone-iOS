@@ -30,7 +30,7 @@ struct OrdersView: View {
 						OrderCard(order: placed) {
 							order.reorder(placed.lines)
 							reorderCount += 1
-							router.push(.cart)
+							router.showOrder()
 						}
 					}
 				}

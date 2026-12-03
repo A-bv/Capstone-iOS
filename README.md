@@ -56,7 +56,7 @@ MVVM in feature folders. `AppModel` builds the stores and services once and hand
 
 ### App
 
-- **One navigation stack, no tab bar.** The menu is the root; the profile sits behind the avatar, and the order behind the basket next to it and a pill at the bottom. A `Router` holds the path, so paying can replace the cart with its confirmation.
+- **Three tabs, one router.** Menu, Order and Profile each have their own navigation stack; the Order tab carries the item count. Screens pushed inside a tab hide the tab bar, so their action bar has the bottom of the screen to itself. A `Router` holds the selected tab and each tab's path, so paying can replace the order with its confirmation and "Order again" in the profile can open the Order tab.
 - **Stores.** `AccountStore`, `OrderStore`, `AddressBook`, `OrderTracker` and `FeedbackStore` keep their values on the device through a small `DefaultsStore<Codable>`.
 - **View models** where a screen has logic worth testing on its own: the menu's courses and pairings, checkout (what still blocks payment, then charging, placing and clearing), sign-up and personal details.
 

@@ -88,7 +88,7 @@ struct CartView: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 			.multilineTextAlignment(.center)
-			Button("Browse the menu") { router.popToRoot() }
+			Button("Browse the menu") { router.tab = .menu }
 				.buttonStyle(.primary)
 		}
 		.frame(maxWidth: .infinity)
@@ -132,7 +132,7 @@ struct CartView: View {
 					CartLineRow(line: line)
 					RowDivider()
 				}
-				Button { router.popToRoot() } label: {
+				Button { router.tab = .menu } label: {
 					RowLabel(title: "Add more dishes", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
 				}
 				.buttonStyle(.plain)

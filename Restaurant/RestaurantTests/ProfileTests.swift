@@ -90,7 +90,8 @@ struct ProfileTests {
 		)
 		app.account.update(jane)
 		app.addresses.add(DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago"))
-		app.router.push(.profile)
+		app.router.tab = .profile
+		app.router.push(.about)
 
 		app.deleteAccount()
 

@@ -7,16 +7,15 @@ struct MenuHero: View {
 	/// The height of the status and navigation bars, which the photo runs under.
 	let topInset: CGFloat
 	let greeting: String
+	/// The photo's height under the bars. The menu sizes it to the screen,
+	/// so the first row of dishes ends just above the tab bar.
+	let height: CGFloat
 	/// Set while the photo is still under the bar, so the menu keeps a
 	/// light status bar over it.
 	@Binding var isUnderBar: Bool
 
 	@State private var minY: CGFloat = 0
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-	/// Short enough that, with the order pill showing, the first row of
-	/// dishes still ends above it on every iPhone.
-	private let height: CGFloat = 240
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {

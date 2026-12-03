@@ -86,6 +86,19 @@ extension View {
 	}
 }
 
+extension View {
+	/// For a scrolling tab root: what scrolls behind the tab bar fades into
+	/// the page, so no half-hidden title or button shows around it.
+	func tabBarFade() -> some View {
+		overlay(alignment: .bottom) {
+			Color.clear
+				.frame(maxWidth: .infinity)
+				.frame(height: 0)
+				.bottomBarBackdrop()
+		}
+	}
+}
+
 #Preview {
 	OrderPill(caption: Text(verbatim: "2 items"), amount: "$20.00") {
 		Button("View order") {}

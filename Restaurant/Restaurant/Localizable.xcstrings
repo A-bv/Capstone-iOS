@@ -805,16 +805,6 @@
         }
       }
     },
-    "Empty" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vide"
-          }
-        }
-      }
-    },
     "Enter a phone number with at least 10 digits." : {
       "localizations" : {
         "fr" : {
@@ -1345,6 +1335,16 @@
         }
       }
     },
+    "Menu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
+          }
+        }
+      }
+    },
     "Menu unavailable" : {
       "localizations" : {
         "fr" : {
@@ -1581,6 +1581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Facultatif. Sert à vous saluer sur le menu."
+          }
+        }
+      }
+    },
+    "Order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande"
           }
         }
       }

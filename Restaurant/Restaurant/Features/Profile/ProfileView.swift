@@ -58,6 +58,7 @@ struct ProfileView: View {
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
 		}
+		.tabBarFade()
 		.background(GoldenHourBackground())
 		.barTitle("Profile", isShown: isTitleInBar)
 		.confirmationDialog(accounts.isSignedIn ? "Log out?" : "Leave guest mode?", isPresented: $isConfirmingLogOut, titleVisibility: .visible) {
