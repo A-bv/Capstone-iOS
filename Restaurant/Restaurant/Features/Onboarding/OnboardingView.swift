@@ -41,7 +41,7 @@ struct OnboardingView: View {
 	/// large Dynamic Type sizes instead of pushing the text off the photo.
 	private var hero: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			Spacer(minLength: 200)
+			Spacer(minLength: 120)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle(.white.opacity(0.85))
 			Text("Family recipes, delivered.")
@@ -53,7 +53,7 @@ struct OnboardingView: View {
 		}
 		.padding(.horizontal, Spacing.xLarge)
 		.padding(.bottom, CornerRadius.sheet + Spacing.xLarge)
-		.frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
+		.frame(maxWidth: .infinity, minHeight: 330, alignment: .bottomLeading)
 		.background {
 			Image("MenuHeaderImage")
 				.resizable()
@@ -106,7 +106,9 @@ struct OnboardingView: View {
 			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
 				.fill(Color.groundTop)
 				.shadow(color: .black.opacity(0.18), radius: 24, y: -8)
-				.ignoresSafeArea(edges: .bottom)
+				// Runs well past the form, so the sheet's lower edge and its
+				// shadow never show on a tall screen.
+				.padding(.bottom, -600)
 		}
 	}
 
