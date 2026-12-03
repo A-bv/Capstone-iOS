@@ -11,6 +11,7 @@ struct MenuView: View {
 	@Environment(OrderTracker.self) private var tracker
 
 	@State private var topInset: CGFloat = 0
+	@State private var isHeroUnderBar = true
 	@State private var viewportHeight: CGFloat = 0
 	@State private var contentBottom: CGFloat = .infinity
 	@State private var sectionTops: [MenuSection.ID: CGFloat] = [:]
@@ -25,7 +26,7 @@ struct MenuView: View {
 		ScrollViewReader { proxy in
 			ScrollView {
 				LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-					MenuHero(topInset: topInset, greeting: greeting)
+					MenuHero(topInset: topInset, greeting: greeting, isUnderBar: $isHeroUnderBar)
 
 					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
 						.padding(.horizontal, Spacing.large)
@@ -62,6 +63,9 @@ struct MenuView: View {
 		.background(GoldenHourBackground())
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbarBackground(.hidden, for: .navigationBar)
+		// White status bar text over the photo, the usual one over the page.
+		.toolbarColorScheme(isHeroUnderBar ? .dark : nil, for: .navigationBar)
+		.modifier(TopEdgeEffect(isHidden: isHeroUnderBar))
 		.toolbar { toolbar }
 		.safeAreaInset(edge: .bottom) {
 			if !order.isEmpty {

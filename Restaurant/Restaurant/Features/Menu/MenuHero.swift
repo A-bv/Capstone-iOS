@@ -7,15 +7,20 @@ struct MenuHero: View {
 	/// The height of the status and navigation bars, which the photo runs under.
 	let topInset: CGFloat
 	let greeting: String
+	/// Set while the photo is still under the bar, so the menu keeps a
+	/// light status bar over it.
+	@Binding var isUnderBar: Bool
 
 	@State private var minY: CGFloat = 0
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-	private let height: CGFloat = 340
+	/// Short enough that, with the order pill showing, the first row of
+	/// dishes still ends above it on every iPhone.
+	private let height: CGFloat = 240
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			Spacer(minLength: topInset + 96)
+			Spacer(minLength: topInset + 40)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle(.white.opacity(0.85))
 			Text(verbatim: greeting)
@@ -30,7 +35,7 @@ struct MenuHero: View {
 				.fixedSize(horizontal: false, vertical: true)
 		}
 		.padding(.horizontal, Spacing.xLarge)
-		.padding(.bottom, Spacing.xxLarge + Spacing.large)
+		.padding(.bottom, Spacing.xxLarge + Spacing.small)
 		.frame(maxWidth: .infinity, minHeight: height + topInset, alignment: .bottomLeading)
 		.background { photo }
 		.clipShape(UnevenRoundedRectangle(bottomLeadingRadius: CornerRadius.sheet, bottomTrailingRadius: CornerRadius.sheet, style: .continuous))
@@ -39,6 +44,8 @@ struct MenuHero: View {
 			proxy.frame(in: .scrollView).minY
 		} action: { newValue in
 			minY = newValue
+			let underBar = newValue > -(height - 40)
+			if underBar != isUnderBar { isUnderBar = underBar }
 		}
 	}
 

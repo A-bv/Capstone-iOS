@@ -308,21 +308,6 @@ struct DishDetailView: View {
 	}
 }
 
-/// iOS 26 fades content under the bar into the background, which washes out
-/// the photo's top. It's hidden while the photo is there, and comes back
-/// once the sheet's text scrolls under the bar.
-private struct TopEdgeEffect: ViewModifier {
-	let isHidden: Bool
-
-	func body(content: Content) -> some View {
-		if #available(iOS 26.0, *) {
-			content.scrollEdgeEffectHidden(isHidden, for: .top)
-		} else {
-			content
-		}
-	}
-}
-
 /// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.
 private struct FactChip: View {
 	let systemImage: String
