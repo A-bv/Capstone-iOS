@@ -9,10 +9,11 @@ struct BasketButton: View {
 	var body: some View {
 		NavigationLink(value: Route.cart) {
 			Image(systemName: order.isEmpty ? "bag" : "bag.fill")
-				.font(.system(size: 16, weight: .semibold))
+				.font(.system(size: 18, weight: .semibold))
 				.foregroundStyle(Color.lemon)
-				.frame(width: 36, height: 36)
+				.frame(width: 44, height: 44)
 				.background(LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom), in: Circle())
+				.toolbarCircle()
 				.overlay(alignment: .topTrailing) {
 					if order.itemCount > 0 {
 						Text(order.itemCount, format: .number)
@@ -23,7 +24,7 @@ struct BasketButton: View {
 							.frame(minWidth: 18, minHeight: 18)
 							.background(Color.lemon, in: Capsule())
 							.overlay(Capsule().strokeBorder(Color.brandDeep, lineWidth: 1.5))
-							.offset(x: 6, y: -6)
+							.offset(x: 4, y: -4)
 							.contentTransition(.numericText(value: Double(order.itemCount)))
 							.transition(.scale.combined(with: .opacity))
 					}

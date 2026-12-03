@@ -73,9 +73,7 @@ struct DishDetailView: View {
 				}
 				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
 			}
-			ToolbarItem(placement: .topBarTrailing) {
-				BasketButton()
-			}
+			BareToolbarItem(placement: .topBarTrailing) { BasketButton() }
 		}
 		.safeAreaInset(edge: .bottom, spacing: 0) {
 			actionBar

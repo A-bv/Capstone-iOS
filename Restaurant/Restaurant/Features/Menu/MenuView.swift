@@ -235,23 +235,13 @@ struct MenuView: View {
 
 	@ToolbarContentBuilder
 	private var toolbar: some ToolbarContent {
-		// The wordmark is dark green, so it sits on the light "strong" glass
-		// rather than the bar's own glass, which darkens over the photo.
-		if #available(iOS 26.0, *) {
-			ToolbarItem(placement: .topBarLeading) { LogoBadge() }
-				.sharedBackgroundVisibility(.hidden)
-		} else {
-			ToolbarItem(placement: .topBarLeading) { LogoBadge() }
-		}
-		ToolbarItem(placement: .topBarTrailing) {
-			BasketButton()
-		}
-		if #available(iOS 26.0, *) {
-			ToolbarSpacer(.fixed, placement: .topBarTrailing)
-		}
-		ToolbarItem(placement: .topBarTrailing) {
+		// Each item draws its own shape, so none sits in the bar's glass.
+		BareToolbarItem(placement: .topBarLeading) { LogoBadge() }
+		BareToolbarItem(placement: .topBarTrailing) { BasketButton() }
+		BareToolbarItem(placement: .topBarTrailing) {
 			NavigationLink(value: Route.profile) {
-				Avatar(initials: accounts.account?.initials, size: 36)
+				Avatar(initials: accounts.account?.initials, size: 44)
+					.toolbarCircle()
 			}
 			.accessibilityLabel(Text("Profile"))
 		}
