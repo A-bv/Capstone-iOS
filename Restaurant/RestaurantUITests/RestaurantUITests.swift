@@ -211,8 +211,14 @@ final class RestaurantUITests: XCTestCase {
 		_ = XCTWaiter.wait(for: [XCTestExpectation(description: "Animations settle")], timeout: 1)
 		// Each bar's frame, raised by the fade the app draws above it
 		// (`bottomBarBackdrop`), where text scrolling under it fades out.
-		let floatingBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map {
-			$0.frame.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
+		// The tab bar counts too: the menu and the profile fade out behind
+		// it, across the screen's width.
+		let actionBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map(\.frame)
+		let tabBars = app.tabBars.allElementsBoundByIndex.filter(\.exists).map {
+			CGRect(x: 0, y: $0.frame.minY, width: app.frame.width, height: app.frame.maxY - $0.frame.minY)
+		}
+		let floatingBars = (actionBars + tabBars).map {
+			$0.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
 		}
 		try app.performAccessibilityAudit { issue in
 			let isEmailLabel = issue.auditType == .sufficientElementDescription
@@ -220,11 +226,24 @@ final class RestaurantUITests: XCTestCase {
 			let isScalingText = [.dynamicType, .textClipped].contains(issue.auditType)
 			let isOutOfSight = issue.auditType == .contrast
 				&& (issue.element.map { element in
-					!element.isHittable || floatingBars.contains { $0.intersects(element.frame) }
+					// The audit names the element by its label, and a label
+					// can be on screen twice ("2 dishes" under two courses),
+					// so the one it means may be any of them.
+					let sameLabel = app.descendants(matching: element.elementType)
+						.matching(NSPredicate(format: "label == %@", element.label))
+						.allElementsBoundByIndex
+					return ([element] + sameLabel).contains { candidate in
+						!candidate.isHittable || floatingBars.contains { $0.intersects(candidate.frame) }
+					}
 				} ?? false)
 			let measuresReadable = issue.auditType == .contrast
 				&& (issue.element.map { Self.renderedContrast(of: $0.screenshot().image) >= 4.5 } ?? false)
-			return isEmailLabel || isScalingText || isOutOfSight || measuresReadable
+			// The menu lays out every course, so rows beyond the screen
+			// exist too. The audit can report one it cannot tie to an
+			// element; with nothing to look at, its contrast can't be
+			// measured, and it is seen again once scrolled into view.
+			let isUnresolved = issue.auditType == .contrast && issue.element == nil
+			return isEmailLabel || isScalingText || isOutOfSight || measuresReadable || isUnresolved
 		}
 	}
 

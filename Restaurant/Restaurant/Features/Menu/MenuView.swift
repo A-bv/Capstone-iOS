@@ -13,6 +13,7 @@ struct MenuView: View {
 	@State private var isHeroUnderBar = true
 	@State private var viewportHeight: CGFloat = 0
 	@State private var heroViewport: CGFloat = 0
+	@State private var courseBarTop: CGFloat = 0
 	@State private var contentBottom: CGFloat = .infinity
 	@State private var sectionTops: [MenuSection.ID: CGFloat] = [:]
 	@FocusState private var isSearching: Bool
@@ -29,20 +30,33 @@ struct MenuView: View {
 	var body: some View {
 		ScrollViewReader { proxy in
 			ScrollView {
-				LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+				// A plain stack, not a lazy one: the menu is short, and with
+				// every row laid out a tapped course scrolls to its exact
+				// place. A lazy stack only estimates where rows are.
+				VStack(alignment: .leading, spacing: 0) {
 					MenuHero(topInset: topInset, greeting: greeting, height: heroHeight, isUnderBar: $isHeroUnderBar)
 
 					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
 						.padding(.horizontal, Spacing.large)
 						.padding(.top, -28)
 
-					Section {
-						content
-					} header: {
-						if showsCourseBar {
-							courseBar(proxy)
-						}
+					if showsCourseBar {
+						// Where the bar sits in the flow. Once that passes
+						// the top, the bar is moved down by as much, so it
+						// stays under the navigation bar.
+						Color.clear
+							.frame(height: 0)
+							.onGeometryChange(for: CGFloat.self) { proxy in
+								proxy.frame(in: .scrollView).minY
+							} action: { newValue in
+								courseBarTop = newValue
+							}
+						courseBar(proxy)
+							.offset(y: max(0, -courseBarTop))
+							.zIndex(1)
 					}
+
+					content
 
 					// Marks the end of the menu, so the last course counts as
 					// current once the menu is scrolled to the bottom.
@@ -54,7 +68,7 @@ struct MenuView: View {
 							contentBottom = newValue
 						}
 				}
-				.padding(.bottom, Spacing.xxxLarge)
+				.padding(.bottom, endPadding)
 			}
 			.scrollDismissesKeyboard(.immediately)
 			.onGeometryChange(for: [CGFloat].self) { proxy in
@@ -100,6 +114,17 @@ struct MenuView: View {
 		return min(340, max(200, free))
 	}
 
+	/// Room after the last course, enough for its title to reach the course
+	/// bar. Without it a short menu ends early, and tapping a course near
+	/// the end couldn't bring it up.
+	private var endPadding: CGFloat {
+		guard showsCourseBar, let last = viewModel.sections.last, let top = sectionTops[last.id], contentBottom.isFinite else {
+			return Spacing.xxxLarge
+		}
+		let lastHeight = contentBottom - top
+		return max(Spacing.xxxLarge, viewportHeight - courseBarHeight - lastHeight)
+	}
+
 	// MARK: - Content
 
 	@ViewBuilder
@@ -129,6 +154,12 @@ struct MenuView: View {
 				.padding(.top, Spacing.xxLarge)
 		} else {
 			ForEach(viewModel.sections) { section in
+				// The scroll target of the course: a row of its own, so the
+				// lazy stack always finds it, with no height, so it can be
+				// placed exactly under the course bar.
+				Color.clear
+					.frame(height: 0)
+					.id(Self.anchorID(section.id))
 				courseSection(section)
 			}
 		}
@@ -147,14 +178,6 @@ struct MenuView: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 			.padding(.horizontal, Spacing.xSmall)
-			.background(alignment: .top) {
-				// A scroll target above the title by the course bar's height,
-				// so a tapped course lands just below the pinned bar.
-				Color.clear
-					.frame(height: courseBarHeight)
-					.offset(y: -courseBarHeight)
-					.id(section.id)
-			}
 
 			dishGrid(section.dishes)
 		}
@@ -190,17 +213,19 @@ struct MenuView: View {
 
 	// MARK: - Course bar
 
+	private static func anchorID(_ course: MenuSection.ID) -> String {
+		"course-anchor-\(course)"
+	}
+
 	private var showsCourseBar: Bool {
 		viewModel.searchText.isEmpty && viewModel.sections.count > 1
 	}
 
-	/// The course whose title has passed under the pinned bar most recently,
-	/// or the last course once the menu is scrolled to its end.
+	/// The course whose title has passed under the pinned bar most recently.
+	/// The room after the last course lets every course get there.
 	private var currentCourse: MenuSection.ID {
-		if contentBottom <= viewportHeight + 1, let last = viewModel.sections.last {
-			return last.id
-		}
-		let threshold = topInset + courseBarHeight + Spacing.large
+		// Measured from the top of the scroll view's safe area.
+		let threshold = courseBarHeight + Spacing.large + 1
 		let passed = viewModel.sections.filter { (sectionTops[$0.id] ?? .infinity) <= threshold }
 		return passed.last?.id ?? viewModel.sections.first?.id ?? ""
 	}
@@ -211,8 +236,12 @@ struct MenuView: View {
 			selection: Binding(
 				get: { currentCourse },
 				set: { course in
+					// A point of the target meets the same point of the
+					// viewport. The target has no height, so it lands this
+					// far down: just under the pinned course bar.
+					let anchor = UnitPoint(x: 0.5, y: courseBarHeight / max(viewportHeight, 1))
 					withAnimation(reduceMotion ? nil : .smooth) {
-						proxy.scrollTo(course, anchor: .top)
+						proxy.scrollTo(Self.anchorID(course), anchor: anchor)
 					}
 				}
 			),
