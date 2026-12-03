@@ -22,10 +22,10 @@ struct DishDetailView: View {
 	private var facts: DishFacts? { DishFacts.for(feedTitle: dish.id) }
 	private var extras: [DishExtra] { DishExtra.options(forCategory: dish.category) }
 
-	/// About two fifths of the screen, so the name and the start of the
-	/// description show without scrolling on every iPhone.
+	/// About a third of the screen, so the name, the description and the
+	/// first sauces show without scrolling on every iPhone.
 	private var photoHeight: CGFloat {
-		min(420, max(260, viewportHeight * 0.4))
+		min(340, max(240, viewportHeight * 0.33))
 	}
 
 	var body: some View {
@@ -139,10 +139,6 @@ struct DishDetailView: View {
 					.fixedSize(horizontal: false, vertical: true)
 			}
 
-			if let facts {
-				ingredients(facts)
-			}
-
 			let sauces = extras.filter { $0.kind == .sauce }
 			let others = extras.filter { $0.kind == .extra }
 			if !sauces.isEmpty {
@@ -150,6 +146,12 @@ struct DishDetailView: View {
 			}
 			if !others.isEmpty {
 				extrasGroup(title: "Extras", options: others)
+			}
+
+			// After the choices: sauces and extras are what people act on,
+			// so they come before the reference details.
+			if let facts {
+				ingredients(facts)
 			}
 
 			if facts != nil {
