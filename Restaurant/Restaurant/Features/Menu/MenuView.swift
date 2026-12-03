@@ -22,6 +22,10 @@ struct MenuView: View {
 	/// The course bar's height, so a course scrolled to lands just below it.
 	private let courseBarHeight: CGFloat = 72
 
+	/// The bottom inset with the tab bar showing: the bar and the home
+	/// indicator.
+	private let tabBarInset: CGFloat = 83
+
 	var body: some View {
 		ScrollViewReader { proxy in
 			ScrollView {
@@ -54,14 +58,15 @@ struct MenuView: View {
 			}
 			.scrollDismissesKeyboard(.immediately)
 			.onGeometryChange(for: [CGFloat].self) { proxy in
-				[proxy.safeAreaInsets.top, proxy.size.height]
+				[proxy.safeAreaInsets.top, proxy.size.height, proxy.safeAreaInsets.bottom]
 			} action: { newValue in
 				topInset = newValue[0]
 				viewportHeight = newValue[1]
-				// Sized with the tab bar showing, the shortest the viewport
-				// gets. A pushed screen hides the tab bar, and following
+				// The space between the bars as it is with the tab bar
+				// showing. A pushed screen hides the tab bar; following
 				// that would resize the photo and shift the menu on return.
-				heroViewport = heroViewport == 0 ? newValue[1] : min(heroViewport, newValue[1])
+				let screen = newValue[1] + newValue[0] + newValue[2]
+				heroViewport = screen - newValue[0] - max(newValue[2], tabBarInset)
 			}
 			.tabBarFade()
 		}
