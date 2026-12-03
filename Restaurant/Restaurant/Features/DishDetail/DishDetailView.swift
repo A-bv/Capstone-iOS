@@ -80,7 +80,7 @@ struct DishDetailView: View {
 		.safeAreaInset(edge: .bottom, spacing: 0) {
 			actionBar
 				.floatingBar()
-				.bottomBarBackdrop()
+				.bottomBarBackdrop(.groundTop)
 		}
 		.sensoryFeedback(.success, trigger: addedCount)
 	}

@@ -67,16 +67,18 @@ extension View {
 			.accessibilityIdentifier("floatingBar")
 	}
 
-	/// The page's ground rising behind a bottom bar, so content scrolling
-	/// under it fades out instead of running into the buttons.
-	func bottomBarBackdrop() -> some View {
-		background(alignment: .bottom) {
-			LinearGradient(
-				stops: [.init(color: Color.groundBottom.opacity(0), location: 0), .init(color: Color.groundBottom, location: 0.5)],
-				startPoint: .top,
-				endPoint: .bottom
-			)
-			.padding(.top, -Spacing.xLarge)
+	/// The page's ground behind a bottom bar: opaque behind the bar itself,
+	/// however tall, and fading out just above it, so content scrolling
+	/// under the bar fades away instead of showing between its buttons.
+	func bottomBarBackdrop(_ ground: Color = .groundBottom) -> some View {
+		let fade: CGFloat = 32
+		return background(alignment: .bottom) {
+			VStack(spacing: 0) {
+				LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
+					.frame(height: fade)
+				ground
+			}
+			.padding(.top, -fade)
 			.ignoresSafeArea(edges: .bottom)
 			.allowsHitTesting(false)
 			.accessibilityHidden(true)

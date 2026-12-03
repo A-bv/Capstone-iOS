@@ -216,7 +216,7 @@ final class RestaurantUITests: XCTestCase {
 		// Each bar's frame, raised by the fade the app draws above it
 		// (`bottomBarBackdrop`), where text scrolling under it fades out.
 		let floatingBars = app.descendants(matching: .any).matching(identifier: "floatingBar").allElementsBoundByIndex.map {
-			$0.frame.insetBy(dx: 0, dy: -48).offsetBy(dx: 0, dy: 24)
+			$0.frame.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
 		}
 		try app.performAccessibilityAudit { issue in
 			let isEmailLabel = issue.auditType == .sufficientElementDescription
