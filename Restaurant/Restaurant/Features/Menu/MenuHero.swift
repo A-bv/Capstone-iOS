@@ -37,7 +37,9 @@ struct MenuHero: View {
 		.padding(.bottom, Spacing.xxLarge + Spacing.small)
 		.frame(maxWidth: .infinity, minHeight: height + topInset, alignment: .bottomLeading)
 		.background { photo }
-		.clipShape(UnevenRoundedRectangle(bottomLeadingRadius: CornerRadius.sheet, bottomTrailingRadius: CornerRadius.sheet, style: .continuous))
+		// The clip grows upward with the pull, so the stretched photo fills
+		// the gap above the header and the page's ground never shows there.
+		.clipShape(HeroClip(extraTop: stretch))
 		.padding(.top, -topInset)
 		.onGeometryChange(for: CGFloat.self) { proxy in
 			proxy.frame(in: .scrollView).minY
@@ -56,7 +58,6 @@ struct MenuHero: View {
 				.frame(width: proxy.size.width, height: proxy.size.height + stretch)
 				.offset(y: parallaxOffset - stretch)
 				.overlay { HeroScrim(textStart: 0.58).offset(y: -stretch) }
-				.clipped()
 		}
 		.accessibilityHidden(true)
 	}
@@ -73,6 +74,19 @@ struct MenuHero: View {
 	private var parallaxOffset: CGFloat {
 		guard !reduceMotion else { return 0 }
 		return max(0, -minY) * 0.45
+	}
+}
+
+/// The header's shape: square at the top, rounded at the bottom, and taller
+/// by `extraTop` above its own bounds.
+private struct HeroClip: Shape {
+	var extraTop: CGFloat
+
+	func path(in rect: CGRect) -> Path {
+		var grown = rect
+		grown.origin.y -= extraTop
+		grown.size.height += extraTop
+		return UnevenRoundedRectangle(bottomLeadingRadius: CornerRadius.sheet, bottomTrailingRadius: CornerRadius.sheet, style: .continuous).path(in: grown)
 	}
 }
 
