@@ -12,6 +12,7 @@ struct MenuView: View {
 	@State private var topInset: CGFloat = 0
 	@State private var isHeroUnderBar = true
 	@State private var viewportHeight: CGFloat = 0
+	@State private var heroViewport: CGFloat = 0
 	@State private var contentBottom: CGFloat = .infinity
 	@State private var sectionTops: [MenuSection.ID: CGFloat] = [:]
 	@FocusState private var isSearching: Bool
@@ -57,6 +58,10 @@ struct MenuView: View {
 			} action: { newValue in
 				topInset = newValue[0]
 				viewportHeight = newValue[1]
+				// Sized with the tab bar showing, the shortest the viewport
+				// gets. A pushed screen hides the tab bar, and following
+				// that would resize the photo and shift the menu on return.
+				heroViewport = heroViewport == 0 ? newValue[1] : min(heroViewport, newValue[1])
 			}
 			.tabBarFade()
 		}
@@ -84,9 +89,9 @@ struct MenuView: View {
 	/// size) are placed above the tab bar: taller on a tall iPhone, shorter
 	/// on a small one.
 	private var heroHeight: CGFloat {
-		guard viewportHeight > 0 else { return 240 }
+		guard heroViewport > 0 else { return 240 }
 		// The measured height is the space between the bars already.
-		let free = viewportHeight - 382 - Spacing.medium
+		let free = heroViewport - 382 - Spacing.medium
 		return min(340, max(200, free))
 	}
 
