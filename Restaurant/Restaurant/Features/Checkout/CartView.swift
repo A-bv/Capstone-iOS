@@ -179,7 +179,7 @@ struct CartView: View {
 				ForEach(Array(checkout.paymentMethods.enumerated()), id: \.element) { index, method in
 					if index > 0 { RowDivider() }
 					Button { order.paymentMethod = method } label: {
-						PaymentMethodRow(method: method, isSelected: order.paymentMethod == method)
+						PaymentMethodRow(method: method, isSelected: checkout.paymentMethod == method)
 					}
 					.buttonStyle(.plain)
 				}
@@ -238,7 +238,7 @@ struct CartView: View {
 				} else if checkout.blocker == .needsAddress {
 					Button("Add an address") { router.push(.address) }
 						.buttonStyle(.primary)
-				} else if order.paymentMethod == .applePay {
+				} else if checkout.paymentMethod == .applePay {
 					PayWithApplePayButton(.plain, action: startPayment)
 						.payWithApplePayButtonStyle(.white)
 						.frame(height: 52)

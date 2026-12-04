@@ -11,5 +11,7 @@ extension View {
 			.environment(model.tracker)
 			.environment(model.feedback)
 			.environment(model.router)
+			.environment(model.applePay)
+			.task { await model.checkApplePay() }
 	}
 }

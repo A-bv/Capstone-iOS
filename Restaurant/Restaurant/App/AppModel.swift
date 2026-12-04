@@ -16,12 +16,14 @@ final class AppModel {
 	let menuService: MenuService
 	let menuCache: MenuCache
 	let paymentService: PaymentService
+	let applePay: ApplePayAvailability
 
 	init(
 		defaults: UserDefaults = .standard,
 		menuService: MenuService = MenuServiceImpl(),
 		menuCache: MenuCache = CoreDataMenuCache(),
 		paymentService: PaymentService = SimulatedPaymentService(),
+		applePay: ApplePayAvailability? = nil,
 		orderStepDuration: Duration = .seconds(25),
 		activityPresenter: OrderActivityPresenting? = LiveActivityPresenter()
 	) {
@@ -35,6 +37,16 @@ final class AppModel {
 		self.menuService = menuService
 		self.menuCache = menuCache
 		self.paymentService = paymentService
+		self.applePay = applePay ?? ApplePayAvailability()
+	}
+
+	/// Asks the system once whether Apple Pay can be used, and moves the
+	/// chosen way to pay to the card when it can't.
+	func checkApplePay() async {
+		await applePay.check()
+		if applePay.isAvailable == false, order.paymentMethod == .applePay {
+			order.paymentMethod = .card
+		}
 	}
 
 	/// Erases everything the app keeps about the person: account, addresses,

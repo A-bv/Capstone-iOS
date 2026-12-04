@@ -1,4 +1,3 @@
-import PassKit
 import SwiftUI
 
 /// How the customer pays by default. The choice is the one the cart starts
@@ -7,7 +6,7 @@ struct PaymentMethodsView: View {
 	@Environment(OrderStore.self) private var order
 	@State private var isTitleInBar = false
 
-	private let canUseApplePay = PKPaymentAuthorizationController.canMakePayments()
+	@Environment(ApplePayAvailability.self) private var applePay
 
 	var body: some View {
 		ScrollView {
@@ -18,7 +17,7 @@ struct PaymentMethodsView: View {
 					ForEach(Array(methods.enumerated()), id: \.element) { index, method in
 						if index > 0 { RowDivider() }
 						Button { order.paymentMethod = method } label: {
-							PaymentMethodRow(method: method, isSelected: order.paymentMethod == method)
+							PaymentMethodRow(method: method, isSelected: (applePay.canUse ? order.paymentMethod : .card) == method)
 						}
 						.buttonStyle(.plain)
 					}
@@ -39,6 +38,6 @@ struct PaymentMethodsView: View {
 	}
 
 	private var methods: [PaymentMethod] {
-		canUseApplePay ? PaymentMethod.allCases : [.card]
+		applePay.canUse ? PaymentMethod.allCases : [.card]
 	}
 }

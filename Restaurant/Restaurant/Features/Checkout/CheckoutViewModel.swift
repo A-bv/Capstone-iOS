@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import PassKit
 
 /// Pays for the order in the cart. It decides what still stands in the way
 /// (no address, no contact for a guest), takes the payment through the
@@ -34,7 +33,7 @@ final class CheckoutViewModel {
 		tracker: OrderTracker,
 		payment: PaymentService,
 		router: Router,
-		canUseApplePay: Bool = PKPaymentAuthorizationController.canMakePayments()
+		canUseApplePay: Bool
 	) {
 		self.order = order
 		self.addresses = addresses
@@ -43,9 +42,13 @@ final class CheckoutViewModel {
 		self.payment = payment
 		self.router = router
 		self.canUseApplePay = canUseApplePay
-		if !canUseApplePay, order.paymentMethod == .applePay {
-			order.paymentMethod = .card
-		}
+	}
+
+	/// The way to pay that is used: the chosen one, or the card while
+	/// Apple Pay can't be used. The choice itself is kept, so it comes
+	/// back if Apple Pay turns out to be available.
+	var paymentMethod: PaymentMethod {
+		canUseApplePay ? order.paymentMethod : .card
 	}
 
 	var paymentMethods: [PaymentMethod] {
@@ -70,7 +73,7 @@ final class CheckoutViewModel {
 
 		let pricing = order.pricing
 		do {
-			_ = try await payment.charge(pricing.total, with: order.paymentMethod)
+			_ = try await payment.charge(pricing.total, with: paymentMethod)
 		} catch {
 			failureMessage = String(localized: "The payment didn't go through. Nothing was charged; try again or choose another way to pay.")
 			return nil
@@ -81,7 +84,7 @@ final class CheckoutViewModel {
 			pricing: pricing,
 			fulfillment: order.fulfillment,
 			address: order.fulfillment == .delivery ? addresses.selected?.summary : nil,
-			paymentMethod: order.paymentMethod
+			paymentMethod: paymentMethod
 		)
 		order.clear()
 		router.showConfirmation(for: placed.id)

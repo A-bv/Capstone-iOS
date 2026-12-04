@@ -122,10 +122,31 @@ struct CheckoutTests {
 		#expect(checkout.router.path.isEmpty)
 	}
 
+	@Test func applePayIsOfferedOnlyOnceTheSystemAllowsIt() {
+		#expect(!ApplePayAvailability().canUse)
+		#expect(ApplePayAvailability(isAvailable: true).canUse)
+		#expect(!ApplePayAvailability(isAvailable: false).canUse)
+	}
+
+	@Test func learningApplePayIsUnavailableMovesTheChoiceToTheCard() async {
+		let app = AppModel(
+			defaults: defaults,
+			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
+			applePay: ApplePayAvailability(isAvailable: false),
+			activityPresenter: nil
+		)
+		app.order.paymentMethod = .applePay
+
+		await app.checkApplePay()
+
+		#expect(app.order.paymentMethod == .card)
+	}
+
 	@Test func withoutApplePayTheCardIsChosen() {
 		let checkout = makeCheckout(canUseApplePay: false)
 		#expect(checkout.viewModel.paymentMethods == [.card])
-		#expect(checkout.order.paymentMethod == .card)
+		#expect(checkout.viewModel.paymentMethod == .card)
+		#expect(checkout.order.paymentMethod == .applePay, "The choice is kept for when Apple Pay is available")
 	}
 
 	// MARK: - Tracking
