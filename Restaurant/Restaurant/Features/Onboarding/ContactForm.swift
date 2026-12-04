@@ -4,7 +4,10 @@ import SwiftUI
 /// sign-up screen and by the cart when a guest is about to pay.
 struct ContactForm: View {
 	@Bindable var viewModel: OnboardingViewModel
-	var onSubmit: () -> Void
+
+	/// Names the fields in a scroll view, so the screen can bring them back
+	/// above its pinned button (see `keyboardAction`).
+	static let scrollID = "ContactForm"
 
 	private enum Field { case email, phone }
 	@FocusState private var focus: Field?
@@ -35,19 +38,59 @@ struct ContactForm: View {
 					.focused($focus, equals: .phone)
 			}
 		}
+		.id(Self.scrollID)
 		.onChange(of: focus) { previous, _ in
 			if previous == .email { viewModel.hasLeftEmail = true }
 			if previous == .phone { viewModel.hasLeftPhone = true }
 		}
-		.toolbar {
-			ToolbarItemGroup(placement: .keyboard) {
-				Spacer()
-				Button("Done") {
-					focus = nil
-					onSubmit()
-				}
+	}
+}
+
+extension View {
+	/// Pins a form's main button just above the on-screen keyboard while it
+	/// is up. The keyboard covers the button in the form, and the phone
+	/// keypad has no Return key to move on with. `isShown` follows the
+	/// keyboard, so the button in the form can use `hiddenWhilePinned` and
+	/// there is only ever one. With a hardware keyboard nothing is covered,
+	/// and nothing is pinned. The system scrolls a field clear of the
+	/// keyboard but not of this button, so the fields are scrolled back
+	/// above it once it's there.
+	func keyboardAction(_ title: LocalizedStringKey, isShown: Binding<Bool>, isEnabled: Bool, scroll: ScrollViewProxy, action: @escaping () -> Void) -> some View {
+		safeAreaInset(edge: .bottom, spacing: 0) {
+			if isShown.wrappedValue {
+				Button(title, action: action)
+					.buttonStyle(.primary)
+					.disabled(!isEnabled)
+					.padding(.horizontal, Spacing.xLarge)
+					.padding(.vertical, Spacing.small)
+					// Opaque with no fade above it: the fields end right
+					// over the button, and their help line stays readable.
+					.background { Color.groundTop.ignoresSafeArea(edges: .bottom) }
 			}
 		}
+		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in
+			guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+			// A hardware keyboard leaves at most a thin bar on screen.
+			let isUp = frame.height > 120
+			if isUp != isShown.wrappedValue { isShown.wrappedValue = isUp }
+		}
+		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+			if isShown.wrappedValue { isShown.wrappedValue = false }
+		}
+		.task(id: isShown.wrappedValue) {
+			guard isShown.wrappedValue else { return }
+			// After the keyboard and the button have taken their place.
+			try? await Task.sleep(for: .milliseconds(350))
+			guard !Task.isCancelled else { return }
+			withAnimation(.snappy) { scroll.scrollTo(ContactForm.scrollID, anchor: .bottom) }
+		}
+	}
+
+	/// Keeps a form's own button in the layout but out of sight and out of
+	/// VoiceOver while its copy is pinned above the keyboard.
+	func hiddenWhilePinned(_ isPinned: Bool) -> some View {
+		opacity(isPinned ? 0 : 1)
+			.accessibilityHidden(isPinned)
 	}
 }
 

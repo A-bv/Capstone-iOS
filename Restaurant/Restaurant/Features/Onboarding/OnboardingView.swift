@@ -9,17 +9,23 @@ struct OnboardingView: View {
 	@State private var viewModel = OnboardingViewModel()
 	@State private var legalPage: LegalPage?
 	@State private var showsSignInInfo = false
+	@State private var isKeyboardUp = false
 
 	var body: some View {
-		ScrollView {
-			VStack(spacing: 0) {
-				hero
-				form
-					.padding(.top, -CornerRadius.sheet)
+		ScrollViewReader { proxy in
+			ScrollView {
+				VStack(spacing: 0) {
+					hero
+					form
+						.padding(.top, -CornerRadius.sheet)
+				}
+			}
+			.scrollBounceBehavior(.basedOnSize)
+			.scrollDismissesKeyboard(.interactively)
+			.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
+				viewModel.signUp(with: accounts)
 			}
 		}
-		.scrollBounceBehavior(.basedOnSize)
-		.scrollDismissesKeyboard(.interactively)
 		// The sheet's own colour: on a tall iPhone the form ends above the
 		// bottom edge, and the sheet should run on to it.
 		.background(Color.groundTop)
@@ -81,11 +87,12 @@ struct OnboardingView: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 
-			ContactForm(viewModel: viewModel) { viewModel.signUp(with: accounts) }
+			ContactForm(viewModel: viewModel)
 
 			Button("Continue") { viewModel.signUp(with: accounts) }
 				.buttonStyle(.primary)
 				.disabled(!viewModel.canContinue)
+				.hiddenWhilePinned(isKeyboardUp)
 
 			// Side by side, stacked at accessibility text sizes rather than
 			// broken in the middle of a word.
