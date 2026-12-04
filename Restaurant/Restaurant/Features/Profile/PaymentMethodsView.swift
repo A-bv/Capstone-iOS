@@ -11,15 +11,19 @@ struct PaymentMethodsView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Payment methods", subtitle: "The one chosen is used at checkout.", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: "Payment methods", subtitle: methods.count == 1 ? "Used at checkout." : "The one chosen is used at checkout.", isScrolledAway: $isTitleInBar)
 
 				GroupCard {
 					ForEach(Array(methods.enumerated()), id: \.element) { index, method in
 						if index > 0 { RowDivider() }
-						Button { order.paymentMethod = method } label: {
-							PaymentMethodRow(method: method, isSelected: (applePay.canUse ? order.paymentMethod : .card) == method)
+						if methods.count == 1 {
+							PaymentMethodRow(method: method, isSelected: true, isOnlyChoice: true)
+						} else {
+							Button { order.paymentMethod = method } label: {
+								PaymentMethodRow(method: method, isSelected: order.paymentMethod == method)
+							}
+							.buttonStyle(.plain)
 						}
-						.buttonStyle(.plain)
 					}
 				}
 

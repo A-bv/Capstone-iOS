@@ -1637,6 +1637,16 @@
         }
       }
     },
+    "Order #%@ · Picked up at %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande n° %1$@ · Retirée à %2$@"
+          }
+        }
+      }
+    },
     "Order %@ again" : {
       "localizations" : {
         "fr" : {
@@ -2559,6 +2569,16 @@
         }
       }
     },
+    "Used at checkout." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert au paiement."
+          }
+        }
+      }
+    },
     "Vegan" : {
       "localizations" : {
         "fr" : {
@@ -3174,16 +3194,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "filet de poisson blanc"
-          }
-        }
-      }
-    },
-    "Order #%@ · Picked up at %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commande n° %1$@ · Retirée à %2$@"
           }
         }
       }

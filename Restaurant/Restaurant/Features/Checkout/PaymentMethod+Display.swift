@@ -31,10 +31,13 @@ extension PaymentMethod {
 	}
 }
 
-/// A payment method with a radio mark, for the cart and the profile.
+/// A payment method with a radio mark, for the cart and the profile. The
+/// mark is left out when the method is the only one: a radio mark with
+/// nothing to choose between reads as a choice that isn't one.
 struct PaymentMethodRow: View {
 	let method: PaymentMethod
 	let isSelected: Bool
+	var isOnlyChoice = false
 
 	var body: some View {
 		HStack(spacing: Spacing.medium) {
@@ -48,12 +51,14 @@ struct PaymentMethodRow: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
-			RadioMark(isOn: isSelected)
+			if !isOnlyChoice {
+				RadioMark(isOn: isSelected)
+			}
 		}
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())
 		.accessibilityElement(children: .combine)
-		.accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
+		.accessibilityAddTraits(isOnlyChoice ? [] : isSelected ? [.isSelected, .isButton] : .isButton)
 	}
 }
 

@@ -178,10 +178,14 @@ struct CartView: View {
 			GroupCard {
 				ForEach(Array(checkout.paymentMethods.enumerated()), id: \.element) { index, method in
 					if index > 0 { RowDivider() }
-					Button { order.paymentMethod = method } label: {
-						PaymentMethodRow(method: method, isSelected: checkout.paymentMethod == method)
+					if checkout.paymentMethods.count == 1 {
+						PaymentMethodRow(method: method, isSelected: true, isOnlyChoice: true)
+					} else {
+						Button { order.paymentMethod = method } label: {
+							PaymentMethodRow(method: method, isSelected: checkout.paymentMethod == method)
+						}
+						.buttonStyle(.plain)
 					}
-					.buttonStyle(.plain)
 				}
 			}
 		}
