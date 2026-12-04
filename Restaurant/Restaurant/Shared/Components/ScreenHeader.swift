@@ -41,19 +41,18 @@ extension View {
 		navigationTitle(Text(title))
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {
-				// Left out, not faded out, while the serif title is on screen:
-				// an invisible title still counts as text, and the
-				// accessibility audit fails its contrast.
+				// Always in the bar, so a tab's first screen, which has no
+				// back button, still gets a bar; an empty bar isn't drawn,
+				// and content then scrolls up under the clock. While the
+				// serif title is on screen it is invisible and hidden from
+				// accessibility, so it doesn't count as unreadable text.
 				ToolbarItem(placement: .principal) {
-					ZStack {
-						if isShown {
-							Text(title)
-								.font(.body17Bold)
-								.foregroundStyle(Color.ink)
-								.transition(.opacity)
-						}
-					}
-					.animation(.easeOut(duration: 0.15), value: isShown)
+					Text(title)
+						.font(.body17Bold)
+						.foregroundStyle(Color.ink)
+						.opacity(isShown ? 1 : 0)
+						.accessibilityHidden(!isShown)
+						.animation(.easeOut(duration: 0.15), value: isShown)
 				}
 			}
 	}
