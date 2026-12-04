@@ -3177,6 +3177,16 @@
           }
         }
       }
+    },
+    "Order #%@ · Picked up at %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande n° %1$@ · Retirée à %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -63,7 +63,10 @@ struct RateView: View {
 	private func subtitle(for order: PlacedOrder) -> String {
 		let number = order.number.formatted(.number.grouping(.never))
 		guard let delivered = order.date(of: .delivered) else { return String(localized: "Order #\(number)") }
-		return String(localized: "Order #\(number) · Delivered at \(delivered.formatted(.dateTime.hour().minute()))")
+		let time = delivered.formatted(.dateTime.hour().minute())
+		return order.fulfillment == .delivery
+			? String(localized: "Order #\(number) · Delivered at \(time)")
+			: String(localized: "Order #\(number) · Picked up at \(time)")
 	}
 
 	// MARK: - Lemons
