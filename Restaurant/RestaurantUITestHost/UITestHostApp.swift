@@ -22,6 +22,9 @@ struct UITestHostApp: App {
 			menuService: MenuServiceImpl(session: RecordedSession(isOffline: arguments.contains("--menu-fails"))),
 			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
 			paymentService: InstantPaymentService(declines: arguments.contains("--payment-declines")),
+			// A known answer: the system's comes when it comes, and the
+			// order's ways to pay would change in the middle of a test.
+			applePay: ApplePayAvailability(isAvailable: true),
 			orderStepDuration: .seconds(1),
 			// A Live Activity would bring up the system's permission prompt
 			// in the middle of a test.
