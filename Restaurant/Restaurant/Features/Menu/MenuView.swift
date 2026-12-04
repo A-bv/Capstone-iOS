@@ -6,7 +6,6 @@ import SwiftUI
 struct MenuView: View {
 	@Bindable var viewModel: MenuViewModel
 
-	@Environment(AccountStore.self) private var accounts
 	@Environment(OrderTracker.self) private var tracker
 
 	@State private var topInset: CGFloat = 0
@@ -34,7 +33,7 @@ struct MenuView: View {
 				// every row laid out a tapped course scrolls to its exact
 				// place. A lazy stack only estimates where rows are.
 				VStack(alignment: .leading, spacing: 0) {
-					MenuHero(topInset: topInset, greeting: greeting, height: heroHeight, isUnderBar: $isHeroUnderBar)
+					MenuHero(topInset: topInset, height: heroHeight, isUnderBar: $isHeroUnderBar)
 
 					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
 						.padding(.horizontal, Spacing.large)
@@ -279,10 +278,6 @@ struct MenuView: View {
 				.animation(.easeOut(duration: 0.2), value: isHeroUnderBar)
 				.accessibilityHidden(!isHeroUnderBar)
 		}
-	}
-
-	private var greeting: String {
-		MenuHero.greeting(for: .now, firstName: accounts.account?.firstName)
 	}
 }
 

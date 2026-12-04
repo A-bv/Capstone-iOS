@@ -9,7 +9,7 @@ The iOS app of the Little Lemon capstone, redesigned as **Golden Hour**: order f
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 <p align="center">
-  <img src="Screenshots/menu.png" width="200" alt="The menu: the restaurant's photo with Good evening, a search field, the course bar, the first dish cards and the tab bar">
+  <img src="Screenshots/menu.png" width="200" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first dish cards and the tab bar">
   <img src="Screenshots/dish.png" width="200" alt="A dish: its photo under the bar, a sheet with the course, name, price, calories and description, sauces to add and the Add bar with the price">
   <img src="Screenshots/cart.png" width="200" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar">
   <img src="Screenshots/tracking.png" width="200" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time">
@@ -112,7 +112,7 @@ Run the `Restaurant` scheme with **⌘R** and the tests with **⌘U**.
 
 ## Tests
 
-- **Swift Testing**, 62 tests: pricing and rounding, the order and the cart with extras, checkout and what blocks it, addresses, tracking and cancelling, the Live Activity calls, ratings, accounts and their migration, personal details, the menu's courses and greeting, the dish facts and the feed's corrections, and the image pipeline against a stub URL protocol.
+- **Swift Testing**, 61 tests: pricing and rounding, the order and the cart with extras, checkout and what blocks it, addresses, tracking and cancelling, the Live Activity calls, ratings, accounts and their migration, personal details, the menu's courses and search, the dish facts and the feed's corrections, and the image pipeline against a stub URL protocol.
 - **XCTest**, 18 tests from the first version: decoding, loading, cancellation and the retry.
 - **XCUITest**, 5 flows on `RestaurantUITestHost`: sign-up to the profile, a guest's pickup order paid and rated, delivery asking for an address, the offline menu, and a declined payment. The host runs the app's own screens on a recorded menu with bundled photos, order steps a second apart and an instant payment, so no test touches the network. Every flow runs an accessibility audit; the few findings it ignores are documented in the test with the reason and the check made by hand.
 - **CI** runs all of it on GitHub Actions, on Xcode 26 and one simulator.

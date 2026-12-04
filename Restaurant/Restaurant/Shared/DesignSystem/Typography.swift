@@ -5,7 +5,7 @@ import SwiftUI
 /// and shrinks with Dynamic Type. Markazi is only used at 24 pt and above,
 /// where its small details stay readable.
 extension Font {
-	/// The greeting and screen titles, 52 pt.
+	/// Screen titles, 52 pt.
 	static let display = Font.custom("MarkaziText-SemiBold", size: 52, relativeTo: .largeTitle)
 	/// Section titles and the profile name, 32 pt.
 	static let sectionTitle = Font.custom("MarkaziText-SemiBold", size: 32, relativeTo: .title)

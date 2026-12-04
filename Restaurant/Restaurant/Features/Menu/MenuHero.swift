@@ -1,12 +1,11 @@
 import SwiftUI
 
 /// The top of the menu: the restaurant's own photo running under the status
-/// bar, with the greeting. The photo moves at under half the scroll speed, so
+/// bar, with the screen's title. The photo moves at under half the scroll speed, so
 /// the page feels layered, and stretches when the menu is pulled down.
 struct MenuHero: View {
 	/// The height of the status and navigation bars, which the photo runs under.
 	let topInset: CGFloat
-	let greeting: String
 	/// The photo's height under the bars. The menu sizes it to the screen,
 	/// so the first row of dishes ends just above the tab bar.
 	let height: CGFloat
@@ -22,7 +21,9 @@ struct MenuHero: View {
 			Spacer(minLength: topInset + 40)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle(.white.opacity(0.85))
-			Text(verbatim: greeting)
+			// A plain title: the menu is the same for everyone, so it doesn't
+			// greet by name or by the time of day.
+			Text("Our menu")
 				.font(.display)
 				.foregroundStyle(.white)
 				.shadow(color: .black.opacity(0.45), radius: 10)
@@ -87,37 +88,5 @@ private struct HeroClip: Shape {
 		grown.origin.y -= extraTop
 		grown.size.height += extraTop
 		return UnevenRoundedRectangle(bottomLeadingRadius: CornerRadius.sheet, bottomTrailingRadius: CornerRadius.sheet, style: .continuous).path(in: grown)
-	}
-}
-
-extension MenuHero {
-	/// The part of the day a greeting is for.
-	enum Daypart: Equatable {
-		case morning, afternoon, evening
-
-		init(hour: Int) {
-			switch hour {
-			case 5..<12: self = .morning
-			case 12..<17: self = .afternoon
-			default: self = .evening
-			}
-		}
-
-		/// In the person's own language, like the rest of the app.
-		var salute: String {
-			switch self {
-			case .morning: String(localized: "Good morning")
-			case .afternoon: String(localized: "Good afternoon")
-			case .evening: String(localized: "Good evening")
-			}
-		}
-	}
-
-	/// "Good morning", "Good afternoon" or "Good evening", by the time of
-	/// day, with the first name when the person gave one.
-	static func greeting(for date: Date, firstName: String?, calendar: Calendar = .current) -> String {
-		let salute = Daypart(hour: calendar.component(.hour, from: date)).salute
-		guard let firstName, !firstName.isEmpty else { return salute }
-		return "\(salute), \(firstName)"
 	}
 }

@@ -965,36 +965,6 @@
         }
       }
     },
-    "Good afternoon" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonjour"
-          }
-        }
-      }
-    },
-    "Good evening" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonsoir"
-          }
-        }
-      }
-    },
-    "Good morning" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bonjour"
-          }
-        }
-      }
-    },
     "Grazie!" : {
       "shouldTranslate" : false
     },
@@ -1763,6 +1733,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le gâteau ricotta-citron de notre grand-mère : léger, moelleux, parfumé au zeste de citron et saupoudré de sucre glace."
+          }
+        }
+      }
+    },
+    "Our menu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notre carte"
           }
         }
       }
