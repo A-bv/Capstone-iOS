@@ -28,7 +28,7 @@ struct MainStack: View {
 					tracker: app.tracker,
 					payment: app.paymentService,
 					router: app.router,
-					canUseApplePay: app.applePay.canUse
+					applePay: app.applePay
 				))
 			}
 			.tabItem { Label("Order", systemImage: "bag") }

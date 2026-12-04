@@ -23,8 +23,7 @@ final class CheckoutViewModel {
 	private let tracker: OrderTracker
 	private let payment: PaymentService
 	private let router: Router
-	/// Apple Pay shows only on a device that can pay with it.
-	let canUseApplePay: Bool
+	private let applePay: ApplePayAvailability
 
 	init(
 		order: OrderStore,
@@ -33,7 +32,7 @@ final class CheckoutViewModel {
 		tracker: OrderTracker,
 		payment: PaymentService,
 		router: Router,
-		canUseApplePay: Bool
+		applePay: ApplePayAvailability
 	) {
 		self.order = order
 		self.addresses = addresses
@@ -41,8 +40,13 @@ final class CheckoutViewModel {
 		self.tracker = tracker
 		self.payment = payment
 		self.router = router
-		self.canUseApplePay = canUseApplePay
+		self.applePay = applePay
 	}
+
+	/// Apple Pay shows only on a device that can pay with it. Read from the
+	/// shared answer each time, so the order follows it when the system
+	/// answers after this screen was built.
+	var canUseApplePay: Bool { applePay.canUse }
 
 	/// The way to pay that is used: the chosen one, or the card while
 	/// Apple Pay can't be used. The choice itself is kept, so it comes

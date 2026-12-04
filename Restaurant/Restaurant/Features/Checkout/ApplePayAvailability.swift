@@ -17,14 +17,19 @@ final class ApplePayAvailability {
 	/// offering it early could leave the order with no way to pay.
 	var canUse: Bool { isAvailable == true }
 
-	init(isAvailable: Bool? = nil) {
+	private let ask: @Sendable () -> Bool
+
+	/// - Parameters:
+	///   - isAvailable: A known answer, for the UI test app and for tests.
+	///   - ask: The question itself, the system's unless a test replaces it.
+	init(isAvailable: Bool? = nil, ask: @escaping @Sendable () -> Bool = { PKPaymentAuthorizationController.canMakePayments() }) {
 		self.isAvailable = isAvailable
+		self.ask = ask
 	}
 
 	func check() async {
 		guard isAvailable == nil else { return }
-		isAvailable = await Task.detached(priority: .utility) {
-			PKPaymentAuthorizationController.canMakePayments()
-		}.value
+		let ask = ask
+		isAvailable = await Task.detached(priority: .utility) { ask() }.value
 	}
 }
