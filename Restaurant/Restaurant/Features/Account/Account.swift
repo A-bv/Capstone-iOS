@@ -7,7 +7,7 @@ struct Account: Codable, Equatable {
 	var email: String
 	var phone: String
 
-	/// The first word of the name, for "Buonasera, Jane", or nil without a name.
+	/// The first word of the name, for "Good evening, Jane", or nil without a name.
 	var firstName: String? {
 		name.split(separator: " ").first.map(String.init)
 	}

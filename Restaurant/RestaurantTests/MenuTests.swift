@@ -31,14 +31,18 @@ struct MenuTests {
 
 	// MARK: - Greeting
 
-	@Test(arguments: [(9, "Buongiorno"), (14, "Buon pomeriggio"), (20, "Buonasera"), (2, "Buonasera")])
-	func greetingFollowsTheTimeOfDay(hour: Int, expected: String) {
+	@Test(arguments: [(9, MenuHero.Daypart.morning), (14, .afternoon), (20, .evening), (2, .evening)])
+	func greetingFollowsTheTimeOfDay(hour: Int, expected: MenuHero.Daypart) {
 		var calendar = Calendar(identifier: .gregorian)
 		calendar.timeZone = TimeZone(identifier: "UTC")!
 		let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: hour))!
 
-		#expect(MenuHero.greeting(for: date, firstName: nil, calendar: calendar) == expected)
-		#expect(MenuHero.greeting(for: date, firstName: "Jane", calendar: calendar) == "\(expected), Jane")
+		#expect(MenuHero.Daypart(hour: hour) == expected)
+		// The words follow the iPhone's language, so the test compares with
+		// the part of the day's own words rather than with English.
+		#expect(MenuHero.greeting(for: date, firstName: nil, calendar: calendar) == expected.salute)
+		#expect(MenuHero.greeting(for: date, firstName: "Jane", calendar: calendar) == "\(expected.salute), Jane")
+		#expect(MenuHero.greeting(for: date, firstName: "", calendar: calendar) == expected.salute)
 	}
 
 	// MARK: - Helpers

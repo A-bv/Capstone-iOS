@@ -91,16 +91,32 @@ private struct HeroClip: Shape {
 }
 
 extension MenuHero {
-	/// "Buongiorno", "Buon pomeriggio" or "Buonasera", by the time of day, with
-	/// the first name when the person gave one. Kept in Italian on purpose:
-	/// it's the restaurant's voice in every language.
-	static func greeting(for date: Date, firstName: String?, calendar: Calendar = .current) -> String {
-		let hour = calendar.component(.hour, from: date)
-		let salute = switch hour {
-		case 5..<12: "Buongiorno"
-		case 12..<17: "Buon pomeriggio"
-		default: "Buonasera"
+	/// The part of the day a greeting is for.
+	enum Daypart: Equatable {
+		case morning, afternoon, evening
+
+		init(hour: Int) {
+			switch hour {
+			case 5..<12: self = .morning
+			case 12..<17: self = .afternoon
+			default: self = .evening
+			}
 		}
+
+		/// In the person's own language, like the rest of the app.
+		var salute: String {
+			switch self {
+			case .morning: String(localized: "Good morning")
+			case .afternoon: String(localized: "Good afternoon")
+			case .evening: String(localized: "Good evening")
+			}
+		}
+	}
+
+	/// "Good morning", "Good afternoon" or "Good evening", by the time of
+	/// day, with the first name when the person gave one.
+	static func greeting(for date: Date, firstName: String?, calendar: Calendar = .current) -> String {
+		let salute = Daypart(hour: calendar.component(.hour, from: date)).salute
 		guard let firstName, !firstName.isEmpty else { return salute }
 		return "\(salute), \(firstName)"
 	}

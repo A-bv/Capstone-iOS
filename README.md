@@ -9,7 +9,7 @@ The iOS app of the Little Lemon capstone, redesigned as **Golden Hour**: order f
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 <p align="center">
-  <img src="Screenshots/menu.png" width="200" alt="The menu: the restaurant's photo with Buon pomeriggio, a search field, the course bar, the first dish cards and the tab bar">
+  <img src="Screenshots/menu.png" width="200" alt="The menu: the restaurant's photo with Good evening, a search field, the course bar, the first dish cards and the tab bar">
   <img src="Screenshots/dish.png" width="200" alt="A dish: its photo under the bar, a sheet with the course, name, price, calories and description, sauces to add and the Add bar with the price">
   <img src="Screenshots/cart.png" width="200" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar">
   <img src="Screenshots/tracking.png" width="200" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time">
