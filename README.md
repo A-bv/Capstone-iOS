@@ -105,7 +105,12 @@ The app follows MVVM in layers: each part has one job, and each one can be teste
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-The common alternatives on iOS each solve a problem this app does not have: plain SwiftUI views without view models suit screens with no logic to test, The Composable Architecture enforces one way for data to flow in large teams, VIPER and Clean Architecture separate many data sources, and coordinators move navigation out of the screens, which the router already does.
+Each one solves a problem this app doesn't have:
+
+- **Views without view models:** for screens with no logic to test.
+- **The Composable Architecture:** one strict data flow, for large teams.
+- **VIPER, Clean Architecture:** for many data sources to keep apart.
+- **Coordinators:** to move navigation out of the screens. The Router already does it.
 
 </details>
 
