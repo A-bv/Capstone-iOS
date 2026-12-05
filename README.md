@@ -105,12 +105,12 @@ The app follows MVVM in layers: each part has one job, and each one can be teste
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-Each one solves a problem this app doesn't have:
-
-- **Views without view models:** for screens with no logic to test.
-- **The Composable Architecture:** one strict data flow, for large teams.
-- **VIPER, Clean Architecture:** for many data sources to keep apart.
-- **Coordinators:** to move navigation out of the screens. The Router already does it.
+| Alternative | What it does | Why not here |
+| --- | --- | --- |
+| Views only, no view models | Keeps each screen's logic in the view. | The menu and checkout have logic worth testing without the UI. |
+| The Composable Architecture | Sends every change through one central function. | It pays off in large teams, and adds a library. |
+| VIPER, Clean Architecture | Splits each screen into five or more types. | The app has one server and two simple stores. |
+| Coordinators | Moves "which screen comes next" out of the screens. | SwiftUI's `NavigationStack` already takes a list of screens to show. |
 
 </details>
 
