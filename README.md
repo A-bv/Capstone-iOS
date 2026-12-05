@@ -26,7 +26,7 @@ The app follows a design made for it: a warm cream ground, the olive and lemon o
   <img src="docs/design-materials.png" width="800" alt="The five materials over a photo: control glass, strong glass, panel, pill and solid, each with where it is used, its SwiftUI call and its fallback before iOS 26">
 </p>
 
-- **[Mockup canvas](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv):** every screen side by side, from onboarding to the Live Activity, with the decisions written next to them. It shows the design the app started from; the app has since gained a tab bar.
+- **[Mockup canvas](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv):** every screen side by side, from onboarding to the Live Activity, with the decisions written next to them. A few screens have moved on in the app since, such as the dish screen's sauces and extras.
 - **[Design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system):** the full boards these two pictures come from, with spacing and radii, the components, motion and haptics, and the app icon.
 
 <p align="center">
