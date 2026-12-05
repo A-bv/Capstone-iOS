@@ -109,7 +109,7 @@ The app follows MVVM in layers: each part has one job, and each one can be teste
 | --- | --- | --- |
 | Views only, no view models | Keeps each screen's logic in the view. | The menu and checkout have logic worth testing without the UI. |
 | The Composable Architecture | Sends every change through one central function. | It pays off in large teams, and adds a library. |
-| VIPER, Clean Architecture | Splits each screen into five or more types. | The app has one server and two simple stores. |
+| VIPER, Clean Architecture | Splits each screen into five or more types. | The data comes from one feed and the phone. |
 | Coordinators | Moves "which screen comes next" out of the screens. | SwiftUI's `NavigationStack` already takes a list of screens to show. |
 
 </details>
