@@ -1,16 +1,11 @@
 import Foundation
 
 /// The person ordering. Only the email (for receipts) and the phone (for the
-/// courier) are required; the name is optional and only used to greet them.
+/// courier) are required; the name is optional.
 struct Account: Codable, Equatable {
 	var name: String
 	var email: String
 	var phone: String
-
-	/// The first word of the name, or nil without a name.
-	var firstName: String? {
-		name.split(separator: " ").first.map(String.init)
-	}
 
 	/// Up to two initials from the name, else the first letter of the email.
 	var initials: String {

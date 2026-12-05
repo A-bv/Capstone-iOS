@@ -42,7 +42,6 @@ struct AccountTests {
 
 		#expect(store.isSignedIn)
 		#expect(store.account?.name == "")
-		#expect(store.account?.firstName == nil)
 	}
 
 	@Test func accountSurvivesARelaunch() {
