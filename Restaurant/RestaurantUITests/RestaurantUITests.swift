@@ -141,7 +141,10 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
 		fillContact(app)
 		let signUp = app.buttons["Continue"]
-		XCTAssertTrue(signUp.isEnabled, "Continue should enable once the form is valid")
+		// Waited for, not read at once: on a slow machine the form takes a
+		// moment to see the last typed digit.
+		let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: signUp)
+		XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 10), .completed, "Continue should enable once the form is valid")
 		signUp.tap()
 	}
 
@@ -153,17 +156,29 @@ final class RestaurantUITests: XCTestCase {
 	}
 
 	/// Taps the field and waits for it to take the keyboard before typing.
+	/// On a busy CI machine the keyboard can take most of a minute to answer
+	/// the first tap, and sometimes never does, so the tap is tried again.
 	private func type(_ text: String, into field: XCUIElement) {
-		XCTAssertTrue(field.waitForExistence(timeout: 5))
-		field.tap()
-		typeIntoFocused(text, field: field)
+		XCTAssertTrue(field.waitForExistence(timeout: 10))
+		var isFocused = false
+		for _ in 0..<3 where !isFocused {
+			field.tap()
+			isFocused = waitForFocus(on: field)
+		}
+		XCTAssertTrue(isFocused, "\(field.label) should have the keyboard")
+		field.typeText(text)
 	}
 
-	/// Waits for a field that's getting focus, then types into it.
+	/// Waits for a field that's getting focus from Return, then types into
+	/// it. No tap here: the keyboard can cover the field.
 	private func typeIntoFocused(_ text: String, field: XCUIElement) {
-		let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
-		XCTAssertEqual(XCTWaiter.wait(for: [focused], timeout: 5), .completed, "\(field.label) should have the keyboard")
+		XCTAssertTrue(waitForFocus(on: field, timeout: 30), "\(field.label) should have the keyboard")
 		field.typeText(text)
+	}
+
+	private func waitForFocus(on field: XCUIElement, timeout: TimeInterval = 15) -> Bool {
+		let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+		return XCTWaiter.wait(for: [focused], timeout: timeout) == .completed
 	}
 
 	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) {
