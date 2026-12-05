@@ -20,6 +20,16 @@ The iOS app of the Little Lemon capstone, redesigned as **Golden Hour**: order f
 The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass for what floats over the content.
 
 <p align="center">
+  <img src="docs/design-foundations.png" width="800" alt="The palette, fifteen colors each with its role and contrast ratio, from olive and lemon to the night ground, and the type scale: Markazi Text for display, titles and dish names, Karla for body, secondary text and labels">
+</p>
+<p align="center">
+  <img src="docs/design-materials.png" width="800" alt="The five materials over a photo: control glass, strong glass, panel, pill and solid, each with where it is used, its SwiftUI call and its fallback before iOS 26">
+</p>
+
+- **[Mockup canvas](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv):** every screen side by side, from onboarding to the Live Activity, with the decisions written next to them. It shows the design the app started from; the app has since gained a tab bar.
+- **[Design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system):** the full boards these two pictures come from, with spacing and radii, the components, motion and haptics, and the app icon.
+
+<p align="center">
   <img src="Screenshots/onboarding.png" width="200" alt="Sign-up: the photo header with Family recipes, delivered, and a sheet asking only for an email and a phone">
   <img src="Screenshots/profile.png" width="200" alt="The profile: the account, its rows for details, addresses, payment methods and orders, the restaurant and the tab bar">
 </p>
