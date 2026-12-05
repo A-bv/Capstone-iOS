@@ -30,6 +30,10 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 - Sign up with only an email and a phone, or browse as a guest.
 - Use the app in English or French, in light or dark mode, at any text size.
 
+<p align="center">
+  <img src="Screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
+</p>
+
 ## Design
 
 The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion.
@@ -43,43 +47,76 @@ The app follows a design made for it: a warm cream ground, the olive and lemon o
 
 ## Architecture
 
-The app follows MVVM. `AppModel` builds the stores and services once and passes them to the screens through the SwiftUI environment. A screen gets a ViewModel only when it has logic worth testing on its own: the menu, checkout, sign-up and personal details. Everything that reaches outside the app sits behind a protocol, so tests swap it for a stand-in.
+The app follows MVVM in layers: each part has one job, and each one can be tested alone.
 
 <p align="center">
-  <a href="docs/architecture.svg"><img src="docs/architecture.svg" width="100%" alt="The App builds AppModel, which passes the stores and services to the screens. The tab bar has Menu, Order and Profile, each with its own NavigationStack. Menu: the menu view sends the search to MenuViewModel and gets its state back, and opens the dish view. MenuViewModel fetches menu items from MenuService, turns them into dishes with MenuTransformer, and saves them to Core Data. MenuService calls the menu feed over HTTPS with URLSession, behind DataSession. Order: the order view pays through the Checkout view model, which charges the payment service and places the order in the stores. The tracking view reads the steps from the stores, which update the Live Activity and save to UserDefaults. Dashed boxes are behind a protocol and replaced in tests."></a>
+  <a href="docs/architecture-light.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/blank.png">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: Navigation and Presentation show the screens, which use Logic. Logic uses Networking and Persistence, and the stores use the system's features. Assets are shipped in the app, and everything runs on Swift, SwiftUI and Xcode.">
+    </picture>
+  </a>
+  <a href="docs/architecture-dark.png">
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="docs/blank.png">
+      <img src="docs/architecture-dark.png" width="100%" alt="">
+    </picture>
+  </a>
 </p>
 
-### Views
+<details>
+<summary><b>Vocabulary</b></summary>
 
-- **Navigation:** each tab has its own `NavigationStack`. A `Router` holds the selected tab and each tab's path, so paying can replace the order with its confirmation, and "Order again" can open the Order tab.
-- **Design tokens:** `Palette`, `Typography` and `Theme` hold the colors, type, spacing and radii. Glass uses `glassEffect` on iOS 26, a material before, and a solid fill when Reduce Transparency is on.
-- **Accessibility:** VoiceOver labels and actions, Dynamic Type up to the largest sizes with layouts that change rather than cut text, and Reduce Motion.
-- **Localization:** a String Catalog holds every string in English and French, with plural agreement ("1 plat", "2 plats").
+- `FILE`: code written for this app. `Name` in a path stands for any feature, e.g. `MenuView.swift`.
+- `FOLDER`: a group of the app's files.
+- `FRAMEWORK`: Apple's code that the app is built on.
+- `CONFIG`: settings that Xcode reads.
+- `LANGUAGE`: what the code is written in.
 
-### Logic
+</details>
 
-- **Observation:** stores and ViewModels are `@MainActor @Observable`. Rules that need no state, such as pricing, are plain values.
-- **Transformer:** the feed sends a title, a price, one line of text and a photo per dish, misspells the dessert and describes the fish as a bruschetta. `MenuTransformer` corrects it and adds descriptions, ingredients, allergens and extras from the app's own catalog.
-- **Dependency injection:** `AppModel` takes each service as a protocol. The UI test host builds it with a recorded feed, an instant payment and one-second order steps.
+<details>
+<summary><b>Arrows</b></summary>
 
-### Networking
+| From | To | What for |
+| --- | --- | --- |
+| App | Stores, Services | Builds them once and passes them to every screen through the environment. |
+| App | Router | Starts the navigation on the first tab. |
+| Router | Screens | Opens the screen for the selected tab and path, e.g. a dish. |
+| Screens | Router | Ask for the next screen, e.g. the confirmation after paying. |
+| Screens | Components, Design system | Reuse shared pieces and set colours, fonts and spacing, e.g. `Color.brand`. |
+| Screens | Assets | Show the pictures and the text in the person's language. |
+| Screens | View models | Send what the person does and read what to show, e.g. a search. |
+| Screens | Stores | Read and change shared data, e.g. the order. |
+| Screens | System features | Show the Apple Pay button or find the current location. |
+| Components | Design system | Take their colours and fonts from one place. |
+| Design system | Assets | Reads the fonts and colours shipped in the app. |
+| View models | Rules | Shape raw data or compute something, e.g. the menu's dishes. |
+| View models | Services | Ask for data from a server. |
+| View models | Cache | Save what was downloaded, so it opens offline. |
+| View models | Stores | Change shared data, e.g. place an order. |
+| Stores | Rules | Compute something, e.g. the order's total. |
+| Stores | Settings store | Keep their values between launches. |
+| Stores | System features | Start and update the Live Activity. |
+| Services | Session | Send the request. Tests give them a fake session instead. |
 
-- **Menu:** `MenuService` loads the feed with `async/await`, a 15 second timeout and one retry, and accepts a price as a string or a number.
-- **Photos:** an `ImagePipeline` actor keeps photos in memory and on disk, shows the saved copy when offline, and decodes them at screen size, since the feed's are up to 5760 pixels wide.
-- **Location:** `CurrentAddressFinder` turns the iPhone's location into an address with MapKit on iOS 26, Core Location before.
+</details>
 
-### Persistence
+<details>
+<summary><b>Architecture alternatives</b></summary>
 
-- **Core Data** caches the menu so it opens offline, and rebuilds a store it can't read.
-- **UserDefaults** keeps the account, addresses, orders and ratings through a small `DefaultsStore<Codable>`, declared in the privacy manifest.
+The common alternatives on iOS each solve a problem this app does not have: plain SwiftUI views without view models suit screens with no logic to test, The Composable Architecture enforces one way for data to flow in large teams, VIPER and Clean Architecture separate many data sources, and coordinators move navigation out of the screens, which the router already does.
 
-### Live Activity
+</details>
 
-`OrderTracker` reports each step to an `OrderActivityPresenting`. In the app that's `LiveActivityPresenter`, which starts and updates the ActivityKit activity, and the `OrderActivity` widget extension draws it on the Lock Screen and in the Dynamic Island.
+### Workflow
 
-<p align="center">
-  <img src="Screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
-</p>
+1. **Launch.** The *App* builds the *Stores* and *Services* once, and the *Router* opens the first tab.
+2. **Display.** The *Router* opens a *Screen*. The screen builds what you see from *Components*, the *Design system*, e.g. a colour, and *Assets*, e.g. a picture.
+3. **Interaction.** When you act, the screen tells its *View model*, e.g. a search, or a *Store*, e.g. adding a dish.
+4. **Loading.** The view model asks a *Service*, which fetches the data through the *Session*. A *Rule* turns it into what the screen shows, and the *Cache* keeps it for offline use.
+5. **Saving.** *Stores* keep their values in the *Settings store*, e.g. an order, and update the Live Activity through the *System features*.
+6. **Next screen.** To move on, the screen asks the *Router*, and the story continues at step 2.
 
 ## Build & run
 
