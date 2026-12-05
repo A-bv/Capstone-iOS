@@ -11,6 +11,15 @@ struct MainStack: View {
 
 	init(menu: MenuViewModel) {
 		_menu = State(initialValue: menu)
+		// SwiftUI has no modifier for a tab badge's color; without this the
+		// item count is the system red, which reads as an error.
+		let appearance = UITabBarAppearance()
+		for layout in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+			layout.normal.badgeBackgroundColor = UIColor(Color.brand)
+			layout.selected.badgeBackgroundColor = UIColor(Color.brand)
+		}
+		UITabBar.appearance().standardAppearance = appearance
+		UITabBar.appearance().scrollEdgeAppearance = appearance
 	}
 
 	var body: some View {
