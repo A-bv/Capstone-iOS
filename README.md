@@ -1,139 +1,115 @@
-# Little Lemon (iOS)
+# Little Lemon
 
-The iOS app of the Little Lemon capstone, redesigned as **Golden Hour**: order from a Mediterranean restaurant in Chicago, follow the order on the Lock Screen and in the Dynamic Island, and rate it, in English or French. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
+**Order from a Mediterranean restaurant in Chicago, follow the order on the Lock Screen, and rate it.**
 
 [![CI](https://github.com/A-bv/Capstone-iOS/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/Capstone-iOS/actions/workflows/ci.yml)
-![Swift 6.0](https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![iOS 17.2+](https://img.shields.io/badge/iOS-17.2%2B-007AFF?logo=apple&logoColor=white)
-![Xcode 26](https://img.shields.io/badge/Xcode-26-147EFB?logo=xcode&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-<p align="center">
-  <img src="Screenshots/menu.png" width="200" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first dish cards and the tab bar">
-  <img src="Screenshots/dish.png" width="200" alt="A dish: its photo under the bar, a sheet with the course, name, price, calories and description, sauces to add and the Add bar with the price">
-  <img src="Screenshots/cart.png" width="200" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar">
-  <img src="Screenshots/tracking.png" width="200" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time">
-</p>
-
-## Design
-
-The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass for what floats over the content.
+The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. Native SwiftUI with no third-party dependencies, in English and French. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
 
 <p align="center">
-  <img src="docs/design-foundations.png" width="800" alt="The palette, fifteen colors each with its role and contrast ratio, from olive and lemon to the night ground, and the type scale: Markazi Text for display, titles and dish names, Karla for body, secondary text and labels">
-</p>
-<p align="center">
-  <img src="docs/design-materials.png" width="800" alt="The five materials over a photo: control glass, strong glass, panel, pill and solid, each with where it is used, its SwiftUI call and its fallback before iOS 26">
-</p>
-
-- **[Mockup canvas](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv):** every screen side by side, from onboarding to the Live Activity, with the decisions written next to them.- **[Design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system):** the full boards these two pictures come from, with spacing and radii, the components, motion and haptics, and the app icon.
-
-<p align="center">
-  <img src="Screenshots/onboarding.png" width="200" alt="Sign-up: the photo header with Family recipes, delivered, and a sheet asking only for an email and a phone">
-  <img src="Screenshots/profile.png" width="200" alt="The profile: the account, its rows for details, addresses, payment methods and orders, the restaurant and the tab bar">
-</p>
-<p align="center">
-  <img src="Screenshots/live-activity.png" width="420" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
+  <a href="Screenshots/menu.png"><img src="Screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first dish cards and the tab bar"></a>
+  <a href="Screenshots/dish.png"><img src="Screenshots/dish.png" width="160" alt="A dish: its photo under the bar, a sheet with the course, name, price, calories and description, sauces to add and the Add bar with the price"></a>
+  <a href="Screenshots/cart.png"><img src="Screenshots/cart.png" width="160" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar"></a>
+  <a href="Screenshots/tracking.png"><img src="Screenshots/tracking.png" width="160" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time"></a>
+  <a href="Screenshots/profile.png"><img src="Screenshots/profile.png" width="160" alt="The profile: the account, its rows for details, addresses, payment methods and orders, the restaurant and the tab bar"></a>
 </p>
 
 ## Features
 
-- **Menu by course.** The restaurant's photo moves at under half the scroll speed, the course bar sticks under the navigation bar and follows the scroll, and search keeps only the courses that match.
-- **Dish screen.** The photo runs under the bar and the name moves into it as the sheet rises. The sheet gives a proper description, calories, diet, ingredients and allergens, and offers sauces and extras that add to the price shown on the button.
-- **Order and pay.** Delivery or pickup, steppers, a note for the kitchen, a tip for the courier, Apple Pay or the demo card, and a receipt with every fee. A guest is asked for a contact only when paying.
-- **Delivery addresses.** Saved addresses to choose from, a new one typed or found from the iPhone's location, and instructions for the courier.
-- **Confirmation and tracking.** The arrival time, a timeline that moves on its own, the receipt, help, and cancelling until the kitchen starts.
-- **Live Activity.** The order on the Lock Screen and in the Dynamic Island, compact, minimal and expanded.
-- **Rating.** One to five lemons, what stood out and a word for the kitchen, once the order is delivered.
-- **Profile.** Personal details, addresses, payment methods, past orders to order again, the restaurant, and deleting the account.
-- **Sign-up in two fields.** An email and a phone, nothing else; the name is optional and can be added later.
-- **English and French**, with grammar agreement for counts ("1 plat", "2 plats").
-- **Accessibility.** VoiceOver labels and actions, Dynamic Type to the largest sizes with layouts that change rather than cut text, Reduce Motion, Reduce Transparency, dark mode, and an accessibility audit in every UI test.
+- Browse the menu by course and search it.
+- Open a dish for its ingredients and allergens, and add sauces and extras.
+- Order for delivery or pickup, with a note for the kitchen and a tip for the courier.
+- Pay with Apple Pay or a demo card. Payment is simulated.
+- Save delivery addresses, or find the current one from the iPhone's location.
+- Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
+- Rate a delivered order, and order it again from the profile.
+- Sign up with only an email and a phone, or browse as a guest.
+- Use the app in English or French, in light or dark mode, at any text size.
+
+## Design
+
+The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion.
+
+<details>
+<summary>Palette, type and materials</summary>
+<br>
+<img src="docs/design-foundations.png" width="100%" alt="The palette, fifteen colors each with its role and contrast ratio, and the type scale: Markazi Text for display, titles and dish names, Karla for body, secondary text and labels">
+<img src="docs/design-materials.png" width="100%" alt="The five materials over a photo: control glass, strong glass, panel, pill and solid, each with where it is used, its SwiftUI call and its fallback before iOS 26">
+</details>
 
 ## Architecture
 
-MVVM in feature folders. `AppModel` builds the stores and services once and hands them to every screen through the SwiftUI environment. Stores and view models are `@MainActor @Observable`; the rules that need no state, such as pricing, are plain values. Everything that reaches outside the app sits behind a protocol, so tests swap it for a stand-in.
+The app follows MVVM. `AppModel` builds the stores and services once and passes them to the screens through the SwiftUI environment. A screen gets a ViewModel only when it has logic worth testing on its own: the menu, checkout, sign-up and personal details. Everything that reaches outside the app sits behind a protocol, so tests swap it for a stand-in.
 
 <p align="center">
-  <img src="docs/architecture.svg" width="900" alt="Screens read the stores and view models that AppModel owns. Stores call services behind protocols: menu service, menu cache, payment, Live Activity presenter, image pipeline, address finder and DefaultsStore. Services reach UserDefaults, Core Data, the URL cache, the menu feed and MapKit, and ActivityKit, which draws the order in the OrderActivity extension. In tests, each seam has a stand-in.">
+  <a href="docs/architecture.svg"><img src="docs/architecture.svg" width="100%" alt="The App builds AppModel, which passes the stores and services to the screens. The tab bar has Menu, Order and Profile, each with its own NavigationStack. Menu: the menu view sends the search to MenuViewModel and gets its state back, and opens the dish view. MenuViewModel fetches menu items from MenuService, turns them into dishes with MenuTransformer, and saves them to Core Data. MenuService calls the menu feed over HTTPS with URLSession, behind DataSession. Order: the order view pays through the Checkout view model, which charges the payment service and places the order in the stores. The tracking view reads the steps from the stores, which update the Live Activity and save to UserDefaults. Dashed boxes are behind a protocol and replaced in tests."></a>
 </p>
 
-### App
+### Views
 
-- **Three tabs, one router.** Menu, Order and Profile each have their own navigation stack; the Order tab carries the item count. Screens pushed inside a tab hide the tab bar, so their action bar has the bottom of the screen to itself. A `Router` holds the selected tab and each tab's path, so paying can replace the order with its confirmation and "Order again" in the profile can open the Order tab.
-- **Stores.** `AccountStore`, `OrderStore`, `AddressBook`, `OrderTracker` and `FeedbackStore` keep their values on the device through a small `DefaultsStore<Codable>`.
-- **View models** where a screen has logic worth testing on its own: the menu's courses and search, checkout (what still blocks payment, then charging, placing and clearing), sign-up and personal details.
+- **Navigation:** each tab has its own `NavigationStack`. A `Router` holds the selected tab and each tab's path, so paying can replace the order with its confirmation, and "Order again" can open the Order tab.
+- **Design tokens:** `Palette`, `Typography` and `Theme` hold the colors, type, spacing and radii. Glass uses `glassEffect` on iOS 26, a material before, and a solid fill when Reduce Transparency is on.
+- **Accessibility:** VoiceOver labels and actions, Dynamic Type up to the largest sizes with layouts that change rather than cut text, and Reduce Motion.
+- **Localization:** a String Catalog holds every string in English and French, with plural agreement ("1 plat", "2 plats").
+
+### Logic
+
+- **Observation:** stores and ViewModels are `@MainActor @Observable`. Rules that need no state, such as pricing, are plain values.
+- **Transformer:** the feed sends a title, a price, one line of text and a photo per dish, misspells the dessert and describes the fish as a bruschetta. `MenuTransformer` corrects it and adds descriptions, ingredients, allergens and extras from the app's own catalog.
+- **Dependency injection:** `AppModel` takes each service as a protocol. The UI test host builds it with a recorded feed, an instant payment and one-second order steps.
 
 ### Networking
 
-- **Menu.** `MenuServiceImpl` reads the course's public feed over a `DataSession`, with a 15 second timeout, one retry on a transient error, and decoding that accepts a price as a string or a number.
-- **Photos.** An `ImagePipeline` actor keeps photos in memory and on disk, falls back to the saved copy when offline or refused, decodes them at screen size (the feed's are up to 5760 pixels wide) and treats an all-black photo as missing.
-- **Location.** `CurrentAddressFinder` asks for location once and turns it into a street and a city with MapKit's reverse geocoding on iOS 26, Core Location's before.
+- **Menu:** `MenuService` loads the feed with `async/await`, a 15 second timeout and one retry, and accepts a price as a string or a number.
+- **Photos:** an `ImagePipeline` actor keeps photos in memory and on disk, shows the saved copy when offline, and decodes them at screen size, since the feed's are up to 5760 pixels wide.
+- **Location:** `CurrentAddressFinder` turns the iPhone's location into an address with MapKit on iOS 26, Core Location before.
 
 ### Persistence
 
-- **Core Data** caches the menu so it opens offline. A store that can't be read is rebuilt, since the menu can be downloaded again.
-- **UserDefaults** keeps the account, addresses, orders and ratings, declared in the privacy manifest.
+- **Core Data** caches the menu so it opens offline, and rebuilds a store it can't read.
+- **UserDefaults** keeps the account, addresses, orders and ratings through a small `DefaultsStore<Codable>`, declared in the privacy manifest.
 
 ### Live Activity
 
-`OrderTracker` tells an `OrderActivityPresenting` about each step. In the app that's `LiveActivityPresenter`, which starts and updates the ActivityKit activity; the `OrderActivity` widget extension draws it from `OrderActivityAttributes`, a file compiled into both targets with the palette, type and fonts.
+`OrderTracker` reports each step to an `OrderActivityPresenting`. In the app that's `LiveActivityPresenter`, which starts and updates the ActivityKit activity, and the `OrderActivity` widget extension draws it on the Lock Screen and in the Dynamic Island.
 
-### Design system
+<p align="center">
+  <img src="Screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
+</p>
 
-`Palette`, `Typography`, `Theme` and `Materials` hold the tokens. Glass uses `glassEffect` on iOS 26, a material before, and a solid fill when Reduce Transparency is on. Glass is kept for what floats; text sits on opaque surfaces so its contrast can be measured.
+## Build & run
 
-## Project layout
+Requires Xcode 26, and runs on iOS 17.2 or later.
 
-```
-Restaurant/
-├── Restaurant/              The app
-│   ├── App/                 AppModel, Router, RootView, MainStack
-│   ├── Features/            Menu, DishDetail, Checkout, Address, Tracking,
-│   │                        Rating, Profile, Onboarding, Account, Order, Legal
-│   ├── Networking/          MenuService, DataSession, ImagePipeline
-│   ├── Persistence/         Core Data cache, DefaultsStore
-│   ├── Shared/              Design system, components, models
-│   └── Resources/           Fonts
-├── OrderActivity/           The Live Activity widget extension
-├── RestaurantUITestHost/    The app on a recorded menu, for UI tests
-├── RestaurantTests/         Swift Testing and XCTest
-└── RestaurantUITests/       XCUITest flows with accessibility audits
-scripts/make-icons.swift     Draws the app icons and launch logo from the logo
-```
-
-## Getting started
-
-Requires Xcode 26 (the iOS 26 SDK) and an iOS 17.2+ simulator or device. Liquid Glass and the scroll edge effect show on iOS 26; earlier versions get materials.
-
-```bash
+```sh
 git clone https://github.com/A-bv/Capstone-iOS.git
 cd Capstone-iOS
 open Restaurant/Restaurant.xcodeproj
 ```
 
-Run the `Restaurant` scheme with **⌘R** and the tests with **⌘U**.
+Run the **Restaurant** scheme with **⌘R**, and the tests with **⌘U** or:
 
-## Tests
-
-- **Swift Testing**, 61 tests: pricing and rounding, the order and the cart with extras, checkout and what blocks it, addresses, tracking and cancelling, the Live Activity calls, ratings, accounts and their migration, personal details, the menu's courses and search, the dish facts and the feed's corrections, and the image pipeline against a stub URL protocol.
-- **XCTest**, 18 tests from the first version: decoding, loading, cancellation and the retry.
-- **XCUITest**, 5 flows on `RestaurantUITestHost`: sign-up to the profile, a guest's pickup order paid and rated, delivery asking for an address, the offline menu, and a declined payment. The host runs the app's own screens on a recorded menu with bundled photos, order steps a second apart and an instant payment, so no test touches the network. Every flow runs an accessibility audit; the few findings it ignores are documented in the test with the reason and the check made by hand.
-- **CI** runs all of it on GitHub Actions, on Xcode 26 and one simulator.
-
-```bash
+```sh
 xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -parallel-testing-enabled NO
 ```
 
+## Tests
+
+- **Swift Testing:** 61 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts, the menu and the image pipeline.
+- **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
+- **UI tests:** 5 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit.
+- **Continuous integration:** GitHub Actions runs all of it on every push and pull request, and retries a failed test up to three times.
+
 ## What's real and what isn't
 
-This is a capstone with no restaurant behind it, and the app says so where it matters.
-
-- **No server.** Orders aren't sent anywhere, and tracking moves through its steps on a timer. Accounts live on the iPhone only.
-- **Payment is simulated.** The Apple Pay button and the demo Visa card lead to a payment service that waits a moment and succeeds; no money moves. A real app would use a payment provider with a merchant account.
-- **Example values.** The delivery fee, the 10% tax, the times, the hours and the phone number are examples.
-- **The feed's data.** Meta's course API sends a title, a price, one line of text and a photo per dish, and spells the dessert "Lemon Desert" and describes the Grilled Fish as a bruschetta. The app corrects those and adds descriptions, ingredients, calories, allergens and extras from its own catalog (`DishFacts`); calories, allergens and extra prices are examples. Two of the feed's photos are entirely black, so they show a placeholder.
+- **No server:** orders aren't sent anywhere, and tracking moves through its steps on a timer.
+- **No payment:** Apple Pay and the demo card lead to a service that waits a moment and succeeds.
+- **Example values:** the fees, the tax, the hours, the calories and the allergens.
 
 ## Credits
 
