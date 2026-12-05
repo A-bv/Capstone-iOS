@@ -134,7 +134,7 @@ private struct StatusCard: View {
 				Text(order.fulfillment == .delivery ? "Delivered at" : "Picked up at")
 					.eyebrowStyle(Color.white.opacity(0.75))
 				time(order.date(of: .delivered) ?? order.estimatedArrival)
-				Text(isRated ? "Buon appetito, and thanks for your rating!" : "Buon appetito!")
+				Text(isRated ? "Enjoy your meal, and thanks for your rating!" : "Enjoy your meal!")
 					.font(.body17)
 					.foregroundStyle(Color.white.opacity(0.9))
 			} else {

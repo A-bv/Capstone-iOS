@@ -176,7 +176,7 @@ extension OrderActivityAttributes.ContentState {
 		case 0: return String(localized: "The kitchen has your order.")
 		case 1: return String(localized: "The kitchen is preparing \(dishes).")
 		case 2: return isDelivery ? String(localized: "\(dishes) left the kitchen at \(time).") : String(localized: "Waiting for you at the counter since \(time).")
-		default: return String(localized: "Buon appetito!")
+		default: return String(localized: "Enjoy your meal!")
 		}
 	}
 

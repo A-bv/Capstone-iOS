@@ -69,7 +69,7 @@ final class RestaurantUITests: XCTestCase {
 		try auditAccessibility(app)
 		app.buttons["Send feedback"].tap()
 
-		XCTAssertTrue(app.staticTexts["Buon appetito, and thanks for your rating!"].waitForExistence(timeout: 5))
+		XCTAssertTrue(app.staticTexts["Enjoy your meal, and thanks for your rating!"].waitForExistence(timeout: 5))
 		XCTAssertFalse(app.buttons["Rate your order"].exists)
 	}
 

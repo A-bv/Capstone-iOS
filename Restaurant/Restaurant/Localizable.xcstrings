@@ -368,19 +368,6 @@
         }
       }
     },
-    "Buon appetito!" : {
-      "shouldTranslate" : false
-    },
-    "Buon appetito, and thanks for your rating!" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buon appetito, et merci pour votre avis !"
-          }
-        }
-      }
-    },
     "By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy)." : {
       "localizations" : {
         "fr" : {
@@ -805,6 +792,26 @@
         }
       }
     },
+    "Enjoy your meal!" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon appétit !"
+          }
+        }
+      }
+    },
+    "Enjoy your meal, and thanks for your rating!" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon appétit, et merci pour votre avis !"
+          }
+        }
+      }
+    },
     "Enter a phone number with at least 10 digits." : {
       "localizations" : {
         "fr" : {
@@ -964,9 +971,6 @@
           }
         }
       }
-    },
-    "Grazie!" : {
-      "shouldTranslate" : false
     },
     "Grilled sourdough rubbed with garlic, piled with diced tomatoes and basil, and finished with olive oil and sea salt." : {
       "localizations" : {
@@ -2362,6 +2366,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conditions de vente"
+          }
+        }
+      }
+    },
+    "Thank you!" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merci !"
           }
         }
       }

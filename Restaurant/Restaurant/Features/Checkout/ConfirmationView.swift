@@ -37,7 +37,7 @@ struct ConfirmationView: View {
 					.padding(.top, Spacing.xxxLarge + Spacing.xxLarge)
 
 				VStack(spacing: Spacing.small) {
-					Text("Grazie!")
+					Text("Thank you!")
 						.eyebrowStyle(.brandText)
 					Text("Order confirmed")
 						.font(.display)
