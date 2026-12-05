@@ -14,7 +14,7 @@ struct ProfileView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Profile", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: "Profile", isTabRoot: true, isScrolledAway: $isTitleInBar)
 				identity
 
 				VStack(alignment: .leading, spacing: Spacing.medium) {

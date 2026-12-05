@@ -23,7 +23,7 @@ struct CartView: View {
 
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Your order", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: "Your order", isTabRoot: true, isScrolledAway: $isTitleInBar)
 
 				if order.isEmpty {
 					emptyState

@@ -44,6 +44,9 @@ enum Metrics {
 	static let controlSize: CGFloat = 48
 	/// The tinted tile behind a row's icon.
 	static let iconTile: CGFloat = 40
+	/// How far a tab's first screen lifts its title into the place of its
+	/// empty navigation bar, which is 44 points high.
+	static let emptyBarLift: CGFloat = 36
 }
 
 extension ShapeStyle where Self == Color {

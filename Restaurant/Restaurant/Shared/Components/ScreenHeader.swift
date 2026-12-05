@@ -6,6 +6,9 @@ import SwiftUI
 struct ScreenHeader: View {
 	let title: LocalizedStringKey
 	var subtitle: LocalizedStringKey?
+	/// Set on a tab's first screen. Its bar has no back button, so the title
+	/// moves up into the bar's place instead of leaving an empty band above it.
+	var isTabRoot = false
 	@Binding var isScrolledAway: Bool
 
 	var body: some View {
@@ -25,12 +28,19 @@ struct ScreenHeader: View {
 		.frame(maxWidth: .infinity, alignment: .leading)
 		.padding(.horizontal, Spacing.xSmall)
 		// In the scroll view's coordinates the content's top is 0 at rest, so
-		// the title has gone under the bar once its bottom is above 0.
-		.onGeometryChange(for: Bool.self) { proxy in
-			proxy.frame(in: .scrollView).maxY < 0
+		// the title has gone under the bar once its bottom is above 0, or
+		// above the bar's place when it started there.
+		.onGeometryChange(for: Bool.self) { [lift] proxy in
+			proxy.frame(in: .scrollView).maxY < -lift
 		} action: { newValue in
 			isScrolledAway = newValue
 		}
+		.padding(.top, -lift)
+	}
+
+	/// How far the title moves up into the bar's place.
+	private var lift: CGFloat {
+		isTabRoot ? Metrics.emptyBarLift : 0
 	}
 }
 
