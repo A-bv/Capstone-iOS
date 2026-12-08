@@ -54,6 +54,8 @@ The app follows MVVM (Model, View, ViewModel) with shared stores, which splits t
 - **The ViewModel** holds a screen's logic, like filtering the menu or placing an order, so it can be tested without the UI.
 - **Stores** hold what several screens share, e.g. the order, and reach each screen through the SwiftUI environment.
 
+Only four parts of the app get a ViewModel, so their logic is tested without the UI: the menu, the order and checkout, the sign-up form and the details editing. The others, e.g. the profile and the order tracking, read and change the Stores directly.
+
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
@@ -102,6 +104,23 @@ Left out of the diagram:
 - **Prices.** The order *Store* computes its totals with `OrderPricing`, a rule with no state.
 - **Payment.** The checkout's ViewModel calls `PaymentService`, which is simulated: it waits and returns a receipt without touching the network.
 - **Apple's system features.** Screens show the Apple Pay button (PassKit) and find the current address (MapKit and Core Location). The order tracker updates the Live Activity (ActivityKit), which is drawn by its own widget extension target, `OrderActivity`.
+
+### Logic
+
+- **Observation:** stores and ViewModels are `@MainActor @Observable`, so views follow their changes with no extra code. Rules with no state, such as `OrderPricing`, are plain values, so tests call them directly.
+- **Transformer:** the feed misspells the dessert and describes the fish as a bruschetta, so `MenuTransformer` replaces each dish's name and description with the app's own (`DishFacts`). The dish screen reads ingredients, calories, allergens and extras from the same catalog.
+- **Dependency injection:** `AppModel` takes each service as a protocol, so the UI test host builds the same app with a recorded feed, an instant payment, one-second order steps and no Live Activity.
+
+### Networking
+
+- **Menu:** `MenuService` loads the feed with `async/await` and a 15 second timeout, and retries once on a brief drop, so a stalled request ends with an error instead of an endless spinner. It reads the price as a string or a number, since the feed has sent both.
+- **Photos:** the `ImagePipeline` actor keeps photos in memory and on disk and shows the saved copy when offline, so photos already seen still show. It decodes them at 2000 pixels at most, since the feed's are up to 5760 pixels wide, and treats an all-black file as missing.
+- **Location:** `CurrentAddressFinder` asks for the location only when the person taps it, and turns it into an address with MapKit on iOS 26 and Core Location before, so the address form fills itself.
+
+### Persistence
+
+- **Core Data** caches the menu, so it opens offline. A store that can't be read is rebuilt, since the menu can be downloaded again.
+- **UserDefaults** keeps the account, addresses, orders and ratings through a small `DefaultsStore<Codable>`, declared in the privacy manifest.
 
 ## Build & run
 
