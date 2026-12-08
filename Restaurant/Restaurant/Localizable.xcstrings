@@ -2065,16 +2065,6 @@
         }
       }
     },
-    "Saved" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistré"
-          }
-        }
-      }
-    },
     "Saved addresses" : {
       "localizations" : {
         "fr" : {

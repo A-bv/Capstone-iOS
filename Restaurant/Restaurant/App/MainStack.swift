@@ -69,8 +69,6 @@ struct MainStack: View {
 			DishDetailView(dish: dish)
 		case .address:
 			AddressView()
-		case .editDetails:
-			EditDetailsView(account: app.account.account)
 		case .paymentMethods:
 			PaymentMethodsView()
 		case .orders:

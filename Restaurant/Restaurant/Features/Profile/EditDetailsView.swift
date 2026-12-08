@@ -1,14 +1,15 @@
 import SwiftUI
 
 /// The name, email and phone, editable, the delivery addresses, and the way
-/// to delete the account.
+/// to delete the account. Opens as a sheet, like the new address form:
+/// Cancel leaves without saving, and saving closes it.
 struct EditDetailsView: View {
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
 	@Environment(AddressBook.self) private var addresses
+	@Environment(\.dismiss) private var dismiss
 
 	@State private var viewModel: EditDetailsViewModel
-	@State private var isTitleInBar = false
 	@State private var isConfirmingDelete = false
 	@State private var isAddingAddress = false
 
@@ -20,53 +21,55 @@ struct EditDetailsView: View {
 	}
 
 	var body: some View {
-		ScrollView {
-			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Personal details", isScrolledAway: $isTitleInBar)
-				fields
-				addressesSection
-				deleteSection
-				legalLinks
-			}
-			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.xxLarge)
-		}
-		.scrollDismissesKeyboard(.interactively)
-		.background(GoldenHourBackground())
-		.barTitle("Personal details", isShown: isTitleInBar)
-		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				Button(viewModel.justSaved ? "Saved" : "Save changes") {
-					focus = nil
-					viewModel.save(to: accounts)
+		NavigationStack {
+			ScrollView {
+				VStack(alignment: .leading, spacing: Spacing.xLarge) {
+					Text("Personal details")
+						.font(.sectionTitle)
+						.foregroundStyle(Color.ink)
+						.accessibilityAddTraits(.isHeader)
+					fields
+					Button("Save changes", action: save)
+						.buttonStyle(.primary)
+						.disabled(!viewModel.canSave)
+					addressesSection
+					deleteSection
+					legalLinks
 				}
-				.buttonStyle(.primary)
-				.disabled(!viewModel.canSave)
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
+				.padding(Spacing.xLarge)
 			}
-			.floatingBar()
-			.bottomBarBackdrop()
+			.scrollDismissesKeyboard(.interactively)
+			.background(Color.groundTop)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) {
+					Button("Cancel") { dismiss() }
+				}
+			}
 		}
 		.onChange(of: focus) { previous, _ in
 			if previous == .email { viewModel.hasLeftEmail = true }
 			if previous == .phone { viewModel.hasLeftPhone = true }
 		}
-		.onChange(of: [viewModel.name, viewModel.email, viewModel.phone]) {
-			viewModel.didEdit()
-		}
-		.sensoryFeedback(.success, trigger: viewModel.justSaved) { _, isSaved in isSaved }
 		.sheet(isPresented: $isAddingAddress) {
 			AddressForm { address in
 				withAnimation(.snappy) { addresses.add(address) }
 			}
 		}
 		.confirmationDialog("Delete your account?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-			Button("Delete account", role: .destructive) { app.deleteAccount() }
+			Button("Delete account", role: .destructive) {
+				dismiss()
+				app.deleteAccount()
+			}
 			Button("Keep account", role: .cancel) {}
 		} message: {
 			Text("Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone.")
 		}
+	}
+
+	private func save() {
+		focus = nil
+		viewModel.save(to: accounts)
+		dismiss()
 	}
 
 	private var fields: some View {
@@ -143,9 +146,9 @@ struct EditDetailsView: View {
 
 	private var legalLinks: some View {
 		HStack(spacing: Spacing.xSmall) {
-			NavigationLink("Privacy Policy", value: Route.legal(.privacy))
+			NavigationLink("Privacy Policy") { LegalView(page: .privacy) }
 			Text(verbatim: "·").accessibilityHidden(true)
-			NavigationLink("Terms of Sale", value: Route.legal(.terms))
+			NavigationLink("Terms of Sale") { LegalView(page: .terms) }
 		}
 		.font(.secondaryBold)
 		.foregroundStyle(Color.brandText)

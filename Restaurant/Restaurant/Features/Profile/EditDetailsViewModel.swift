@@ -12,8 +12,6 @@ final class EditDetailsViewModel {
 	var phone: String
 	var hasLeftEmail = false
 	var hasLeftPhone = false
-	/// True right after saving, until the next edit, for the button's "Saved".
-	private(set) var justSaved = false
 
 	private var saved: Account?
 
@@ -41,12 +39,6 @@ final class EditDetailsViewModel {
 		let account = edited
 		accounts.update(account)
 		saved = account
-		justSaved = true
-	}
-
-	/// Called on every edit, so "Saved" turns back into "Save changes".
-	func didEdit() {
-		justSaved = false
 	}
 }
 

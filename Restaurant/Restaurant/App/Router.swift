@@ -17,7 +17,6 @@ enum Route: Hashable {
 	case confirmation(PlacedOrder.ID)
 	case tracking(PlacedOrder.ID)
 	case rate(PlacedOrder.ID)
-	case editDetails
 	case paymentMethods
 	case orders
 	case about

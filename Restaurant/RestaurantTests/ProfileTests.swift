@@ -23,7 +23,7 @@ struct ProfileTests {
 		#expect(!form.canSave)
 	}
 
-	@Test func savingANameUpdatesTheAccountAndSaysSaved() {
+	@Test func savingANameUpdatesTheAccount() {
 		let accounts = AccountStore(defaults: defaults)
 		accounts.update(jane)
 		let form = EditDetailsViewModel(account: jane)
@@ -34,11 +34,7 @@ struct ProfileTests {
 
 		#expect(accounts.account?.name == "Jane Doe")
 		#expect(accounts.account?.initials == "JD")
-		#expect(form.justSaved)
 		#expect(!form.isDirty)
-
-		form.didEdit()
-		#expect(!form.justSaved)
 	}
 
 	@Test func anInvalidContactCannotBeSaved() {
