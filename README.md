@@ -65,7 +65,16 @@ The app follows MVVM (Model, View, ViewModel) with shared stores, which splits t
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-**Built with:** Apple's frameworks only, with no third-party library. The Web API is the menu of Meta's Working With Data API, at `raw.githubusercontent.com`.
+<details>
+<summary><b>Built with</b></summary>
+
+Apple's frameworks only, with no third-party library.
+
+| Role | Kind | Name |
+| --- | --- | --- |
+| Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
+
+</details>
 
 <details>
 <summary><b>Architecture alternatives</b></summary>
