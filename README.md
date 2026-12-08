@@ -47,81 +47,52 @@ The app follows a design made for it: a warm cream ground, the olive and lemon o
 
 ## Architecture
 
-The app follows MVVM in layers: each part has one job, and each one can be tested alone.
+The app follows MVVM (Model, View, ViewModel) with shared stores, which splits the code into these roles:
+
+- **Models** are plain data, with one kind per layer: `MenuItem` as decoded from the feed, `MenuDish` for the screens, and the Core Data `Dish` in the cache. `MenuTransformer` turns the first into the second.
+- **Views** are what the user sees and taps (the Screens and Components in the diagram), built with SwiftUI.
+- **The ViewModel** holds a screen's logic, like filtering the menu or placing an order, so it can be tested without the UI.
+- **Stores** hold what several screens share, e.g. the order, and reach each screen through the SwiftUI environment.
 
 <p align="center">
-  <a href="docs/architecture-light.png">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/blank.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: Navigation and Presentation show the screens, which use Logic. Logic uses Networking and Persistence, and the stores use the system's features. Assets are shipped in the app, and everything runs on Swift, SwiftUI and Xcode.">
-    </picture>
-  </a>
   <a href="docs/architecture-dark.png">
     <picture>
-      <source media="(prefers-color-scheme: light)" srcset="docs/blank.png">
-      <img src="docs/architecture-dark.png" width="100%" alt="">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router and the Stores. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse Components, read and change the Stores, and send actions to their ViewModel. Components load photos through the Services. The ViewModel shapes data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. The Stores keep their values in the Local store.">
     </picture>
   </a>
+  <br>
+  <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-<details>
-<summary><b>Vocabulary</b></summary>
-
-- `FILE`: code written for this app. `Name` in a path stands for any feature, e.g. `MenuView.swift`.
-- `FOLDER`: a group of the app's files.
-- `FRAMEWORK`: Apple's code that the app is built on.
-- `CONFIG`: settings that Xcode reads.
-- `LANGUAGE`: what the code is written in.
-
-</details>
-
-<details>
-<summary><b>Arrows</b></summary>
-
-| From | To | What for |
-| --- | --- | --- |
-| App | Stores, Services | Builds them once and passes them to every screen through the environment. |
-| App | Router | Starts the navigation on the first tab. |
-| Router | Screens | Opens the screen for the selected tab and path, e.g. a dish. |
-| Screens | Router | Ask for the next screen, e.g. the confirmation after paying. |
-| Screens | Components, Design system | Reuse shared pieces and set colours, fonts and spacing, e.g. `Color.brand`. |
-| Screens | Assets | Show the pictures and the text in the person's language. |
-| Screens | View models | Send what the person does and read what to show, e.g. a search. |
-| Screens | Stores | Read and change shared data, e.g. the order. |
-| Screens | System features | Show the Apple Pay button or find the current location. |
-| Components | Design system | Take their colours and fonts from one place. |
-| Design system | Assets | Reads the fonts and colours shipped in the app. |
-| View models | Rules | Shape raw data or compute something, e.g. the menu's dishes. |
-| View models | Services | Ask for data from a server. |
-| View models | Cache | Save what was downloaded, so it opens offline. |
-| View models | Stores | Change shared data, e.g. place an order. |
-| Stores | Rules | Compute something, e.g. the order's total. |
-| Stores | Settings store | Keep their values between launches. |
-| Stores | System features | Start and update the Live Activity. |
-| Services | Session | Send the request. Tests give them a fake session instead. |
-
-</details>
+**Built with:** Apple's frameworks only, with no third-party library. The Web API is the menu of Meta's Working With Data API, at `raw.githubusercontent.com`.
 
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-| Alternative | What it does | Why not here |
-| --- | --- | --- |
-| Views only, no view models | Keeps each screen's logic in the view. | The menu and checkout have logic worth testing without the UI. |
-| The Composable Architecture | Sends every change through one central function. | It pays off in large teams, and adds a library. |
-| VIPER, Clean Architecture | Splits each screen into five or more types. | The data comes from one feed and the phone. |
-| Coordinators | Moves "which screen comes next" out of the screens. | SwiftUI's `NavigationStack` already takes a list of screens to show. |
+Each common alternative for a SwiftUI app solves a problem this app does not have:
+
+- **Views only, with no view models** keeps each screen's logic in the view. Here the menu and the checkout have logic worth testing without the UI, so they get a ViewModel.
+- **TCA** (The Composable Architecture) sends every change through one central function. It pays off in large teams. Here it would add a library to an app that has none.
+- **VIPER and Clean Architecture** split each screen into five or more types. Here the data comes from one feed and the phone, so the extra types would have little to do.
+- **Coordinators** move "which screen comes next" out of the screens. Here SwiftUI's `NavigationStack` already takes a list of screens to show, so the Router only holds the selected tab and each tab's list.
 
 </details>
 
 ### Workflow
 
-1. **Launch.** The *App* builds the *Stores* and *Services* once, and the *Router* opens the first tab.
-2. **Display.** The *Router* opens a *Screen*. The screen builds what you see from *Components*, the *Design system*, e.g. a colour, and *Assets*, e.g. a picture.
-3. **Interaction.** When you act, the screen tells its *View model*, e.g. a search, or a *Store*, e.g. adding a dish.
-4. **Loading.** The view model asks a *Service*, which fetches the data through the *Session*. A *Rule* turns it into what the screen shows, and the *Cache* keeps it for offline use.
-5. **Saving.** *Stores* keep their values in the *Settings store*, e.g. an order, and update the Live Activity through the *System features*.
-6. **Next screen.** To move on, the screen asks the *Router*, and the story continues at step 2.
+1. **Launch.** The *App* creates one `AppModel`, which creates the *Router*, the *Stores*, the services and the menu cache. The App then puts the model, the Router and the Stores in the SwiftUI environment. The *Router* starts on the first tab.
+2. **Display.** The *Router* (`Router.swift`) holds the selected tab and each tab's path, and `MainStack.swift` binds them to SwiftUI's `TabView` and `NavigationStack`, which open the matching *Screen*. The screen builds what you see from *Components*, e.g. a button, or a colour of the design system. Dish photos take their own path: the `DishPhoto` component asks the photo *Service* (`ImagePipeline.swift`), which has its own `URLSession` and keeps photos in memory and on disk.
+3. **Interaction.** When you act, the screen tells its *ViewModel*, e.g. a search, or a *Store*, e.g. adding a dish.
+4. **Loading.** The menu's ViewModel asks the menu *Service* (`MenuService.swift`), which fetches the menu from the *Web API* through the *Session* (`DataSession.swift`, over `URLSession`); tests give it a fake session instead. A *Rule*, e.g. `MenuTransformer`, turns it into what the screen shows, and the *Local store* keeps it in Core Data for offline use, e.g. `MenuCache.swift`.
+5. **Saving.** *Stores* that must outlive a launch keep their values in the *Local store* through `UserDefaults`, e.g. the account and the past orders (`DefaultsStore.swift`).
+6. **Next screen.** To move on, the screen asks the *Router*, e.g. `router.push(.address)`, and the story continues at step 2.
+
+Left out of the diagram:
+
+- **Prices.** The order *Store* computes its totals with `OrderPricing`, a rule with no state.
+- **Payment.** The checkout's ViewModel calls `PaymentService`, which is simulated: it waits and returns a receipt without touching the network.
+- **Apple's system features.** Screens show the Apple Pay button (PassKit) and find the current address (MapKit and Core Location). The order tracker updates the Live Activity (ActivityKit), which is drawn by its own widget extension target, `OrderActivity`.
 
 ## Build & run
 
