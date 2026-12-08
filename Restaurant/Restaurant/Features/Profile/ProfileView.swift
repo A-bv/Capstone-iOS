@@ -12,7 +12,6 @@ struct ProfileView: View {
 	@State private var isTitleInBar = false
 	@State private var isConfirmingLogOut = false
 	@State private var isSigningIn = false
-	@State private var isEditingDetails = false
 
 	var body: some View {
 		ScrollView {
@@ -51,9 +50,6 @@ struct ProfileView: View {
 		.sheet(isPresented: $isSigningIn) {
 			SignInSheet {}
 		}
-		.sheet(isPresented: $isEditingDetails) {
-			EditDetailsView(account: accounts.account)
-		}
 		.confirmationDialog(accounts.isSignedIn ? "Log out?" : "Leave guest mode?", isPresented: $isConfirmingLogOut, titleVisibility: .visible) {
 			Button(accounts.isSignedIn ? "Log out" : "Leave", role: .destructive) { app.logOut() }
 			Button("Stay", role: .cancel) {}
@@ -90,7 +86,7 @@ struct ProfileView: View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Account")
 			GroupCard {
-				Button { isEditingDetails = true } label: {
+				NavigationLink(value: Route.editDetails) {
 					RowLabel(title: "Personal details", subtitle: detailsSummary, systemImage: "person.fill")
 				}
 				RowDivider()

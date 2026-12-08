@@ -10,8 +10,11 @@ final class EditDetailsViewModel {
 	var name: String
 	var email: String
 	var phone: String
+	var hasLeftName = false
 	var hasLeftEmail = false
 	var hasLeftPhone = false
+	/// True right after saving, until the next edit, for the button's "Saved".
+	private(set) var justSaved = false
 
 	private var saved: Account?
 
@@ -30,7 +33,7 @@ final class EditDetailsViewModel {
 	var canSave: Bool {
 		isDirty && ContactValidator.isValidName(name) && ContactValidator.isValidEmail(email) && ContactValidator.isValidOptionalPhone(phone)
 	}
-	var showsNameError: Bool { !ContactValidator.isValidName(name) }
+	var showsNameError: Bool { hasLeftName && !ContactValidator.isValidName(name) }
 	var showsEmailError: Bool { hasLeftEmail && !email.isEmpty && !ContactValidator.isValidEmail(email) }
 	var showsPhoneError: Bool { hasLeftPhone && !phone.isEmpty && !ContactValidator.isValidPhone(phone) }
 
@@ -39,6 +42,12 @@ final class EditDetailsViewModel {
 		let account = edited
 		accounts.update(account)
 		saved = account
+		justSaved = true
+	}
+
+	/// Called on every edit, so "Saved" turns back into "Save changes".
+	func didEdit() {
+		justSaved = false
 	}
 }
 
