@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Asked when a guest pays: Sign in with Apple, or a name and an email.
+/// Asked when a guest pays: Sign in with Apple, or an email.
 /// Signing in creates the account on this iPhone and goes on to payment.
 struct SignInSheet: View {
 	let onSignedIn: () -> Void

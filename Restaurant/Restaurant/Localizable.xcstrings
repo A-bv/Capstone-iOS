@@ -235,12 +235,12 @@
         }
       }
     },
-    "Apple didn't share your name or email this time. Add what's missing below." : {
+    "Apple didn't share your email this time. Enter it below." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple n’a pas partagé votre nom ou votre e-mail cette fois. Complétez ce qui manque ci-dessous."
+            "value" : "Apple n’a pas partagé votre e-mail cette fois. Saisissez-le ci-dessous."
           }
         }
       }
@@ -789,12 +789,12 @@
         }
       }
     },
-    "Enter your name and email instead." : {
+    "Enter your email instead." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez plutôt votre nom et votre e-mail."
+            "value" : "Saisissez plutôt votre e-mail."
           }
         }
       }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The first screen: the restaurant's photo, then Sign in with Apple or a
-/// name and an email. "Just browsing" opens the menu without an account;
+/// The first screen: the restaurant's photo, then Sign in with Apple or an
+/// email, all on one screen. "Just browsing" opens the menu without an account;
 /// signing in is asked for later, at payment.
 struct OnboardingView: View {
 	@Environment(AccountStore.self) private var accounts
@@ -40,7 +40,7 @@ struct OnboardingView: View {
 	/// large Dynamic Type sizes instead of pushing the text off the photo.
 	private var hero: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			Spacer(minLength: 120)
+			Spacer(minLength: 96)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle(.white.opacity(0.85))
 			Text("Family recipes, delivered.")
@@ -51,8 +51,10 @@ struct OnboardingView: View {
 				.accessibilityAddTraits(.isHeader)
 		}
 		.padding(.horizontal, Spacing.xLarge)
-		.padding(.bottom, CornerRadius.sheet + Spacing.xLarge)
-		.frame(maxWidth: .infinity, minHeight: 330, alignment: .bottomLeading)
+		.padding(.bottom, CornerRadius.sheet + Spacing.large)
+		// Short enough that the whole sign-in fits on one screen, down to the
+		// smallest iPhone, with no scrolling.
+		.frame(maxWidth: .infinity, minHeight: 300, alignment: .bottomLeading)
 		// Pulled down, the photo grows upward with the pull, so the top of the
 		// screen never shows a band of the page's ground.
 		.background {
@@ -80,7 +82,7 @@ struct OnboardingView: View {
 	}
 
 	private var form: some View {
-		VStack(alignment: .leading, spacing: Spacing.xLarge) {
+		VStack(alignment: .leading, spacing: Spacing.large) {
 			VStack(alignment: .leading, spacing: 6) {
 				Text("Get started")
 					.font(.sectionTitle)

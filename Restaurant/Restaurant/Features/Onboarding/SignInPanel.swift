@@ -1,7 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Sign in with Apple, or a name and an email. Used by the first screen and
+/// Sign in with Apple, or an email. Used by the first screen and
 /// by the sheet that asks a guest to sign in before paying. The account
 /// stays on this iPhone: there is no server to check Apple's answer with.
 struct SignInPanel: View {
@@ -15,7 +15,7 @@ struct SignInPanel: View {
 	@State private var appleFailed = false
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: Spacing.xLarge) {
+		VStack(alignment: .leading, spacing: Spacing.large) {
 			SignInWithAppleButton(.continue) { request in
 				request.requestedScopes = [.fullName, .email]
 			} onCompletion: { result in
@@ -27,8 +27,8 @@ struct SignInPanel: View {
 
 			divider
 
-			if viewModel.appleKeptDetails {
-				Text("Apple didn't share your name or email this time. Add what's missing below.")
+			if viewModel.appleKeptEmail {
+				Text("Apple didn't share your email this time. Enter it below.")
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 					.fixedSize(horizontal: false, vertical: true)
@@ -45,7 +45,7 @@ struct SignInPanel: View {
 		.alert("Sign in with Apple didn't work", isPresented: $appleFailed) {
 			Button("OK", role: .cancel) {}
 		} message: {
-			Text("Enter your name and email instead.")
+			Text("Enter your email instead.")
 		}
 	}
 

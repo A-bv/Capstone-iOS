@@ -53,13 +53,16 @@ struct AccountTests {
 
 	// MARK: - Sign-in form
 
-	@Test func theFormNeedsANameAndAnEmail() {
+	@Test func theFormNeedsOnlyAValidEmail() {
+		let accounts = AccountStore(defaults: defaults)
 		let form = OnboardingViewModel()
-		form.email = "jane@example.com"
+		form.email = "jane@"
 		#expect(!form.canContinue)
 
-		form.name = "Jane"
+		form.email = "jane@example.com"
 		#expect(form.canContinue)
+		form.signUp(with: accounts)
+		#expect(accounts.account?.name == "", "The name is added later, in the profile")
 	}
 
 	@Test func appleWithANameAndAnEmailSignsIn() {
@@ -74,7 +77,7 @@ struct AccountTests {
 		#expect(accounts.account?.email == "jane@privaterelay.appleid.com")
 	}
 
-	@Test func appleWithoutTheEmailLeavesItToType() {
+	@Test func appleWithoutTheEmailLeavesItToTypeAndKeepsTheName() {
 		let accounts = AccountStore(defaults: defaults)
 		let form = OnboardingViewModel()
 		var name = PersonNameComponents()
@@ -82,8 +85,11 @@ struct AccountTests {
 
 		#expect(!form.signInWithApple(name: name, email: nil, accounts: accounts))
 		#expect(!accounts.isSignedIn)
-		#expect(form.name == "Jane")
-		#expect(form.appleKeptDetails)
+		#expect(form.appleKeptEmail)
+
+		form.email = "jane@example.com"
+		form.signUp(with: accounts)
+		#expect(accounts.account?.name == "Jane")
 	}
 
 	@Test func accountSurvivesARelaunch() {

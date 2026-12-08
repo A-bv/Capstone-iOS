@@ -19,7 +19,7 @@ final class RestaurantUITests: XCTestCase {
 		// Onboarding is shown first: Sign in with Apple, or a name and an email.
 		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
 		try auditAccessibility(app)
-		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a name and a valid email")
+		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a valid email")
 
 		signUp(app)
 
@@ -152,11 +152,8 @@ final class RestaurantUITests: XCTestCase {
 		signUp.tap()
 	}
 
-	/// Types the name, then moves on with Return as a person would: the
-	/// keyboard can cover the email field, so tapping it could hit the keyboard.
 	private func fillContact(_ app: XCUIApplication) {
-		type("Jane Doe\n", into: app.textFields["Name"])
-		typeIntoFocused("jane@example.com", field: app.textFields["Email"])
+		type("jane@example.com", into: app.textFields["Email"])
 	}
 
 	/// Taps the field and waits for it to take the keyboard before typing.

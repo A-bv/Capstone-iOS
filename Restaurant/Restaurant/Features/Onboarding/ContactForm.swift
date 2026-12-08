@@ -1,48 +1,36 @@
 import SwiftUI
 
-/// The name and email fields with their labels and errors. Used by the
-/// sign-up screen and by the sign-in sheet at payment.
+/// The email field with its label and error. Used by the sign-up screen and
+/// by the sign-in sheet at payment.
 struct ContactForm: View {
 	@Bindable var viewModel: OnboardingViewModel
 
-	/// Names the fields in a scroll view, so the screen can bring them back
+	/// Names the field in a scroll view, so the screen can bring it back
 	/// above its pinned button (see `keyboardAction`).
 	static let scrollID = "ContactForm"
 
-	private enum Field { case name, email }
-	@FocusState private var focus: Field?
+	@FocusState private var isFocused: Bool
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: Spacing.large) {
-			LabeledField(title: "Name", isRequired: true, error: viewModel.showsNameError ? "Enter your name." : nil) {
-				TextField("Name", text: $viewModel.name, prompt: Text(verbatim: "Jane Doe"))
-					.textContentType(.name)
-					.submitLabel(.next)
-					.focused($focus, equals: .name)
-					.onSubmit { focus = .email }
-			}
-
-			LabeledField(
-				title: "Email",
-				isRequired: true,
-				help: "For your receipts.",
-				error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil
-			) {
-				// The example is verbatim: as a localized key, SwiftUI would turn
-				// the email address into a blue link.
-				TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
-					.textContentType(.emailAddress)
-					.keyboardType(.emailAddress)
-					.textInputAutocapitalization(.never)
-					.autocorrectionDisabled()
-					.submitLabel(.done)
-					.focused($focus, equals: .email)
-			}
+		LabeledField(
+			title: "Email",
+			isRequired: true,
+			help: "For your receipts.",
+			error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil
+		) {
+			// The example is verbatim: as a localized key, SwiftUI would turn
+			// the email address into a blue link.
+			TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
+				.textContentType(.emailAddress)
+				.keyboardType(.emailAddress)
+				.textInputAutocapitalization(.never)
+				.autocorrectionDisabled()
+				.submitLabel(.done)
+				.focused($isFocused)
 		}
 		.id(Self.scrollID)
-		.onChange(of: focus) { previous, _ in
-			if previous == .name { viewModel.hasLeftName = true }
-			if previous == .email { viewModel.hasLeftEmail = true }
+		.onChange(of: isFocused) { wasFocused, _ in
+			if wasFocused { viewModel.hasLeftEmail = true }
 		}
 	}
 }

@@ -27,7 +27,7 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 - Save delivery addresses, each with instructions for the courier.
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
 - Rate a delivered order, and order it again from the profile.
-- Sign in with Apple or with a name and an email, or browse as a guest and sign in at payment.
+- Sign in with Apple or with an email, or browse as a guest and sign in at payment.
 - Use the app in English or French, in light or dark mode, at any text size.
 
 <p align="center">
