@@ -972,6 +972,26 @@
         }
       }
     },
+    "Greek Salad" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salade grecque"
+          }
+        }
+      }
+    },
+    "Grilled Fish" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson grillé"
+          }
+        }
+      }
+    },
     "Grilled sourdough rubbed with garlic, piled with diced tomatoes and basil, and finished with olive oil and sea salt." : {
       "localizations" : {
         "fr" : {
@@ -1223,7 +1243,14 @@
       }
     },
     "Lemon Dessert" : {
-      "shouldTranslate" : false
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessert au citron"
+          }
+        }
+      }
     },
     "Lemon and herb sauce" : {
       "localizations" : {

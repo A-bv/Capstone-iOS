@@ -90,22 +90,24 @@ final class RestaurantTests: XCTestCase {
 		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Bruschetta"])
 	}
 
+	// Dishes the app's catalog doesn't rename, so the titles are the same
+	// in every language the tests run in.
 	func testFilterCombinesCategoryAndSearch() async {
 		let viewModel = makeViewModel(items: [
 			item("Bruschetta", "starters"),
-			item("Greek Salad", "starters"),
+			item("Garden Salad", "starters"),
 			item("Grilled Fish", "mains"),
 		])
 		await viewModel.loadMenu()
 
 		viewModel.selectedCategory = "starters"
-		XCTAssertEqual(Set(viewModel.filteredDishes.map(\.title)), ["Bruschetta", "Greek Salad"])
+		XCTAssertEqual(Set(viewModel.filteredDishes.map(\.title)), ["Bruschetta", "Garden Salad"])
 
-		viewModel.searchText = "greek"
-		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Greek Salad"])
+		viewModel.searchText = "garden"
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Garden Salad"])
 
 		viewModel.selectedCategory = nil
-		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Greek Salad"])
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Garden Salad"])
 	}
 
 	// MARK: - View model behavior

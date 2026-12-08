@@ -45,7 +45,7 @@ struct DishFacts: Equatable {
 		}
 	}
 
-	/// The dish's name, when the feed misspells it.
+	/// The dish's name, when the feed misspells it or it has a French name.
 	var title: String?
 	var description: String
 	var ingredients: [String]
@@ -83,6 +83,7 @@ struct DishFacts: Equatable {
 	private static var catalog: [String: DishFacts] {
 		[
 			"greeksalad": DishFacts(
+				title: String(localized: "Greek Salad"),
 				description: String(localized: "Crisp romaine, tomatoes, cucumber, green peppers, red onion and Kalamata olives, under a slab of feta and our oregano vinaigrette."),
 				ingredients: [String(localized: "romaine lettuce"), String(localized: "tomatoes"), String(localized: "cucumber"), String(localized: "green peppers"), String(localized: "red onion"), String(localized: "Kalamata olives"), String(localized: "feta"), String(localized: "oregano vinaigrette")],
 				calories: 320,
@@ -97,6 +98,7 @@ struct DishFacts: Equatable {
 				tags: [.vegan]
 			),
 			"grilledfish": DishFacts(
+				title: String(localized: "Grilled Fish"),
 				description: String(localized: "The fish of the day, grilled over charcoal with lemon, capers and parsley, on a bed of dressed greens."),
 				ingredients: [String(localized: "white fish fillet"), String(localized: "lemon"), String(localized: "capers"), String(localized: "parsley"), String(localized: "olive oil"), String(localized: "mixed greens")],
 				calories: 410,
