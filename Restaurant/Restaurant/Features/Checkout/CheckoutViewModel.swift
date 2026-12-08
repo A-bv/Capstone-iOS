@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Pays for the order in the cart. It decides what still stands in the way
-/// (no address, no contact for a guest), takes the payment through the
+/// (a guest who hasn't signed in, no address), takes the payment through the
 /// payment service, places the order with the tracker and empties the cart.
 @MainActor
 @Observable
@@ -10,8 +10,8 @@ final class CheckoutViewModel {
 	/// What must be fixed before paying, in the order the customer meets it.
 	enum Blocker: Equatable {
 		case emptyOrder
+		case needsAccount
 		case needsAddress
-		case needsContact
 	}
 
 	private(set) var isPaying = false
@@ -61,8 +61,8 @@ final class CheckoutViewModel {
 
 	var blocker: Blocker? {
 		if order.isEmpty { return .emptyOrder }
+		if !accounts.isSignedIn { return .needsAccount }
 		if order.fulfillment == .delivery, addresses.selected == nil { return .needsAddress }
-		if !accounts.isSignedIn { return .needsContact }
 		return nil
 	}
 

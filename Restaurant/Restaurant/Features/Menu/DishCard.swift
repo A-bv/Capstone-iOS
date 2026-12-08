@@ -62,14 +62,21 @@ struct DishCard: View {
 			.shadow(color: .black.opacity(0.25), radius: 8, y: 4)
 			.transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
 		} else {
+			// Solid olive, like the stepper it turns into, so it reads on a
+			// light photo as well as on a dark one.
 			Button {
 				order.add(dish)
 			} label: {
 				Image(systemName: "plus")
 					.font(.system(size: 18, weight: .bold))
-					.foregroundStyle(Color.brandText)
+					.foregroundStyle(.white)
+					.frame(width: Metrics.controlSize, height: Metrics.controlSize)
+					.background(Color.brand, in: Circle())
+					.overlay(Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 1.5))
+					.contentShape(Circle())
 			}
-			.buttonStyle(.glassCircle)
+			.buttonStyle(.plain)
+			.shadow(color: .black.opacity(0.25), radius: 8, y: 4)
 			.accessibilityLabel(Text("Add \(dish.title) to your order"))
 			.transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
 		}

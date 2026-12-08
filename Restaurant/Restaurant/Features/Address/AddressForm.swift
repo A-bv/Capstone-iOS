@@ -1,42 +1,19 @@
 import SwiftUI
 
-/// A new delivery address: what to call it, the street, the apartment and
-/// the city. Saving needs a street and a city.
+/// A new delivery address: the number and street, the postal code and the
+/// city, all required, and what the courier needs to know, such as the
+/// apartment and the floor.
 struct AddressForm: View {
 	let onSave: (DeliveryAddress) -> Void
 
 	@Environment(\.dismiss) private var dismiss
 	@State private var address: DeliveryAddress
-	@State private var kind: Kind
 
-	private enum Field { case street, details, city }
+	private enum Field { case street, postalCode, city, instructions }
 	@FocusState private var focus: Field?
 
-	/// The usual names, so most addresses are named with one tap.
-	enum Kind: String, CaseIterable, Identifiable {
-		case home, work, other
-		var id: Self { self }
-
-		var title: String {
-			switch self {
-			case .home: String(localized: "Home")
-			case .work: String(localized: "Work")
-			case .other: String(localized: "Other")
-			}
-		}
-
-		var systemImage: String {
-			switch self {
-			case .home: "house.fill"
-			case .work: "briefcase.fill"
-			case .other: "mappin"
-			}
-		}
-	}
-
-	init(prefilled: DeliveryAddress = DeliveryAddress(label: "", street: "", details: "", city: ""), suggestedKind: Kind = .home, onSave: @escaping (DeliveryAddress) -> Void) {
-		_address = State(initialValue: prefilled)
-		_kind = State(initialValue: suggestedKind)
+	init(onSave: @escaping (DeliveryAddress) -> Void) {
+		_address = State(initialValue: DeliveryAddress(street: "", details: "", city: ""))
 		self.onSave = onSave
 	}
 
@@ -49,37 +26,41 @@ struct AddressForm: View {
 						.foregroundStyle(Color.ink)
 						.accessibilityAddTraits(.isHeader)
 
-					SegmentedBar(
-						options: Kind.allCases.map { .init(id: $0, title: $0.title, systemImage: $0.systemImage) },
-						selection: $kind,
-						accessibilityLabel: String(localized: "Name of the address")
-					)
-
-					LabeledField(title: "Street") {
-						TextField("Street", text: $address.street, prompt: Text(verbatim: "742 Lemon Grove Ave"))
+					LabeledField(title: "Number and street", isRequired: true) {
+						TextField("Number and street", text: $address.street, prompt: Text(verbatim: "742 Lemon Grove Ave"))
 							.textContentType(.streetAddressLine1)
 							.submitLabel(.next)
 							.focused($focus, equals: .street)
-							.onSubmit { focus = .details }
+							.onSubmit { focus = .postalCode }
 					}
-					LabeledField(title: "Apartment, floor", help: "Optional") {
-						TextField("Apartment, floor", text: $address.details, prompt: Text(verbatim: "Apt 4B"))
-							.textContentType(.streetAddressLine2)
+					LabeledField(title: "Postal code", isRequired: true) {
+						// Letters and a Return key: codes aren't digits only
+						// everywhere, and the field moves on with Return.
+						TextField("Postal code", text: $address.postalCode, prompt: Text(verbatim: "60601"))
+							.textContentType(.postalCode)
+							.keyboardType(.numbersAndPunctuation)
+							.textInputAutocapitalization(.characters)
+							.autocorrectionDisabled()
 							.submitLabel(.next)
-							.focused($focus, equals: .details)
+							.focused($focus, equals: .postalCode)
 							.onSubmit { focus = .city }
 					}
-					LabeledField(title: "City") {
+					LabeledField(title: "City", isRequired: true) {
 						TextField("City", text: $address.city, prompt: Text(verbatim: "Chicago"))
 							.textContentType(.addressCity)
-							.submitLabel(.done)
+							.submitLabel(.next)
 							.focused($focus, equals: .city)
-							.onSubmit(save)
+							.onSubmit { focus = .instructions }
+					}
+					LabeledField(title: "Instructions for the courier", help: "Optional") {
+						TextField("Instructions for the courier", text: $address.instructions, prompt: Text("Apartment, floor, gate code…"), axis: .vertical)
+							.lineLimit(1...4)
+							.focused($focus, equals: .instructions)
 					}
 
 					Button("Save address", action: save)
 						.buttonStyle(.primary)
-						.disabled(!address.isComplete)
+						.disabled(!canSave)
 				}
 				.padding(Spacing.xLarge)
 			}
@@ -93,11 +74,13 @@ struct AddressForm: View {
 		}
 	}
 
+	private var canSave: Bool {
+		address.isComplete && !address.postalCode.trimmingCharacters(in: .whitespaces).isEmpty
+	}
+
 	private func save() {
-		guard address.isComplete else { return }
-		var saved = address
-		saved.label = kind.title
-		onSave(saved)
+		guard canSave else { return }
+		onSave(address)
 		dismiss()
 	}
 }

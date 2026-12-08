@@ -1,7 +1,7 @@
 import Foundation
 
-/// The person ordering. Only the email (for receipts) and the phone (for the
-/// courier) are required; the name is optional.
+/// The person ordering: a name and an email, from the sign-up form or from
+/// Sign in with Apple, and a phone the courier can call, if they add one.
 struct Account: Codable, Equatable {
 	var name: String
 	var email: String
@@ -28,5 +28,14 @@ enum ContactValidator {
 	static func isValidPhone(_ phone: String) -> Bool {
 		let digits = phone.filter(\.isNumber)
 		return (10...15).contains(digits.count)
+	}
+
+	/// The phone is optional: empty, or a number a courier can call.
+	static func isValidOptionalPhone(_ phone: String) -> Bool {
+		phone.trimmingCharacters(in: .whitespaces).isEmpty || isValidPhone(phone)
+	}
+
+	static func isValidName(_ name: String) -> Bool {
+		!name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 	}
 }

@@ -35,23 +35,30 @@ struct CheckoutTests {
 		#expect(book.addresses.isEmpty)
 	}
 
-	@Test func addressesAndTheNoteSurviveARelaunch() {
+	@Test func addressesAndTheirInstructionsSurviveARelaunch() {
 		let book = AddressBook(defaults: defaults)
-		book.add(DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "", city: "Chicago"))
-		book.courierNote = "Ring twice"
+		book.add(DeliveryAddress(street: "742 Lemon Grove Ave", details: "", city: "Chicago", instructions: "Ring twice"))
 
 		let relaunched = AddressBook(defaults: defaults)
 		#expect(relaunched.addresses.count == 1)
-		#expect(relaunched.courierNote == "Ring twice")
+		#expect(relaunched.selected?.instructions == "Ring twice")
 	}
 
-	@Test(arguments: [
-		("225 S Wacker Dr, Chicago", "Chicago", "225 S Wacker Dr"),
-		("225 S Wacker Dr", "Chicago", "225 S Wacker Dr"),
-		("1 Rue de Rivoli, Paris", "", "1 Rue de Rivoli, Paris"),
-	])
-	func aFoundAddressKeepsTheCityOutOfTheStreet(shortAddress: String, city: String, street: String) {
-		#expect(CurrentAddressFinder.street(from: shortAddress, city: city) == street)
+	@Test func theOldSharedNoteMovesOntoTheChosenAddress() throws {
+		struct OldAddress: Encodable { let id: UUID; let label: String; let street: String; let details: String; let city: String }
+		struct OldBook: Encodable { let addresses: [OldAddress]; let selectedID: UUID?; let courierNote: String }
+		let home = OldAddress(id: UUID(), label: "Home", street: "742 Lemon Grove Ave", details: "", city: "Chicago")
+		defaults.set(try JSONEncoder().encode(OldBook(addresses: [home], selectedID: home.id, courierNote: "Ring twice")), forKey: "addressBook")
+
+		let book = AddressBook(defaults: defaults)
+		#expect(book.selected?.instructions == "Ring twice")
+		#expect(book.selected?.label == "Home")
+	}
+
+	@Test func anAddressShowsItsPostalCodeBeforeTheCity() {
+		let address = DeliveryAddress(street: "742 Lemon Grove Ave", postalCode: "60601", city: "Chicago")
+		#expect(address.summary == "742 Lemon Grove Ave")
+		#expect(address.locality == "60601 Chicago")
 	}
 
 	@Test func removingTheChosenAddressFallsBackToAnother() {
@@ -79,13 +86,13 @@ struct CheckoutTests {
 		#expect(checkout.viewModel.blocker == .emptyOrder)
 
 		checkout.order.add(bruschetta)
+		#expect(checkout.viewModel.blocker == .needsAccount, "A guest signs in first")
+
+		checkout.accounts.signUp(name: "Jane", email: "jane@example.com")
 		#expect(checkout.viewModel.blocker == .needsAddress)
 
 		checkout.order.fulfillment = .pickup
-		#expect(checkout.viewModel.blocker == .needsContact, "Pickup needs no address")
-
-		checkout.accounts.signUp(email: "jane@example.com", phone: "3125550142")
-		#expect(checkout.viewModel.blocker == nil)
+		#expect(checkout.viewModel.blocker == nil, "Pickup needs no address")
 	}
 
 	@Test func payingPlacesTheOrderAndOpensItsConfirmation() async throws {
@@ -250,7 +257,7 @@ struct CheckoutTests {
 		let tracker = makeTracker()
 		let router = Router()
 		if signedIn {
-			accounts.signUp(email: "jane@example.com", phone: "3125550142")
+			accounts.signUp(name: "Jane", email: "jane@example.com")
 		}
 		if address {
 			addresses.add(DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago"))

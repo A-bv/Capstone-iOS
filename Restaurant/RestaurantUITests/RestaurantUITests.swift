@@ -16,10 +16,10 @@ final class RestaurantUITests: XCTestCase {
 	func testOnboardingToMenuAndProfile() throws {
 		let app = launch()
 
-		// Onboarding is shown first and asks only for an email and a phone.
+		// Onboarding is shown first: Sign in with Apple, or a name and an email.
 		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
 		try auditAccessibility(app)
-		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a valid email and phone")
+		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a name and a valid email")
 
 		signUp(app)
 
@@ -34,8 +34,8 @@ final class RestaurantUITests: XCTestCase {
 		try auditAccessibility(app)
 	}
 
-	/// A guest adds a dish, picks it up, gives a contact at payment, follows
-	/// the order to the counter and rates it.
+	/// A guest adds a dish, picks it up, signs in at payment, follows the
+	/// order to the counter and rates it.
 	func testGuestPaysForAPickupOrderAndRatesIt() throws {
 		let app = launch()
 		app.buttons["Just browsing"].tap()
@@ -43,13 +43,17 @@ final class RestaurantUITests: XCTestCase {
 
 		element(app, labelled: "Pickup").tap()
 		element(app, labelledLike: "Visa").tap()
-		// $10.00 and 10% taxes: no delivery fee and no tip for a pickup.
-		app.buttons["Pay $11.00"].tap()
 
-		// A guest is asked for a way to be reached before paying.
-		XCTAssertTrue(app.staticTexts["How can we reach you?"].waitForExistence(timeout: 5))
+		// A guest signs in before paying.
+		app.buttons["Sign in"].tap()
+		XCTAssertTrue(app.staticTexts["Sign in to order"].waitForExistence(timeout: 5))
 		fillContact(app)
-		app.buttons["Continue to payment"].tap()
+		app.buttons["Continue"].tap()
+
+		// $10.00 and 10% taxes: no delivery fee and no tip for a pickup.
+		let pay = app.buttons["Pay $11.00"]
+		XCTAssertTrue(pay.waitForExistence(timeout: 5))
+		pay.tap()
 
 		XCTAssertTrue(app.staticTexts["Order confirmed"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
@@ -86,9 +90,9 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertFalse(app.buttons["Deliver here"].isEnabled, "Nothing to deliver to yet")
 
 		element(app, labelledLike: "Add an address").tap()
-		// Return moves from the street to the apartment, then to the city.
-		type("742 Lemon Grove Ave\n", into: app.textFields["Street"])
-		typeIntoFocused("\n", field: app.textFields["Apartment, floor"])
+		// Return moves from the street to the postal code, then to the city.
+		type("742 Lemon Grove Ave\n", into: app.textFields["Number and street"])
+		typeIntoFocused("60601\n", field: app.textFields["Postal code"])
 		typeIntoFocused("Chicago", field: app.textFields["City"])
 		app.buttons["Save address"].tap()
 
@@ -148,11 +152,11 @@ final class RestaurantUITests: XCTestCase {
 		signUp.tap()
 	}
 
-	/// Types the email, then moves on with Return as a person would: the
-	/// keyboard covers the phone field, so tapping it would hit the keyboard.
+	/// Types the name, then moves on with Return as a person would: the
+	/// keyboard can cover the email field, so tapping it could hit the keyboard.
 	private func fillContact(_ app: XCUIApplication) {
-		type("jane@example.com\n", into: app.textFields["Email"])
-		typeIntoFocused("3125550142", field: app.textFields["Phone"])
+		type("Jane Doe\n", into: app.textFields["Name"])
+		typeIntoFocused("jane@example.com", field: app.textFields["Email"])
 	}
 
 	/// Taps the field and waits for it to take the keyboard before typing.

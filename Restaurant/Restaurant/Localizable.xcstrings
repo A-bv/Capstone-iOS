@@ -1,9 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@" : {
-      "shouldTranslate" : false
-    },
     "%@ left the kitchen at %@." : {
       "localizations" : {
         "en" : {
@@ -125,16 +122,6 @@
         }
       }
     },
-    "About 30 minutes" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Environ 30 minutes"
-          }
-        }
-      }
-    },
     "About Little Lemon" : {
       "localizations" : {
         "fr" : {
@@ -151,16 +138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
-          }
-        }
-      }
-    },
-    "Accounts live on this iPhone" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les comptes restent sur cet iPhone"
           }
         }
       }
@@ -225,26 +202,6 @@
         }
       }
     },
-    "Add your details to order faster." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez vos coordonnées pour commander plus vite."
-          }
-        }
-      }
-    },
-    "Add your email and phone" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez votre e-mail et votre téléphone"
-          }
-        }
-      }
-    },
     "Add · %@" : {
       "localizations" : {
         "fr" : {
@@ -255,22 +212,12 @@
         }
       }
     },
-    "Allow Little Lemon to use your location in Settings, or type the address." : {
+    "Apartment, floor, gate code…" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez Little Lemon à utiliser votre position dans Réglages, ou saisissez l’adresse."
-          }
-        }
-      }
-    },
-    "Apartment, floor" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appartement, étage"
+            "value" : "Appartement, étage, digicode…"
           }
         }
       }
@@ -284,6 +231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Pay et la carte de démonstration"
+          }
+        }
+      }
+    },
+    "Apple didn't share your name or email this time. Add what's missing below." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple n’a pas partagé votre nom ou votre e-mail cette fois. Complétez ce qui manque ci-dessous."
           }
         }
       }
@@ -328,22 +285,22 @@
         }
       }
     },
-    "As soon as possible" : {
+    "As soon as possible · about 20 minutes" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dès que possible"
+            "value" : "Dès que possible · environ 20 minutes"
           }
         }
       }
     },
-    "At the counter, under your name" : {
+    "As soon as possible · about 30 minutes" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au comptoir, à votre nom"
+            "value" : "Dès que possible · environ 30 minutes"
           }
         }
       }
@@ -517,16 +474,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
-          }
-        }
-      }
-    },
-    "Continue to payment" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer vers le paiement"
           }
         }
       }
@@ -741,6 +688,16 @@
         }
       }
     },
+    "Delivery or pickup" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livraison ou à emporter"
+          }
+        }
+      }
+    },
     "Demo card · expires 08/28" : {
       "localizations" : {
         "fr" : {
@@ -832,6 +789,26 @@
         }
       }
     },
+    "Enter your name and email instead." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez plutôt votre nom et votre e-mail."
+          }
+        }
+      }
+    },
+    "Enter your name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez votre nom."
+          }
+        }
+      }
+    },
     "Extra chilli" : {
       "localizations" : {
         "fr" : {
@@ -852,16 +829,6 @@
         }
       }
     },
-    "Extras" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suppléments"
-          }
-        }
-      }
-    },
     "Family recipes, delivered." : {
       "localizations" : {
         "fr" : {
@@ -878,6 +845,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recettes de famille, revisitées avec modernité."
+          }
+        }
+      }
+    },
+    "For your receipts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour vos reçus."
           }
         }
       }
@@ -908,16 +885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aïoli"
-          }
-        }
-      }
-    },
-    "Gate code, floor, where to leave it…" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Digicode, étage, où la déposer…"
           }
         }
       }
@@ -1002,16 +969,6 @@
         }
       }
     },
-    "Guest" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invité"
-          }
-        }
-      }
-    },
     "Home" : {
       "localizations" : {
         "fr" : {
@@ -1062,16 +1019,6 @@
         }
       }
     },
-    "How can we reach you?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comment vous joindre ?"
-          }
-        }
-      }
-    },
     "How was dinner?" : {
       "localizations" : {
         "fr" : {
@@ -1088,16 +1035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode de réception de la commande"
-          }
-        }
-      }
-    },
-    "I have an account" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J’ai un compte"
           }
         }
       }
@@ -1265,16 +1202,6 @@
     "Little Lemon" : {
       "shouldTranslate" : false
     },
-    "Little Lemon has no online accounts yet. Sign up again with the same email to keep ordering." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Little Lemon n’a pas encore de comptes en ligne. Inscrivez-vous à nouveau avec le même e-mail pour continuer à commander."
-          }
-        }
-      }
-    },
     "Little Lemon keeps your email, phone number, name, delivery addresses, orders and reviews on this iPhone only." : {
       "localizations" : {
         "fr" : {
@@ -1301,16 +1228,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement du menu…"
-          }
-        }
-      }
-    },
-    "Location unavailable" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Position indisponible"
           }
         }
       }
@@ -1416,32 +1333,22 @@
         }
       }
     },
-    "Name of the address" : {
+    "Name, email, phone and addresses" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom de l’adresse"
+            "value" : "Nom, e-mail, téléphone et adresses"
           }
         }
       }
     },
-    "Name, email and phone" : {
+    "Name, email, phone · ^[%lld address](inflect: true)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nom, e-mail et téléphone"
-          }
-        }
-      }
-    },
-    "Needed before you pay" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessaire avant de payer"
+            "value" : "Nom, e-mail, téléphone · ^[%lld adresse](inflect: true)"
           }
         }
       }
@@ -1492,16 +1399,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun"
-          }
-        }
-      }
-    },
-    "None saved yet" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune enregistrée"
           }
         }
       }
@@ -1566,6 +1463,16 @@
         }
       }
     },
+    "Number and street" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numéro et rue"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "fr" : {
@@ -1586,16 +1493,6 @@
         }
       }
     },
-    "Only used for your orders, and kept on this iPhone." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisés seulement pour vos commandes, et conservés sur cet iPhone."
-          }
-        }
-      }
-    },
     "Optional" : {
       "localizations" : {
         "fr" : {
@@ -1606,12 +1503,12 @@
         }
       }
     },
-    "Optional. Used to greet you on the menu." : {
+    "Optional. Your courier uses it if they need to reach you." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facultatif. Sert à vous saluer sur le menu."
+            "value" : "Facultatif. Votre livreur l’utilise s’il doit vous joindre."
           }
         }
       }
@@ -1718,6 +1615,16 @@
         }
       }
     },
+    "Order history" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique des commandes"
+          }
+        }
+      }
+    },
     "Order not found" : {
       "localizations" : {
         "fr" : {
@@ -1744,16 +1651,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les commandes ne sont pas envoyées au restaurant et les paiements sont simulés : aucun argent n’est prélevé, quel que soit le moyen de paiement choisi."
-          }
-        }
-      }
-    },
-    "Other" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre"
           }
         }
       }
@@ -2008,6 +1905,16 @@
         }
       }
     },
+    "Postal code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code postal"
+          }
+        }
+      }
+    },
     "Prepared in the kitchen" : {
       "localizations" : {
         "fr" : {
@@ -2078,16 +1985,6 @@
         }
       }
     },
-    "Ready in about 20 minutes" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prête dans environ 20 minutes"
-          }
-        }
-      }
-    },
     "Ready to collect" : {
       "localizations" : {
         "fr" : {
@@ -2128,12 +2025,22 @@
         }
       }
     },
-    "Sauces" : {
+    "Required" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauces"
+            "value" : "Obligatoire"
+          }
+        }
+      }
+    },
+    "Sauces and extras are ticked in your order." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauces et suppléments se cochent dans votre commande."
           }
         }
       }
@@ -2249,6 +2156,46 @@
         }
       }
     },
+    "Sign in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter"
+          }
+        }
+      }
+    },
+    "Sign in to order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous pour commander"
+          }
+        }
+      }
+    },
+    "Sign in to order and follow your orders." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous pour commander et suivre vos commandes."
+          }
+        }
+      }
+    },
+    "Sign in with Apple didn't work" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion avec Apple n’a pas abouti"
+          }
+        }
+      }
+    },
     "Something missing or wrong?" : {
       "localizations" : {
         "fr" : {
@@ -2323,16 +2270,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encore chaud"
-          }
-        }
-      }
-    },
-    "Street" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rue"
           }
         }
       }
@@ -2607,28 +2544,8 @@
         }
       }
     },
-    "Two details and you're ready to order." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux informations et vous pouvez commander."
-          }
-        }
-      }
-    },
     "Tzatziki" : {
       "shouldTranslate" : false
-    },
-    "Use my current location" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser ma position actuelle"
-          }
-        }
-      }
     },
     "Used at checkout." : {
       "localizations" : {
@@ -2733,32 +2650,12 @@
         }
       }
     },
-    "When" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand"
-          }
-        }
-      }
-    },
     "Whipped cream" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chantilly"
-          }
-        }
-      }
-    },
-    "Work" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travail"
           }
         }
       }
@@ -2773,6 +2670,16 @@
         }
       }
     },
+    "Your account and your orders stay on this iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte et vos commandes restent sur cet iPhone."
+          }
+        }
+      }
+    },
     "Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone." : {
       "localizations" : {
         "fr" : {
@@ -2783,22 +2690,22 @@
         }
       }
     },
-    "Your courier uses it if they need to reach you." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre livreur l’utilise s’il doit vous joindre."
-          }
-        }
-      }
-    },
     "Your details stay off this iPhone until you sign up again. Your order in progress is cleared." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos informations sont retirées de cet iPhone jusqu’à votre prochaine inscription. Votre commande en cours est vidée."
+          }
+        }
+      }
+    },
+    "Your details, addresses and orders appear here once you sign in." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos informations, adresses et commandes apparaissent ici après la connexion."
           }
         }
       }
@@ -2819,16 +2726,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos articles"
-          }
-        }
-      }
-    },
-    "Your location couldn't be found. Type the address instead." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de trouver votre position. Saisissez plutôt l’adresse."
           }
         }
       }
@@ -3125,6 +3022,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "huile d’olive"
+          }
+        }
+      }
+    },
+    "or" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ou"
           }
         }
       }

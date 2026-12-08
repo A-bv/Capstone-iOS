@@ -99,6 +99,27 @@ final class OrderStore {
 		}
 	}
 
+	/// Adds or removes a sauce or an extra on a line, for every one of that
+	/// dish in it. A line that then matches another, with the same extras,
+	/// joins it.
+	func toggleExtra(_ extra: DishExtra, in lineID: OrderLine.ID) {
+		guard let index = lines.firstIndex(where: { $0.id == lineID }) else { return }
+		let line = lines[index]
+		var extras = line.extras
+		if let existing = extras.firstIndex(where: { $0.id == extra.id }) {
+			extras.remove(at: existing)
+		} else {
+			extras.append(extra)
+		}
+		let updated = OrderLine(dish: line.dish, quantity: line.quantity, extras: extras)
+		if let other = lines.firstIndex(where: { $0.id == updated.id }), other != index {
+			lines[other].quantity += line.quantity
+			lines.remove(at: index)
+		} else {
+			lines[index] = updated
+		}
+	}
+
 	/// Adds every dish of a past order again, on top of what's already there.
 	func reorder(_ lines: [OrderLine]) {
 		lines.forEach { add($0.dish, quantity: $0.quantity, extras: $0.extras) }

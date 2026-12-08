@@ -14,8 +14,6 @@ enum Route: Hashable {
 	case dish(MenuDish)
 	/// Choosing where this order goes, from the cart.
 	case address
-	/// The saved addresses, from the profile.
-	case addresses
 	case confirmation(PlacedOrder.ID)
 	case tracking(PlacedOrder.ID)
 	case rate(PlacedOrder.ID)

@@ -1,18 +1,53 @@
 import Foundation
 import Observation
 
-/// A place to deliver to, such as "Home".
+/// A place to deliver to, with what the courier needs to know there.
 struct DeliveryAddress: Identifiable, Codable, Hashable {
 	var id = UUID()
-	var label: String
+	/// "Home" or "Work" on addresses saved by earlier versions; empty now,
+	/// since the street already names the address.
+	var label: String = ""
+	/// The number and the street.
 	var street: String
-	/// Apartment, floor or building, optional.
-	var details: String
+	/// Apartment or floor, on addresses saved by earlier versions; they now
+	/// go in the instructions.
+	var details: String = ""
+	var postalCode: String = ""
 	var city: String
+	/// Apartment, floor, gate code, where to leave it. Optional.
+	var instructions: String = ""
 
-	/// "742 Lemon Grove Ave, Apt 4B", for rows and receipts.
+	init(id: UUID = UUID(), label: String = "", street: String, details: String = "", postalCode: String = "", city: String, instructions: String = "") {
+		self.id = id
+		self.label = label
+		self.street = street
+		self.details = details
+		self.postalCode = postalCode
+		self.city = city
+		self.instructions = instructions
+	}
+
+	/// Addresses saved by earlier versions have no postal code or instructions.
+	init(from decoder: Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		id = try container.decode(UUID.self, forKey: .id)
+		label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
+		street = try container.decode(String.self, forKey: .street)
+		details = try container.decodeIfPresent(String.self, forKey: .details) ?? ""
+		postalCode = try container.decodeIfPresent(String.self, forKey: .postalCode) ?? ""
+		city = try container.decode(String.self, forKey: .city)
+		instructions = try container.decodeIfPresent(String.self, forKey: .instructions) ?? ""
+	}
+
+	/// "742 Lemon Grove Ave", for rows and receipts, with the apartment of an
+	/// address saved by an earlier version.
 	var summary: String {
 		[street, details].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: ", ")
+	}
+
+	/// "60601 Chicago".
+	var locality: String {
+		[postalCode, city].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " ")
 	}
 
 	var isComplete: Bool {
@@ -20,16 +55,13 @@ struct DeliveryAddress: Identifiable, Codable, Hashable {
 	}
 }
 
-/// The saved delivery addresses, the one chosen for the next order and the
-/// note for the courier, kept on the device.
+/// The saved delivery addresses and the one chosen for the next order, kept
+/// on the device.
 @MainActor
 @Observable
 final class AddressBook {
 	private(set) var addresses: [DeliveryAddress] = []
 	private(set) var selectedID: DeliveryAddress.ID?
-	var courierNote = "" {
-		didSet { persist() }
-	}
 
 	var selected: DeliveryAddress? {
 		addresses.first { $0.id == selectedID } ?? addresses.first
@@ -38,7 +70,8 @@ final class AddressBook {
 	private struct Saved: Codable {
 		var addresses: [DeliveryAddress]
 		var selectedID: DeliveryAddress.ID?
-		var courierNote: String
+		/// One note for every address, in earlier versions.
+		var courierNote: String?
 	}
 
 	private let store: DefaultsStore<Saved>
@@ -48,7 +81,13 @@ final class AddressBook {
 		if let saved = store.load() {
 			addresses = saved.addresses
 			selectedID = saved.selectedID
-			courierNote = saved.courierNote
+			// The old shared note moves onto the address it was used with.
+			if let note = saved.courierNote, !note.isEmpty,
+			   let index = addresses.firstIndex(where: { $0.id == (selectedID ?? addresses.first?.id) }),
+			   addresses[index].instructions.isEmpty {
+				addresses[index].instructions = note
+				persist()
+			}
 		}
 	}
 
@@ -76,11 +115,10 @@ final class AddressBook {
 	func removeAll() {
 		addresses = []
 		selectedID = nil
-		courierNote = ""
 		store.remove()
 	}
 
 	private func persist() {
-		store.save(Saved(addresses: addresses, selectedID: selectedID, courierNote: courierNote))
+		store.save(Saved(addresses: addresses, selectedID: selectedID))
 	}
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The email and phone fields with their labels, help and errors. Used by the
-/// sign-up screen and by the cart when a guest is about to pay.
+/// The name and email fields with their labels and errors. Used by the
+/// sign-up screen and by the sign-in sheet at payment.
 struct ContactForm: View {
 	@Bindable var viewModel: OnboardingViewModel
 
@@ -9,12 +9,25 @@ struct ContactForm: View {
 	/// above its pinned button (see `keyboardAction`).
 	static let scrollID = "ContactForm"
 
-	private enum Field { case email, phone }
+	private enum Field { case name, email }
 	@FocusState private var focus: Field?
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.large) {
-			LabeledField(title: "Email", error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil) {
+			LabeledField(title: "Name", isRequired: true, error: viewModel.showsNameError ? "Enter your name." : nil) {
+				TextField("Name", text: $viewModel.name, prompt: Text(verbatim: "Jane Doe"))
+					.textContentType(.name)
+					.submitLabel(.next)
+					.focused($focus, equals: .name)
+					.onSubmit { focus = .email }
+			}
+
+			LabeledField(
+				title: "Email",
+				isRequired: true,
+				help: "For your receipts.",
+				error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil
+			) {
 				// The example is verbatim: as a localized key, SwiftUI would turn
 				// the email address into a blue link.
 				TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
@@ -22,34 +35,21 @@ struct ContactForm: View {
 					.keyboardType(.emailAddress)
 					.textInputAutocapitalization(.never)
 					.autocorrectionDisabled()
-					.submitLabel(.next)
+					.submitLabel(.done)
 					.focused($focus, equals: .email)
-					.onSubmit { focus = .phone }
-			}
-
-			LabeledField(
-				title: "Phone",
-				help: "Your courier uses it if they need to reach you.",
-				error: viewModel.showsPhoneError ? "Enter a phone number with at least 10 digits." : nil
-			) {
-				TextField("Phone", text: $viewModel.phone, prompt: Text(verbatim: "(312) 555-0142"))
-					.textContentType(.telephoneNumber)
-					.keyboardType(.phonePad)
-					.focused($focus, equals: .phone)
 			}
 		}
 		.id(Self.scrollID)
 		.onChange(of: focus) { previous, _ in
+			if previous == .name { viewModel.hasLeftName = true }
 			if previous == .email { viewModel.hasLeftEmail = true }
-			if previous == .phone { viewModel.hasLeftPhone = true }
 		}
 	}
 }
 
 extension View {
 	/// Pins a form's main button just above the on-screen keyboard while it
-	/// is up. The keyboard covers the button in the form, and the phone
-	/// keypad has no Return key to move on with. `isShown` follows the
+	/// is up, since the keyboard covers the button in the form. `isShown` follows the
 	/// keyboard, so the button in the form can use `hiddenWhilePinned` and
 	/// there is only ever one. With a hardware keyboard nothing is covered,
 	/// and nothing is pinned. The system scrolls a field clear of the
@@ -95,15 +95,17 @@ extension View {
 }
 
 /// A label above a capsule field, with an optional line of help or an error.
+/// A required field's label ends with an asterisk.
 struct LabeledField<Field: View>: View {
 	let title: LocalizedStringKey
+	var isRequired = false
 	var help: LocalizedStringKey?
 	var error: LocalizedStringKey?
 	@ViewBuilder var field: Field
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
-			Text(title)
+			(Text(title) + Text(verbatim: isRequired ? " *" : ""))
 				.eyebrowStyle()
 				.padding(.horizontal, Spacing.xSmall)
 				.accessibilityHidden(true)
@@ -116,7 +118,9 @@ struct LabeledField<Field: View>: View {
 				.background(Color.surface, in: Capsule())
 				.overlay(Capsule().strokeBorder(error == nil ? Color.hairline : Color.destructive, lineWidth: 1))
 				.accessibilityLabel(Text(title))
-				.accessibilityHint(error.map { Text($0) } ?? help.map { Text($0) } ?? Text(verbatim: ""))
+				// The asterisk is in the hidden label; VoiceOver says "Required"
+				// instead. A value would hide what was typed.
+				.accessibilityHint(error.map { Text($0) } ?? help.map { Text($0) } ?? (isRequired ? Text("Required") : Text(verbatim: "")))
 
 			if let error {
 				Label(error, systemImage: "exclamationmark.circle.fill")

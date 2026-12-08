@@ -2,9 +2,10 @@ import SwiftUI
 
 /// One dish: the photo runs under the bar and moves slower than the sheet
 /// that rises over it, and the dish's name moves into the bar once the photo
-/// has scrolled away. The sheet says what's in the dish and lets the person
-/// add sauces and extras; the action bar floats above the home indicator
-/// with the price of what they've chosen.
+/// has scrolled away. The name, price, calories, diet and description show
+/// without scrolling; ingredients and allergens follow. Sauces and extras
+/// are ticked in the order. The action bar floats above the home indicator
+/// with the price.
 struct DishDetailView: View {
 	let dish: MenuDish
 
@@ -13,17 +14,16 @@ struct DishDetailView: View {
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	@State private var quantity = 1
-	@State private var chosenExtras: Set<DishExtra.ID> = []
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
 	@State private var addedCount = 0
 
 	private var facts: DishFacts? { DishFacts.for(feedTitle: dish.id) }
-	private var extras: [DishExtra] { DishExtra.options(forCategory: dish.category) }
+	private var hasExtras: Bool { !DishExtra.options(forCategory: dish.category).isEmpty }
 
-	/// About a third of the screen, so the name, the description and the
-	/// first sauces show without scrolling on every iPhone.
+	/// About a third of the screen, so the name, the price, the facts and the
+	/// description show without scrolling on every iPhone.
 	private var photoHeight: CGFloat {
 		min(340, max(240, viewportHeight * 0.33))
 	}
@@ -92,8 +92,9 @@ struct DishDetailView: View {
 		}
 		.frame(height: photoHeight + topInset)
 		// Clipped before the negative padding, so the part under the bars
-		// stays visible.
-		.clipped()
+		// stays visible. The clip grows upward with the pull, so the
+		// stretched photo fills the top and no band of the page shows there.
+		.clipShape(GrowingTopRectangle(extraTop: stretch))
 		.padding(.top, -topInset)
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel(Text("Photo of \(dish.title)"))
@@ -139,17 +140,14 @@ struct DishDetailView: View {
 					.fixedSize(horizontal: false, vertical: true)
 			}
 
-			let sauces = extras.filter { $0.kind == .sauce }
-			let others = extras.filter { $0.kind == .extra }
-			if !sauces.isEmpty {
-				extrasGroup(title: "Sauces", options: sauces)
-			}
-			if !others.isEmpty {
-				extrasGroup(title: "Extras", options: others)
+			if hasExtras {
+				Label("Sauces and extras are ticked in your order.", systemImage: "checkmark.circle")
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
 			}
 
-			// After the choices: sauces and extras are what people act on,
-			// so they come before the reference details.
+			// Below the fold: what's in it, for those who look.
 			if let facts {
 				ingredients(facts)
 			}
@@ -244,33 +242,10 @@ struct DishDetailView: View {
 		return list.prefix(1).uppercased() + list.dropFirst()
 	}
 
-	private func extrasGroup(title: LocalizedStringKey, options: [DishExtra]) -> some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
-			SectionCaption(title)
-			GroupCard {
-				ForEach(Array(options.enumerated()), id: \.element.id) { index, extra in
-					if index > 0 { RowDivider() }
-					ExtraRow(extra: extra, isOn: chosenExtras.contains(extra.id)) {
-						if chosenExtras.contains(extra.id) {
-							chosenExtras.remove(extra.id)
-						} else {
-							chosenExtras.insert(extra.id)
-						}
-					}
-				}
-			}
-		}
-		.sensoryFeedback(.selection, trigger: chosenExtras)
-	}
-
 	// MARK: - Action bar
 
-	private var chosen: [DishExtra] {
-		extras.filter { chosenExtras.contains($0.id) }
-	}
-
 	private var total: Decimal {
-		(dish.priceValue + chosen.reduce(0) { $0 + $1.price }) * Decimal(quantity)
+		dish.priceValue * Decimal(quantity)
 	}
 
 	private var actionBar: some View {
@@ -286,7 +261,7 @@ struct DishDetailView: View {
 			.padding(2)
 
 			Button {
-				order.add(dish, quantity: quantity, extras: chosen)
+				order.add(dish, quantity: quantity)
 				addedCount += 1
 				dismiss()
 			} label: {
@@ -325,34 +300,11 @@ private struct FactChip: View {
 	}
 }
 
-/// A sauce or an extra with its price and a check, toggled by a tap.
-private struct ExtraRow: View {
-	let extra: DishExtra
-	let isOn: Bool
-	let toggle: () -> Void
+/// A rectangle taller by `extraTop` above its own bounds.
+private struct GrowingTopRectangle: Shape {
+	var extraTop: CGFloat
 
-	var body: some View {
-		Button(action: toggle) {
-			HStack(spacing: Spacing.medium) {
-				Text(verbatim: extra.name)
-					.font(.body17Semibold)
-					.foregroundStyle(Color.ink)
-					.frame(maxWidth: .infinity, alignment: .leading)
-				Text(extra.price == 0 ? String(localized: "Free") : "+\(Money.format(extra.price))")
-					.font(.secondaryBold)
-					.monospacedDigit()
-					.foregroundStyle(Color.inkSecondary)
-				Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-					.font(.system(size: 22))
-					.foregroundStyle(isOn ? Color.brandText : Color.ink.opacity(0.25))
-					.contentTransition(.symbolEffect(.replace))
-			}
-			.padding(.horizontal, Spacing.medium)
-			.frame(minHeight: Metrics.minimumTapTarget + 8)
-			.contentShape(Rectangle())
-		}
-		.buttonStyle(.plain)
-		.accessibilityElement(children: .combine)
-		.accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+	func path(in rect: CGRect) -> Path {
+		Path(CGRect(x: rect.minX, y: rect.minY - extraTop, width: rect.width, height: rect.height + extraTop))
 	}
 }

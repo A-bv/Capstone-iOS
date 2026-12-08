@@ -36,23 +36,65 @@ struct AccountTests {
 
 	// MARK: - Store
 
-	@Test func signUpNeedsNoName() {
+	@Test func signUpKeepsTheNameAndEmailWithNoPhone() {
 		let store = AccountStore(defaults: defaults)
-		store.signUp(email: "jane@example.com", phone: "(312) 555-0142")
+		store.signUp(name: " Jane Doe ", email: "jane@example.com")
 
 		#expect(store.isSignedIn)
-		#expect(store.account?.name == "")
+		#expect(store.account?.name == "Jane Doe")
+		#expect(store.account?.phone == "")
+	}
+
+	@Test func thePhoneIsOptionalButMustBeCallableWhenGiven() {
+		#expect(ContactValidator.isValidOptionalPhone(""))
+		#expect(ContactValidator.isValidOptionalPhone("(312) 555-0142"))
+		#expect(!ContactValidator.isValidOptionalPhone("555"))
+	}
+
+	// MARK: - Sign-in form
+
+	@Test func theFormNeedsANameAndAnEmail() {
+		let form = OnboardingViewModel()
+		form.email = "jane@example.com"
+		#expect(!form.canContinue)
+
+		form.name = "Jane"
+		#expect(form.canContinue)
+	}
+
+	@Test func appleWithANameAndAnEmailSignsIn() {
+		let accounts = AccountStore(defaults: defaults)
+		let form = OnboardingViewModel()
+		var name = PersonNameComponents()
+		name.givenName = "Jane"
+		name.familyName = "Doe"
+
+		#expect(form.signInWithApple(name: name, email: "jane@privaterelay.appleid.com", accounts: accounts))
+		#expect(accounts.account?.name.contains("Jane") == true)
+		#expect(accounts.account?.email == "jane@privaterelay.appleid.com")
+	}
+
+	@Test func appleWithoutTheEmailLeavesItToType() {
+		let accounts = AccountStore(defaults: defaults)
+		let form = OnboardingViewModel()
+		var name = PersonNameComponents()
+		name.givenName = "Jane"
+
+		#expect(!form.signInWithApple(name: name, email: nil, accounts: accounts))
+		#expect(!accounts.isSignedIn)
+		#expect(form.name == "Jane")
+		#expect(form.appleKeptDetails)
 	}
 
 	@Test func accountSurvivesARelaunch() {
-		AccountStore(defaults: defaults).signUp(email: "jane@example.com", phone: "3125550142")
+		AccountStore(defaults: defaults).signUp(name: "Jane", email: "jane@example.com")
 		let relaunched = AccountStore(defaults: defaults)
 		#expect(relaunched.account?.email == "jane@example.com")
 	}
 
 	@Test func logOutForgetsTheAccount() {
 		let store = AccountStore(defaults: defaults)
-		store.signUp(email: "jane@example.com", phone: "3125550142")
+		store.signUp(name: "Jane", email: "jane@example.com")
 		store.logOut()
 
 		#expect(!store.isSignedIn)

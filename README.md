@@ -21,13 +21,13 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 ## Features
 
 - Browse the menu by course and search it.
-- Open a dish for its ingredients and allergens, and add sauces and extras.
-- Order for delivery or pickup, with a note for the kitchen and a tip for the courier.
+- Open a dish for its description, calories, ingredients and allergens.
+- Tick sauces and extras on each dish of the order, and choose delivery or pickup, with a note for the kitchen and a tip for the courier.
 - Pay with Apple Pay or a demo card. Payment is simulated.
-- Save delivery addresses, or find the current one from the iPhone's location.
+- Save delivery addresses, each with instructions for the courier.
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
 - Rate a delivered order, and order it again from the profile.
-- Sign up with only an email and a phone, or browse as a guest.
+- Sign in with Apple or with a name and an email, or browse as a guest and sign in at payment.
 - Use the app in English or French, in light or dark mode, at any text size.
 
 <p align="center">
@@ -141,7 +141,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 61 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts, the menu and the image pipeline.
+- **Swift Testing:** 68 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
 - **UI tests:** 5 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request, and retries a failed test up to three times.

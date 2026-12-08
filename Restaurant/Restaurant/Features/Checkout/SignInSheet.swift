@@ -1,0 +1,53 @@
+import SwiftUI
+
+/// Asked when a guest pays: Sign in with Apple, or a name and an email.
+/// Signing in creates the account on this iPhone and goes on to payment.
+struct SignInSheet: View {
+	let onSignedIn: () -> Void
+
+	@Environment(AccountStore.self) private var accounts
+	@Environment(\.dismiss) private var dismiss
+	@State private var viewModel = OnboardingViewModel()
+	@State private var isKeyboardUp = false
+
+	var body: some View {
+		NavigationStack {
+			ScrollViewReader { proxy in
+				ScrollView {
+					VStack(alignment: .leading, spacing: Spacing.xLarge) {
+						VStack(alignment: .leading, spacing: Spacing.xSmall) {
+							Text("Sign in to order")
+								.font(.sectionTitle)
+								.foregroundStyle(Color.ink)
+								.accessibilityAddTraits(.isHeader)
+							Text("Your account and your orders stay on this iPhone.")
+								.font(.body17)
+								.foregroundStyle(Color.inkSecondary)
+								.fixedSize(horizontal: false, vertical: true)
+						}
+						SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp, onSignedIn: finish)
+					}
+					.padding(Spacing.xLarge)
+				}
+				.scrollDismissesKeyboard(.interactively)
+				.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
+					viewModel.signUp(with: accounts)
+					finish()
+				}
+			}
+			.background(Color.groundTop)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) {
+					Button("Cancel") { dismiss() }
+				}
+			}
+		}
+		.presentationDetents([.large])
+	}
+
+	private func finish() {
+		guard accounts.isSignedIn else { return }
+		dismiss()
+		onSignedIn()
+	}
+}

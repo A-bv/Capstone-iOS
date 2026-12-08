@@ -57,6 +57,34 @@ struct OrderTests {
 		#expect(order.lines.first?.extras == [tzatziki])
 	}
 
+	@Test func tickingAnExtraInTheCartChangesTheLineInPlace() throws {
+		let order = OrderStore()
+		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first { $0.id == "tzatziki" })
+		order.add(bruschetta)
+		order.add(pasta, quantity: 2)
+		let line = try #require(order.lines.last)
+
+		order.toggleExtra(tzatziki, in: line.id)
+		#expect(order.lines.map(\.dish.id) == ["Bruschetta", "Pasta"], "The line keeps its place")
+		#expect(order.lines.last?.extras == [tzatziki])
+		#expect(order.lines.last?.lineTotal == Decimal(string: "27.00"), "2 × (12.50 + 1.00)")
+
+		order.toggleExtra(tzatziki, in: try #require(order.lines.last).id)
+		#expect(order.lines.last?.extras.isEmpty == true)
+	}
+
+	@Test func tickingAnExtraThatMatchesAnotherLineJoinsThem() throws {
+		let order = OrderStore()
+		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first { $0.id == "tzatziki" })
+		order.add(pasta, extras: [tzatziki])
+		order.add(pasta, quantity: 2)
+		let plain = try #require(order.lines.last)
+
+		order.toggleExtra(tzatziki, in: plain.id)
+		#expect(order.lines.count == 1)
+		#expect(order.lines.first?.quantity == 3)
+	}
+
 	@Test func anOrderSavedBeforeExtrasStillLoads() throws {
 		let json = Data(#"{"dish":{"id":"Pasta","title":"Pasta","price":"10","description":"","category":"mains"},"quantity":2}"#.utf8)
 		let line = try JSONDecoder().decode(OrderLine.self, from: json)

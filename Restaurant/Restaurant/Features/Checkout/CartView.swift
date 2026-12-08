@@ -1,9 +1,10 @@
 import PassKit
 import SwiftUI
 
-/// The order before it's paid: how it reaches the customer, what's in it,
-/// the tip, how to pay and the receipt, with the total and the pay button
-/// floating at the bottom.
+/// The order before it's paid: what's in it first, each dish with its
+/// sauces and extras to tick, then how it reaches the customer, the tip, how
+/// to pay and the receipt, with the total and the pay button floating at the
+/// bottom.
 struct CartView: View {
 	@State private var checkout: CheckoutViewModel
 
@@ -12,7 +13,7 @@ struct CartView: View {
 	@Environment(Router.self) private var router
 
 	@State private var isTitleInBar = false
-	@State private var isAskingForContact = false
+	@State private var isSigningIn = false
 
 	init(checkout: CheckoutViewModel) {
 		_checkout = State(initialValue: checkout)
@@ -28,16 +29,9 @@ struct CartView: View {
 				if order.isEmpty {
 					emptyState
 				} else {
-					SegmentedBar(
-						options: [
-							.init(id: Fulfillment.delivery, title: String(localized: "Delivery"), systemImage: "scooter"),
-							.init(id: Fulfillment.pickup, title: String(localized: "Pickup"), systemImage: "bag"),
-						],
-						selection: $order.fulfillment,
-						accessibilityLabel: String(localized: "How you get your order")
-					)
-					fulfillmentCard
+					addMoreDishes
 					itemsSection
+					fulfillmentSection
 					if order.fulfillment == .delivery {
 						tipSection
 					}
@@ -54,8 +48,8 @@ struct CartView: View {
 		.safeAreaInset(edge: .bottom) {
 			if !order.isEmpty { payBar.bottomBarBackdrop() }
 		}
-		.sheet(isPresented: $isAskingForContact) {
-			GuestContactSheet { startPayment() }
+		.sheet(isPresented: $isSigningIn) {
+			SignInSheet {}
 		}
 		.alert(
 			"Payment failed",
@@ -95,47 +89,27 @@ struct CartView: View {
 		.padding(.top, Spacing.xxxLarge)
 	}
 
-	// MARK: - Delivery or pickup
+	// MARK: - Items
 
-	@ViewBuilder
-	private var fulfillmentCard: some View {
+	/// On its own above the dishes, so it's found without scrolling past them.
+	private var addMoreDishes: some View {
 		GroupCard {
-			switch order.fulfillment {
-			case .delivery:
-				Button { router.push(.address) } label: {
-					if let address = addresses.selected {
-						DetailRow(caption: "Deliver to", title: Text(verbatim: address.label), detail: Text(verbatim: address.summary), systemImage: "house.fill", showsChevron: true)
-					} else {
-						DetailRow(caption: "Deliver to", title: Text("Add a delivery address"), detail: Text("Needed before you pay"), systemImage: "plus", showsChevron: true)
-					}
-				}
-				.buttonStyle(.plain)
-				RowDivider()
-				DetailRow(caption: "When", title: Text("As soon as possible"), detail: Text("About 30 minutes"), systemImage: "clock.fill", tint: .sage)
-			case .pickup:
-				DetailRow(caption: "Pick up at", title: Text(verbatim: "Little Lemon, Chicago"), detail: Text("At the counter, under your name"), systemImage: "storefront.fill")
-				RowDivider()
-				DetailRow(caption: "When", title: Text("As soon as possible"), detail: Text("Ready in about 20 minutes"), systemImage: "clock.fill", tint: .sage)
+			Button { router.tab = .menu } label: {
+				RowLabel(title: "Add more dishes", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
 			}
+			.buttonStyle(.plain)
 		}
 	}
-
-	// MARK: - Items
 
 	private var itemsSection: some View {
 		@Bindable var order = order
 
 		return VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Your items")
-			GroupCard {
-				ForEach(order.lines) { line in
+			ForEach(order.lines) { line in
+				GroupCard {
 					CartLineRow(line: line)
-					RowDivider()
 				}
-				Button { router.tab = .menu } label: {
-					RowLabel(title: "Add more dishes", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
-				}
-				.buttonStyle(.plain)
 			}
 
 			TextField("Note for the kitchen", text: $order.kitchenNote, prompt: Text("Note for the kitchen: allergies, no onions…"), axis: .vertical)
@@ -146,6 +120,40 @@ struct CartView: View {
 				.padding(.vertical, Spacing.medium + 2)
 				.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 				.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+		}
+	}
+
+	// MARK: - Delivery or pickup
+
+	/// How the order reaches the customer, in one row: where, and when.
+	private var fulfillmentSection: some View {
+		@Bindable var order = order
+
+		return VStack(alignment: .leading, spacing: Spacing.medium) {
+			SectionCaption("Delivery or pickup")
+			SegmentedBar(
+				options: [
+					.init(id: Fulfillment.delivery, title: String(localized: "Delivery"), systemImage: "scooter"),
+					.init(id: Fulfillment.pickup, title: String(localized: "Pickup"), systemImage: "bag"),
+				],
+				selection: $order.fulfillment,
+				accessibilityLabel: String(localized: "How you get your order")
+			)
+			GroupCard {
+				switch order.fulfillment {
+				case .delivery:
+					Button { router.push(.address) } label: {
+						if let address = addresses.selected {
+							DetailRow(caption: "Deliver to", title: Text(verbatim: address.summary), detail: Text("As soon as possible · about 30 minutes"), systemImage: "house.fill", showsChevron: true)
+						} else {
+							DetailRow(caption: "Deliver to", title: Text("Add a delivery address"), detail: Text("As soon as possible · about 30 minutes"), systemImage: "plus", showsChevron: true)
+						}
+					}
+					.buttonStyle(.plain)
+				case .pickup:
+					DetailRow(caption: "Pick up at", title: Text(verbatim: "Little Lemon, Chicago"), detail: Text("As soon as possible · about 20 minutes"), systemImage: "storefront.fill")
+				}
+			}
 		}
 	}
 
@@ -239,6 +247,9 @@ struct CartView: View {
 						.frame(maxWidth: .infinity, minHeight: 52)
 						.background(Color.lemon, in: Capsule())
 						.accessibilityLabel(Text("Paying"))
+				} else if checkout.blocker == .needsAccount {
+					Button("Sign in") { isSigningIn = true }
+						.buttonStyle(.primary)
 				} else if checkout.blocker == .needsAddress {
 					Button("Add an address") { router.push(.address) }
 						.buttonStyle(.primary)
@@ -260,10 +271,6 @@ struct CartView: View {
 	}
 
 	private func startPayment() {
-		if checkout.blocker == .needsContact {
-			isAskingForContact = true
-			return
-		}
 		Task { await checkout.pay() }
 	}
 }
@@ -324,47 +331,97 @@ private struct DetailRow: View {
 	}
 }
 
-/// One dish in the cart, with its line total and a stepper. Taking the last
-/// one out removes the dish.
+/// One dish in the cart, with its line total and a stepper, then the
+/// sauces and extras of its course to tick. Taking the last one out removes
+/// the dish.
 private struct CartLineRow: View {
 	let line: OrderLine
 	@Environment(OrderStore.self) private var order
 
+	private var options: [DishExtra] {
+		let all = DishExtra.options(forCategory: line.dish.category)
+		return all.filter { $0.kind == .sauce } + all.filter { $0.kind == .extra }
+	}
+
 	var body: some View {
-		HStack(spacing: Spacing.medium) {
-			DishPhoto(url: line.dish.imageURL)
-				.frame(width: 56, height: 56)
-				.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
-				.accessibilityHidden(true)
-			VStack(alignment: .leading, spacing: 2) {
-				Text(verbatim: line.dish.title)
-					.font(.dishName)
-					.foregroundStyle(Color.ink)
-					.lineLimit(2)
-				if let extras = line.extrasSummary {
-					Text(verbatim: extras)
-						.font(.secondary)
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			HStack(spacing: Spacing.medium) {
+				DishPhoto(url: line.dish.imageURL)
+					.frame(width: 56, height: 56)
+					.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
+					.accessibilityHidden(true)
+				VStack(alignment: .leading, spacing: 2) {
+					Text(verbatim: line.dish.title)
+						.font(.dishName)
+						.foregroundStyle(Color.ink)
+						.lineLimit(2)
+					Text(Money.format(line.lineTotal))
+						.font(.secondaryBold)
+						.monospacedDigit()
 						.foregroundStyle(Color.inkSecondary)
-						.fixedSize(horizontal: false, vertical: true)
+						.contentTransition(.numericText())
 				}
-				Text(Money.format(line.lineTotal))
+				.frame(maxWidth: .infinity, alignment: .leading)
+				.accessibilityElement(children: .combine)
+				QuantityStepper(
+					name: line.dish.title,
+					quantity: line.quantity,
+					look: .inline,
+					onDecrement: { order.decrement(line.id) },
+					onIncrement: { order.increment(line.id) }
+				)
+			}
+			.padding(Spacing.small)
+
+			if !options.isEmpty {
+				VStack(spacing: 0) {
+					ForEach(options) { extra in
+						Rectangle()
+							.fill(Color.hairline)
+							.frame(height: 1)
+							.padding(.horizontal, Spacing.medium)
+							.accessibilityHidden(true)
+						ExtraOptionRow(extra: extra, isOn: line.extras.contains { $0.id == extra.id }) {
+							withAnimation(.snappy) { order.toggleExtra(extra, in: line.id) }
+						}
+					}
+				}
+			}
+		}
+		.sensoryFeedback(.selection, trigger: line.quantity)
+		.sensoryFeedback(.selection, trigger: line.extras)
+	}
+}
+
+/// A sauce or an extra for one dish of the order, with its price and a check.
+private struct ExtraOptionRow: View {
+	let extra: DishExtra
+	let isOn: Bool
+	let toggle: () -> Void
+
+	var body: some View {
+		Button(action: toggle) {
+			HStack(spacing: Spacing.medium) {
+				Text(verbatim: extra.name)
+					.font(.body17)
+					.foregroundStyle(Color.ink)
+					.frame(maxWidth: .infinity, alignment: .leading)
+				Text(extra.price == 0 ? String(localized: "Free") : "+\(Money.format(extra.price))")
 					.font(.secondaryBold)
 					.monospacedDigit()
 					.foregroundStyle(Color.inkSecondary)
-					.contentTransition(.numericText())
+				Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+					.font(.system(size: 22))
+					.foregroundStyle(isOn ? Color.brandText : Color.ink.opacity(0.25))
+					.contentTransition(.symbolEffect(.replace))
 			}
-			.frame(maxWidth: .infinity, alignment: .leading)
-			.accessibilityElement(children: .combine)
-			QuantityStepper(
-				name: line.dish.title,
-				quantity: line.quantity,
-				look: .inline,
-				onDecrement: { order.decrement(line.id) },
-				onIncrement: { order.increment(line.id) }
-			)
+			.padding(.horizontal, Spacing.medium)
+			.frame(minHeight: Metrics.minimumTapTarget + 4)
+			.contentShape(Rectangle())
 		}
-		.padding(Spacing.small)
-		.sensoryFeedback(.selection, trigger: line.quantity)
+		.buttonStyle(.plain)
+		.accessibilityElement(children: .combine)
+		.accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
 	}
 }
 

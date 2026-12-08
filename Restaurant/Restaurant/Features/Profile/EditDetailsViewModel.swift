@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-/// The personal details form: an optional name, the email and the phone.
-/// Saving is offered only once something changed and both contacts are
-/// valid. A guest who saves here gets an account.
+/// The personal details form: the name, the email and an optional phone.
+/// Saving is offered only once something changed and the details are
+/// valid.
 @MainActor
 @Observable
 final class EditDetailsViewModel {
@@ -29,7 +29,10 @@ final class EditDetailsViewModel {
 	}
 
 	var isDirty: Bool { edited != saved }
-	var canSave: Bool { isDirty && ContactValidator.isValidEmail(email) && ContactValidator.isValidPhone(phone) }
+	var canSave: Bool {
+		isDirty && ContactValidator.isValidName(name) && ContactValidator.isValidEmail(email) && ContactValidator.isValidOptionalPhone(phone)
+	}
+	var showsNameError: Bool { !ContactValidator.isValidName(name) }
 	var showsEmailError: Bool { hasLeftEmail && !email.isEmpty && !ContactValidator.isValidEmail(email) }
 	var showsPhoneError: Bool { hasLeftPhone && !phone.isEmpty && !ContactValidator.isValidPhone(phone) }
 

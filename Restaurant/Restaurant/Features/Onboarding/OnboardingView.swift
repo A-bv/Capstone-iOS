@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// The first screen: the restaurant's photo, then two details and you're in.
-/// "Just browsing" opens the menu without an account; the details are asked
-/// for later, at payment.
+/// The first screen: the restaurant's photo, then Sign in with Apple or a
+/// name and an email. "Just browsing" opens the menu without an account;
+/// signing in is asked for later, at payment.
 struct OnboardingView: View {
 	@Environment(AccountStore.self) private var accounts
-	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@State private var viewModel = OnboardingViewModel()
 	@State private var legalPage: LegalPage?
-	@State private var showsSignInInfo = false
 	@State private var isKeyboardUp = false
+	@State private var heroMinY: CGFloat = 0
 
 	var body: some View {
 		ScrollViewReader { proxy in
@@ -20,7 +19,6 @@ struct OnboardingView: View {
 						.padding(.top, -CornerRadius.sheet)
 				}
 			}
-			.scrollBounceBehavior(.basedOnSize)
 			.scrollDismissesKeyboard(.interactively)
 			.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
 				viewModel.signUp(with: accounts)
@@ -34,11 +32,6 @@ struct OnboardingView: View {
 		.sheet(item: $legalPage) { page in
 			NavigationStack { LegalView(page: page) }
 				.presentationDetents([.medium, .large])
-		}
-		.alert("Accounts live on this iPhone", isPresented: $showsSignInInfo) {
-			Button("OK", role: .cancel) {}
-		} message: {
-			Text("Little Lemon has no online accounts yet. Sign up again with the same email to keep ordering.")
 		}
 		.sensoryFeedback(.success, trigger: accounts.isSignedIn)
 	}
@@ -60,14 +53,25 @@ struct OnboardingView: View {
 		.padding(.horizontal, Spacing.xLarge)
 		.padding(.bottom, CornerRadius.sheet + Spacing.xLarge)
 		.frame(maxWidth: .infinity, minHeight: 330, alignment: .bottomLeading)
+		// Pulled down, the photo grows upward with the pull, so the top of the
+		// screen never shows a band of the page's ground.
 		.background {
-			Image("MenuHeaderImage")
-				.resizable()
-				.scaledToFill()
-				.overlay { HeroScrim() }
-				.accessibilityHidden(true)
+			GeometryReader { proxy in
+				Image("MenuHeaderImage")
+					.resizable()
+					.scaledToFill()
+					.frame(width: proxy.size.width, height: proxy.size.height + heroStretch)
+					.overlay { HeroScrim() }
+					.clipped()
+					.offset(y: -heroStretch)
+			}
+			.accessibilityHidden(true)
 		}
-		.clipped()
+		.onGeometryChange(for: CGFloat.self) { proxy in
+			proxy.frame(in: .scrollView).minY
+		} action: { newValue in
+			heroMinY = newValue
+		}
 		.overlay(alignment: .topLeading) {
 			LogoBadge()
 				.padding(.leading, Spacing.large)
@@ -82,28 +86,18 @@ struct OnboardingView: View {
 					.font(.sectionTitle)
 					.foregroundStyle(Color.ink)
 					.accessibilityAddTraits(.isHeader)
-				Text("Two details and you're ready to order.")
+				Text("Sign in to order and follow your orders.")
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 			}
 
-			ContactForm(viewModel: viewModel)
+			// Signing in switches the app to the menu by itself.
+			SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp) {}
 
-			Button("Continue") { viewModel.signUp(with: accounts) }
-				.buttonStyle(.primary)
-				.disabled(!viewModel.canContinue)
-				.hiddenWhilePinned(isKeyboardUp)
-
-			// Side by side, stacked at accessibility text sizes rather than
-			// broken in the middle of a word.
-			linksLayout {
-				haveAnAccount
-				Spacer(minLength: 0)
-				justBrowsing
-			}
-			.font(.body17Semibold)
-			.foregroundStyle(Color.brandText)
-			.frame(minHeight: Metrics.minimumTapTarget)
+			Button("Just browsing") { accounts.continueAsGuest() }
+				.font(.body17Semibold)
+				.foregroundStyle(Color.brandText)
+				.frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget)
 
 			legalLine
 		}
@@ -119,21 +113,10 @@ struct OnboardingView: View {
 		}
 	}
 
+	/// How far the screen is pulled down past its top.
+	private var heroStretch: CGFloat { max(0, heroMinY) }
+
 	/// One sentence with two links, so it wraps as text and translates whole.
-	private var linksLayout: AnyLayout {
-		dynamicTypeSize.isAccessibilitySize
-			? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.medium))
-			: AnyLayout(HStackLayout())
-	}
-
-	private var haveAnAccount: some View {
-		Button("I have an account") { showsSignInInfo = true }
-	}
-
-	private var justBrowsing: some View {
-		Button("Just browsing") { accounts.continueAsGuest() }
-	}
-
 	private var legalLine: some View {
 		Text("By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
 			.font(.secondary)

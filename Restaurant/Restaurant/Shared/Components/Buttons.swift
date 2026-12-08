@@ -68,19 +68,6 @@ struct SurfaceButtonStyle: ButtonStyle {
 	}
 }
 
-/// A 48-point round glass button holding one symbol, such as back or close.
-struct GlassCircleButtonStyle: ButtonStyle {
-	func makeBody(configuration: Configuration) -> some View {
-		configuration.label
-			.font(.body17Bold)
-			.foregroundStyle(Color.ink)
-			.frame(width: Metrics.controlSize, height: Metrics.controlSize)
-			.glass(.control, in: Circle())
-			.contentShape(Circle())
-			.opacity(configuration.isPressed ? 0.7 : 1)
-	}
-}
-
 extension ButtonStyle where Self == PrimaryButtonStyle {
 	static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
 }
@@ -92,8 +79,4 @@ extension ButtonStyle where Self == GlassButtonStyle {
 extension ButtonStyle where Self == SurfaceButtonStyle {
 	static var surface: SurfaceButtonStyle { SurfaceButtonStyle() }
 	static var destructiveSurface: SurfaceButtonStyle { SurfaceButtonStyle(role: .destructive) }
-}
-
-extension ButtonStyle where Self == GlassCircleButtonStyle {
-	static var glassCircle: GlassCircleButtonStyle { GlassCircleButtonStyle() }
 }

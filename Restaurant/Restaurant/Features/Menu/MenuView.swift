@@ -66,8 +66,12 @@ struct MenuView: View {
 						} action: { newValue in
 							contentBottom = newValue
 						}
+
+					// The space that lets the last course reach the top,
+					// signed with the restaurant's lemon rather than left bare.
+					MenuFooter()
+						.frame(maxWidth: .infinity, minHeight: endPadding, alignment: .top)
 				}
-				.padding(.bottom, endPadding)
 			}
 			.scrollDismissesKeyboard(.immediately)
 			.onGeometryChange(for: [CGFloat].self) { proxy in
@@ -302,6 +306,28 @@ struct Avatar: View {
 		// Olive into the deep olive: on plain olive the lemon initials
 		// measure only 4.5:1.
 		.background(LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom), in: Circle())
+		.accessibilityHidden(true)
+	}
+}
+
+/// The end of the menu: the lemon from the logo and the restaurant's name,
+/// faint, like the last line of a printed menu.
+private struct MenuFooter: View {
+	var body: some View {
+		VStack(spacing: Spacing.medium) {
+			Image("LemonMark")
+				.resizable()
+				.scaledToFit()
+				.frame(width: 64)
+				.opacity(0.55)
+			Text(verbatim: "Little Lemon")
+				.font(.sectionTitle)
+				.foregroundStyle(Color.inkSecondary)
+			Text("Mediterranean · Chicago")
+				.eyebrowStyle()
+		}
+		.padding(.top, Spacing.xxxLarge)
+		.padding(.bottom, Spacing.xxLarge)
 		.accessibilityHidden(true)
 	}
 }

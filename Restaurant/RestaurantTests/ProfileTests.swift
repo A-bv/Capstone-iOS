@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct ProfileTests {
 	private let defaults: UserDefaults
-	private let jane = Account(name: "", email: "jane@example.com", phone: "3125550142")
+	private let jane = Account(name: "Jane", email: "jane@example.com", phone: "3125550142")
 
 	init() {
 		let suite = "ProfileTests-\(UUID().uuidString)"
@@ -52,17 +52,14 @@ struct ProfileTests {
 		#expect(!form.canSave)
 	}
 
-	@Test func aGuestWhoSavesGetsAnAccount() {
-		let accounts = AccountStore(defaults: defaults)
-		accounts.continueAsGuest()
-		let form = EditDetailsViewModel(account: nil)
+	@Test func theNameIsRequiredAndThePhoneIsNot() {
+		let form = EditDetailsViewModel(account: jane)
+		form.name = " "
+		#expect(!form.canSave)
 
-		form.email = "sam@example.com"
-		form.phone = "(312) 555-0199"
-		form.save(to: accounts)
-
-		#expect(accounts.isSignedIn)
-		#expect(!accounts.isGuest)
+		form.name = "Jane"
+		form.phone = ""
+		#expect(form.canSave, "A phone can be removed")
 	}
 
 	// MARK: - Orders

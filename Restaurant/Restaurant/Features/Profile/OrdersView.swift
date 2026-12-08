@@ -13,7 +13,7 @@ struct OrdersView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Orders", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: "Order history", isScrolledAway: $isTitleInBar)
 
 				if tracker.orders.isEmpty {
 					ContentUnavailableView {
@@ -39,7 +39,7 @@ struct OrdersView: View {
 			.padding(.bottom, Spacing.xxLarge)
 		}
 		.background(GoldenHourBackground())
-		.barTitle("Orders", isShown: isTitleInBar)
+		.barTitle("Order history", isShown: isTitleInBar)
 		.sensoryFeedback(.success, trigger: reorderCount)
 	}
 }

@@ -1,14 +1,15 @@
 import Foundation
 import Observation
 
-/// Keeps the account on the device. Signing up, editing details, logging out
-/// and deleting the account all go through it, so every screen sees the change.
+/// Keeps the account on the device. Signing up, with the form or with Apple,
+/// editing details, logging out and deleting the account all go through it,
+/// so every screen sees the change.
 @MainActor
 @Observable
 final class AccountStore {
 	private(set) var account: Account?
-	/// Set by "Just browsing": the menu opens without an account, and the
-	/// details are asked for at payment. Not saved, so a relaunch asks again.
+	/// Set by "Just browsing": the menu opens without an account, and signing
+	/// in is asked for at payment. Not saved, so a relaunch asks again.
 	private(set) var isGuest = false
 
 	var isSignedIn: Bool { account != nil }
@@ -28,8 +29,12 @@ final class AccountStore {
 		if let account { store.save(account) }
 	}
 
-	func signUp(email: String, phone: String) {
-		save(Account(name: "", email: email.trimmingCharacters(in: .whitespaces), phone: phone.trimmingCharacters(in: .whitespaces)))
+	func signUp(name: String, email: String, phone: String = "") {
+		save(Account(
+			name: name.trimmingCharacters(in: .whitespacesAndNewlines),
+			email: email.trimmingCharacters(in: .whitespaces),
+			phone: phone.trimmingCharacters(in: .whitespaces)
+		))
 	}
 
 	func update(_ account: Account) {
@@ -60,8 +65,8 @@ final class AccountStore {
 	}
 
 	/// Earlier versions saved a first name, a last name and an email under
-	/// separate keys. Turn them into an account, with no phone yet, so people
-	/// who signed up then stay signed in; the phone is asked at checkout.
+	/// separate keys. Turn them into an account, with no phone, so people who
+	/// signed up then stay signed in.
 	private static func migrateLegacyAccount(from defaults: UserDefaults) -> Account? {
 		defer {
 			[LegacyKey.firstName, LegacyKey.lastName, LegacyKey.email, LegacyKey.isLoggedIn]
