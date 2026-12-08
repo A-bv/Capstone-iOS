@@ -32,9 +32,9 @@ struct ConfirmationView: View {
 
 	private func content(for order: PlacedOrder) -> some View {
 		ScrollView {
-			VStack(spacing: Spacing.xLarge) {
+			VStack(spacing: Spacing.large) {
 				badge
-					.padding(.top, Spacing.xxxLarge + Spacing.xxLarge)
+					.padding(.top, Spacing.xxLarge)
 
 				VStack(spacing: Spacing.small) {
 					Text("Thank you!")
@@ -52,8 +52,8 @@ struct ConfirmationView: View {
 				summary(for: order)
 			}
 			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.xxLarge)
 		}
+		.scrollBounceBehavior(.basedOnSize)
 		.safeAreaInset(edge: .bottom) {
 			VStack(spacing: 0) {
 				VStack(spacing: Spacing.small) {
@@ -73,16 +73,16 @@ struct ConfirmationView: View {
 	/// A lemon check on an olive disc, which springs in.
 	private var badge: some View {
 		Image(systemName: "checkmark")
-			.font(.system(size: 52, weight: .bold))
+			.font(.system(size: 44, weight: .bold))
 			.foregroundStyle(Color.lemon)
-			.frame(width: 120, height: 120)
+			.frame(width: 100, height: 100)
 			.background {
 				Circle().fill(
 					RadialGradient(
 						colors: [Color.sage, Color.brand, Color.brandDeep],
 						center: UnitPoint(x: 0.3, y: 0.25),
 						startRadius: 0,
-						endRadius: 110
+						endRadius: 92
 					)
 				)
 			}
@@ -110,7 +110,7 @@ struct ConfirmationView: View {
 			Text(verbatim: order.address ?? String(localized: "Pick up at Little Lemon, Chicago"))
 				.font(.secondary)
 				.foregroundStyle(Color.inkSecondary)
-			Text("Your receipt is in Profile, under Orders.")
+			Text("Your receipt is in Profile, under Order history.")
 				.font(.secondary)
 				.foregroundStyle(Color.inkSecondary)
 				.padding(.top, Spacing.xSmall)

@@ -16,15 +16,15 @@ struct RateView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: Spacing.xLarge) {
+			VStack(alignment: .leading, spacing: Spacing.large) {
 				header
 				lemons
 				highlightChips
 				noteField
 			}
 			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.xxLarge)
 		}
+		.scrollBounceBehavior(.basedOnSize)
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.navigationBarTitleDisplayMode(.inline)
@@ -108,7 +108,7 @@ struct RateView: View {
 				.contentTransition(.opacity)
 				.accessibilityHidden(true)
 		}
-		.padding(.vertical, Spacing.large)
+		.padding(.vertical, Spacing.medium)
 		.frame(maxWidth: .infinity)
 		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
@@ -128,7 +128,7 @@ struct RateView: View {
 	// MARK: - Highlights
 
 	private var highlightChips: some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
+		VStack(alignment: .leading, spacing: Spacing.small) {
 			SectionCaption("What stood out?")
 			FlowLayout {
 				ForEach(availableHighlights) { highlight in
@@ -160,10 +160,10 @@ struct RateView: View {
 	// MARK: - Note
 
 	private var noteField: some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
+		VStack(alignment: .leading, spacing: Spacing.small) {
 			SectionCaption("A word for the kitchen")
 			TextField("A word for the kitchen", text: $note, prompt: Text("Something missing or wrong?"), axis: .vertical)
-				.lineLimit(3...6)
+				.lineLimit(2...6)
 				.font(.body17)
 				.foregroundStyle(Color.ink)
 				.padding(.horizontal, Spacing.large + Spacing.xSmall)

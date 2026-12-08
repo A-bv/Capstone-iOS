@@ -59,6 +59,22 @@
         }
       }
     },
+    "%@ · ^[%lld address](inflect: true)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · ^[%2$lld address](inflect: true)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · ^[%2$lld adresse](inflect: true)"
+          }
+        }
+      }
+    },
     "%lld kcal" : {
       "localizations" : {
         "fr" : {
@@ -230,7 +246,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Pay et la carte de démonstration"
+            "value" : "Apple Pay et carte de démo"
           }
         }
       }
@@ -1329,26 +1345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nom"
-          }
-        }
-      }
-    },
-    "Name, email, phone and addresses" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom, e-mail, téléphone et adresses"
-          }
-        }
-      }
-    },
-    "Name, email, phone · ^[%lld address](inflect: true)" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nom, e-mail, téléphone · ^[%lld adresse](inflect: true)"
           }
         }
       }
@@ -2780,12 +2776,12 @@
         }
       }
     },
-    "Your receipt is in Profile, under Orders." : {
+    "Your receipt is in Profile, under Order history." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre reçu est dans Profil, rubrique Commandes."
+            "value" : "Votre reçu est dans Profil, rubrique Historique des commandes."
           }
         }
       }

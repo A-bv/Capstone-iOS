@@ -15,11 +15,10 @@ struct ProfileView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: Spacing.xLarge) {
+			VStack(alignment: .leading, spacing: Spacing.large) {
 				ScreenHeader(title: "Profile", isTabRoot: true, isScrolledAway: $isTitleInBar)
 
 				if accounts.isSignedIn {
-					identity
 					accountSection
 				} else {
 					signInCard
@@ -39,11 +38,11 @@ struct ProfileView: View {
 					isConfirmingLogOut = true
 				}
 				.buttonStyle(.destructiveSurface)
-				.padding(.top, Spacing.small)
 			}
 			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.xxLarge)
+			.padding(.bottom, Spacing.large)
 		}
+		.scrollBounceBehavior(.basedOnSize)
 		.tabBarFade()
 		.background(GoldenHourBackground())
 		.barTitle("Profile", isShown: isTitleInBar)
@@ -86,9 +85,11 @@ struct ProfileView: View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Account")
 			GroupCard {
+				// Who's signed in, as in Settings: the row opens their details.
 				NavigationLink(value: Route.editDetails) {
-					RowLabel(title: "Personal details", subtitle: detailsSummary, systemImage: "person.fill")
+					identity
 				}
+				.accessibilityHint(Text("Personal details"))
 				RowDivider()
 				NavigationLink(value: Route.paymentMethods) {
 					RowLabel(title: "Payment methods", subtitle: "Apple Pay and the demo card", systemImage: "creditcard.fill", tint: .terracotta)
@@ -105,8 +106,8 @@ struct ProfileView: View {
 	// MARK: - Identity
 
 	private var identity: some View {
-		HStack(spacing: Spacing.large) {
-			Avatar(initials: accounts.account?.initials, size: 72)
+		HStack(spacing: Spacing.medium) {
+			Avatar(initials: accounts.account?.initials, size: 52)
 			VStack(alignment: .leading, spacing: 2) {
 				// Accounts made before the name was asked for have none.
 				Group {
@@ -116,24 +117,29 @@ struct ProfileView: View {
 						Text("Your account")
 					}
 				}
-					.font(.sectionTitle)
+					.font(.body17Semibold)
 					.foregroundStyle(Color.ink)
 					.lineLimit(2)
-				Text(verbatim: accounts.account?.email ?? "")
+				detailsSummary
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
+			Image(systemName: "chevron.right")
+				.font(.system(size: 14, weight: .bold))
+				.foregroundStyle(Color.inkTertiary)
+				.accessibilityHidden(true)
 		}
-		.padding(Spacing.large)
-		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
-		.overlay(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous).strokeBorder(Color.hairline))
+		.padding(Spacing.medium)
+		.contentShape(Rectangle())
 		.accessibilityElement(children: .combine)
 	}
 
-	private var detailsSummary: LocalizedStringKey {
+	/// The email, and how many addresses are saved once there are any.
+	private var detailsSummary: Text {
+		let email = accounts.account?.email ?? ""
 		let count = addresses.addresses.count
-		return count == 0 ? "Name, email, phone and addresses" : "Name, email, phone · ^[\(count) address](inflect: true)"
+		return count == 0 ? Text(verbatim: email) : Text("\(email) · ^[\(count) address](inflect: true)")
 	}
 
 	private var ordersSummary: LocalizedStringKey {

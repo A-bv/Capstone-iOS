@@ -20,7 +20,7 @@ struct AddressForm: View {
 	var body: some View {
 		NavigationStack {
 			ScrollView {
-				VStack(alignment: .leading, spacing: Spacing.xLarge) {
+				VStack(alignment: .leading, spacing: Spacing.large) {
 					Text("New address")
 						.font(.sectionTitle)
 						.foregroundStyle(Color.ink)

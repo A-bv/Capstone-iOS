@@ -9,6 +9,8 @@ struct OnboardingView: View {
 	@State private var legalPage: LegalPage?
 	@State private var isKeyboardUp = false
 	@State private var heroMinY: CGFloat = 0
+	/// The iPhone SE's screen is too short for the full hero and the form.
+	@State private var isShortScreen = false
 
 	var body: some View {
 		ScrollViewReader { proxy in
@@ -28,6 +30,11 @@ struct OnboardingView: View {
 		// bottom edge, and the sheet should run on to it.
 		.background(Color.groundTop)
 		.modifier(NoBottomEdgeEffect())
+		.onGeometryChange(for: Bool.self) { proxy in
+			proxy.size.height < 700
+		} action: { newValue in
+			isShortScreen = newValue
+		}
 		.ignoresSafeArea(edges: .top)
 		.sheet(item: $legalPage) { page in
 			NavigationStack { LegalView(page: page) }
@@ -40,21 +47,23 @@ struct OnboardingView: View {
 	/// large Dynamic Type sizes instead of pushing the text off the photo.
 	private var hero: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			Spacer(minLength: 96)
-			Text("Mediterranean · Chicago")
-				.eyebrowStyle(.white.opacity(0.85))
+			Spacer(minLength: isShortScreen ? 72 : 96)
+			if !isShortScreen {
+				Text("Mediterranean · Chicago")
+					.eyebrowStyle(.white.opacity(0.85))
+			}
 			Text("Family recipes, delivered.")
-				.font(.display)
+				.font(isShortScreen ? .sectionTitle : .display)
 				.foregroundStyle(.white)
 				.shadow(color: .black.opacity(0.45), radius: 10)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
 		}
 		.padding(.horizontal, Spacing.xLarge)
-		.padding(.bottom, CornerRadius.sheet + Spacing.large)
+		.padding(.bottom, CornerRadius.sheet + (isShortScreen ? Spacing.medium : Spacing.large))
 		// Short enough that the whole sign-in fits on one screen, down to the
-		// smallest iPhone, with no scrolling.
-		.frame(maxWidth: .infinity, minHeight: 300, alignment: .bottomLeading)
+		// iPhone SE, with no scrolling.
+		.frame(maxWidth: .infinity, minHeight: isShortScreen ? 220 : 300, alignment: .bottomLeading)
 		// Pulled down, the photo grows upward with the pull, so the top of the
 		// screen never shows a band of the page's ground.
 		.background {
@@ -77,12 +86,12 @@ struct OnboardingView: View {
 		.overlay(alignment: .topLeading) {
 			LogoBadge()
 				.padding(.leading, Spacing.large)
-				.padding(.top, 62)
+				.padding(.top, isShortScreen ? 28 : 62)
 		}
 	}
 
 	private var form: some View {
-		VStack(alignment: .leading, spacing: Spacing.large) {
+		VStack(alignment: .leading, spacing: isShortScreen ? Spacing.medium : Spacing.large) {
 			VStack(alignment: .leading, spacing: 6) {
 				Text("Get started")
 					.font(.sectionTitle)
@@ -103,8 +112,9 @@ struct OnboardingView: View {
 
 			legalLine
 		}
-		.padding(Spacing.xLarge)
-		.padding(.bottom, Spacing.large)
+		.padding(isShortScreen ? Spacing.large : Spacing.xLarge)
+		.padding(.horizontal, isShortScreen ? Spacing.small : 0)
+		.padding(.bottom, isShortScreen ? 0 : Spacing.large)
 		.background {
 			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
 				.fill(Color.groundTop)

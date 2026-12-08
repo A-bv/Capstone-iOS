@@ -30,7 +30,7 @@ final class RestaurantUITests: XCTestCase {
 
 		// The profile shows the account we just created.
 		profile.tap()
-		XCTAssertTrue(app.staticTexts["jane@example.com"].waitForExistence(timeout: 5))
+		XCTAssertTrue(element(app, labelledLike: "jane@example.com").waitForExistence(timeout: 5))
 		try auditAccessibility(app)
 	}
 
