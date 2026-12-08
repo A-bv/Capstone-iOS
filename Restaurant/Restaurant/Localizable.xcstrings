@@ -937,7 +937,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenir de l’aide pour cette commande"
+            "value" : "Aide pour cette commande"
           }
         }
       }
@@ -1514,7 +1514,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note pour la cuisine : allergies, sans oignons…"
+            "value" : "Note pour la cuisine : allergies…"
           }
         }
       }
@@ -1927,6 +1927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirée à"
+          }
+        }
+      }
+    },
+    "Picked up from" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirée chez"
           }
         }
       }
@@ -2555,7 +2565,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suivi, reçus et nouvelle commande"
+            "value" : "Suivi, reçus et recommander"
           }
         }
       }
@@ -2897,7 +2907,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "^[%lld commande](inflect: true) · Reçus et nouvelle commande"
+            "value" : "^[%lld commande](inflect: true) · Reçus et recommander"
           }
         }
       }

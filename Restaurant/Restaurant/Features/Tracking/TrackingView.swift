@@ -110,7 +110,7 @@ struct TrackingView: View {
 		case (.delivery, false): "Delivering to"
 		case (.delivery, true): "Delivered to"
 		case (.pickup, false): "Pick up at"
-		case (.pickup, true): "Picked up at"
+		case (.pickup, true): "Picked up from"
 		}
 	}
 }
