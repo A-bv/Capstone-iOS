@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A dish on the menu: the photo is the card, with the name and price on a
-/// panel at the bottom and the + button (or the stepper, once the dish is in
-/// the order) at the top. The card grows with its text at large type sizes.
+/// panel at the bottom and, once the dish is in the order, how many at the
+/// top. The card grows with its text at large type sizes.
 struct DishCard: View {
 	enum Layout {
 		/// Half the width, in a two-column grid.
@@ -30,14 +30,18 @@ struct DishCard: View {
 				}
 			}
 			.buttonStyle(.plain)
-			.accessibilityLabel(Text(verbatim: "\(dish.title), \(dish.formattedPrice)"))
+			.accessibilityLabel(label(quantity: quantity))
 			.accessibilityHint(Text("Shows the dish"))
 		}
 		.frame(maxWidth: .infinity, minHeight: layout == .wide ? 228 : 216)
 		.overlay(alignment: .topTrailing) {
-			control(quantity: quantity)
-				.padding(Spacing.small)
+			if quantity > 0 {
+				countBadge(quantity)
+					.padding(Spacing.small)
+					.allowsHitTesting(false)
+			}
 		}
+		.animation(.snappy, value: quantity)
 		.clipShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
 		.contentShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
 		.overlay {
@@ -46,41 +50,29 @@ struct DishCard: View {
 				.allowsHitTesting(false)
 		}
 		.cardShadow()
-		.sensoryFeedback(trigger: quantity) { old, new in
-			new > old ? .increase : .decrease
-		}
 	}
 
-	@ViewBuilder
-	private func control(quantity: Int) -> some View {
-		if quantity > 0 {
-			QuantityStepper(
-				name: dish.title,
-				quantity: quantity,
-				onDecrement: { order.removeOne(dish) },
-				onIncrement: { order.add(dish) }
-			)
+	private func label(quantity: Int) -> Text {
+		let name = Text(verbatim: "\(dish.title), \(dish.formattedPrice)")
+		guard quantity > 0 else { return name }
+		return Text("\(name), \(quantity) in your order")
+	}
+
+	/// How many are in the order, read only: the dish's page is where its
+	/// count is chosen, so the menu stays a menu.
+	private func countBadge(_ quantity: Int) -> some View {
+		Text(quantity, format: .number)
+			.font(.body17Bold)
+			.monospacedDigit()
+			.foregroundStyle(.white)
+			.frame(minWidth: 32, minHeight: 32)
+			.padding(.horizontal, quantity > 9 ? Spacing.xSmall : 0)
+			.background(Color.brand, in: Capsule())
+			.overlay(Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 1.5))
 			.shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-			.transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
-		} else {
-			// Solid olive, like the stepper it turns into, so it reads on a
-			// light photo as well as on a dark one.
-			Button {
-				order.add(dish)
-			} label: {
-				Image(systemName: "plus")
-					.font(.system(size: 18, weight: .bold))
-					.foregroundStyle(.white)
-					.frame(width: Metrics.controlSize, height: Metrics.controlSize)
-					.background(Color.brand, in: Circle())
-					.overlay(Circle().strokeBorder(Color.white.opacity(0.6), lineWidth: 1.5))
-					.contentShape(Circle())
-			}
-			.buttonStyle(.plain)
-			.shadow(color: .black.opacity(0.25), radius: 8, y: 4)
-			.accessibilityLabel(Text("Add \(dish.title) to your order"))
-			.transition(.scale(scale: 0.6, anchor: .trailing).combined(with: .opacity))
-		}
+			.contentTransition(.numericText(value: Double(quantity)))
+			.transition(.scale(scale: 0.6, anchor: .topTrailing).combined(with: .opacity))
+			.accessibilityHidden(true)
 	}
 
 	private var infoPanel: some View {

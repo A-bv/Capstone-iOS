@@ -26,9 +26,12 @@ final class ScrollPerformanceUITests: XCTestCase {
 		#else
 		let app = launch()
 		for name in ["Bruschetta", "Greek Salad", "Pasta", "Grilled Fish", "Lemon Dessert"] {
-			let add = app.buttons["Add \(name) to your order"]
-			if !add.waitForExistence(timeout: 3) { app.swipeUp(velocity: .slow) }
-			XCTAssertTrue(add.waitForExistence(timeout: 5), "\(name) should be on the menu")
+			let dish = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(name),")).firstMatch
+			if !dish.waitForExistence(timeout: 3) { app.swipeUp(velocity: .slow) }
+			XCTAssertTrue(dish.waitForExistence(timeout: 5), "\(name) should be on the menu")
+			dish.tap()
+			let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add to order")).firstMatch
+			XCTAssertTrue(add.waitForExistence(timeout: 5))
 			add.tap()
 		}
 		app.tabBars.buttons["Order"].tap()

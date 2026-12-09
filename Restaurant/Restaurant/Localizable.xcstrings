@@ -75,6 +75,16 @@
         }
       }
     },
+    "%@, %lld in your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld dans votre commande"
+          }
+        }
+      }
+    },
     "%lld kcal" : {
       "localizations" : {
         "fr" : {

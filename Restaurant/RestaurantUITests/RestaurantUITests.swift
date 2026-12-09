@@ -140,7 +140,10 @@ final class RestaurantUITests: XCTestCase {
 		reveal(browse, in: app)
 		browse.tap()
 
-		let add = app.buttons["Add Bruschetta to your order"]
+		let dish = app.buttons["Bruschetta, $10.00"]
+		reveal(dish, in: app)
+		dish.tap()
+		let add = addButton(app)
 		reveal(add, in: app)
 		add.tap()
 		app.tabBars.buttons["Order"].tap()
@@ -214,12 +217,20 @@ final class RestaurantUITests: XCTestCase {
 	}
 
 	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) throws {
-		let add = app.buttons["Add Bruschetta to your order"]
-		XCTAssertTrue(add.waitForExistence(timeout: 10))
+		let dish = app.buttons["Bruschetta, $10.00"]
+		XCTAssertTrue(dish.waitForExistence(timeout: 10))
+		dish.tap()
+		let add = addButton(app)
+		XCTAssertTrue(add.waitForExistence(timeout: 5))
 		add.tap()
 		app.tabBars.buttons["Order"].tap()
 		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
+	}
+
+	/// The dish page's Add button, which reads its price: "Add to order, $10.00".
+	private func addButton(_ app: XCUIApplication) -> XCUIElement {
+		app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add to order")).firstMatch
 	}
 
 	private func element(_ app: XCUIApplication, labelled label: String) -> XCUIElement {
