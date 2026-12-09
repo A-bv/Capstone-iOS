@@ -74,6 +74,24 @@ jobs:
             -retry-tests-on-failure -test-iterations 3 \
             -resultBundlePath TestResults.xcresult
 
+      # The retries keep a flaky test from failing the run, so a test that
+      # passed only on a later try is flagged on the run's summary instead.
+      - name: Flag retried tests
+        if: always()
+        run: |
+          [ -d TestResults.xcresult ] || exit 0
+          xcrun xcresulttool get test-results tests --path TestResults.xcresult | python3 -c "
+          import json, sys
+          def walk(node):
+              runs = [c for c in node.get('children', []) if c.get('nodeType') == 'Repetition']
+              if node.get('nodeType') == 'Test Case' and len(runs) > 1:
+                  print(f\"::warning title=Retried test::{node['name']} needed {len(runs)} runs ({node.get('result')})\")
+              for child in node.get('children', []):
+                  walk(child)
+          for node in json.load(sys.stdin).get('testNodes', []):
+              walk(node)
+          "
+
       - name: Keep the test results
         if: failure()
         uses: actions/upload-artifact@v4
