@@ -17,6 +17,9 @@ final class AppModel {
 	let menuCache: MenuCache
 	let paymentService: PaymentService
 	let applePay: ApplePayAvailability
+	/// Whether Apple still lets the Apple ID with this user identifier sign
+	/// in to the app. Tests pass their own answer.
+	let isAppleIDActive: @Sendable (String) async -> Bool
 
 	init(
 		defaults: UserDefaults = .standard,
@@ -25,8 +28,10 @@ final class AppModel {
 		paymentService: PaymentService = SimulatedPaymentService(),
 		applePay: ApplePayAvailability? = nil,
 		orderStepDuration: Duration = .seconds(25),
-		activityPresenter: OrderActivityPresenting? = LiveActivityPresenter()
+		activityPresenter: OrderActivityPresenting? = LiveActivityPresenter(),
+		isAppleIDActive: @escaping @Sendable (String) async -> Bool = AppleIDCredential.isActive
 	) {
+		self.isAppleIDActive = isAppleIDActive
 		account = AccountStore(defaults: defaults)
 		order = OrderStore()
 		addresses = AddressBook(defaults: defaults)
@@ -58,6 +63,16 @@ final class AppModel {
 		order.clear()
 		router.popToRoot()
 		account.logOut()
+	}
+
+	/// Logs out an account made with Sign in with Apple once the person has
+	/// stopped using their Apple ID with the app, in Settings or on another
+	/// device, so a revoked Apple ID doesn't stay signed in.
+	func checkAppleID() async {
+		guard let userID = account.account?.appleUserID else { return }
+		if await !isAppleIDActive(userID), account.account?.appleUserID == userID {
+			logOut()
+		}
 	}
 
 	func logOut() {

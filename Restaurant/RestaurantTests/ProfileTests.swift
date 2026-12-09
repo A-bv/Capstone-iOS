@@ -76,6 +76,39 @@ struct ProfileTests {
 		#expect(order.quantity(of: salad) == 1)
 	}
 
+	// MARK: - Sign in with Apple
+
+	private func app(appleIDActive: Bool) -> AppModel {
+		AppModel(
+			defaults: defaults,
+			menuService: EmptyMenuService(),
+			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
+			activityPresenter: nil,
+			isAppleIDActive: { _ in appleIDActive }
+		)
+	}
+
+	@Test func aRevokedAppleIDIsLoggedOut() async {
+		let app = app(appleIDActive: false)
+		app.account.signUp(name: "Jane", email: "jane@privaterelay.appleid.com", appleUserID: "001.apple")
+
+		await app.checkAppleID()
+
+		#expect(!app.account.isSignedIn)
+	}
+
+	@Test func anActiveAppleIDOrAnEmailAccountStaysSignedIn() async {
+		let active = app(appleIDActive: true)
+		active.account.signUp(name: "Jane", email: "jane@privaterelay.appleid.com", appleUserID: "001.apple")
+		await active.checkAppleID()
+		#expect(active.account.isSignedIn)
+
+		let email = app(appleIDActive: false)
+		email.account.signUp(name: "Jane", email: "jane@example.com")
+		await email.checkAppleID()
+		#expect(email.account.isSignedIn, "Only accounts made with Apple are checked")
+	}
+
 	// MARK: - Deleting the account
 
 	@Test func deletingTheAccountErasesEverythingPersonal() {

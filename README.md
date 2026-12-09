@@ -146,7 +146,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 74 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
+- **Swift Testing:** 76 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
 - **UI tests:** 5 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request, and retries a failed test up to three times.

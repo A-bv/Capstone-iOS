@@ -29,11 +29,12 @@ final class AccountStore {
 		if let account { store.save(account) }
 	}
 
-	func signUp(name: String, email: String, phone: String = "") {
+	func signUp(name: String, email: String, phone: String = "", appleUserID: String? = nil) {
 		save(Account(
 			name: name.trimmingCharacters(in: .whitespacesAndNewlines),
 			email: email.trimmingCharacters(in: .whitespaces),
-			phone: phone.trimmingCharacters(in: .whitespaces)
+			phone: phone.trimmingCharacters(in: .whitespaces),
+			appleUserID: appleUserID
 		))
 	}
 

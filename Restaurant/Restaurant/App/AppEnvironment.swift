@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 extension View {
@@ -13,5 +14,9 @@ extension View {
 			.environment(model.router)
 			.environment(model.applePay)
 			.task { await model.checkApplePay() }
+			.task { await model.checkAppleID() }
+			.onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
+				Task { await model.checkAppleID() }
+			}
 	}
 }

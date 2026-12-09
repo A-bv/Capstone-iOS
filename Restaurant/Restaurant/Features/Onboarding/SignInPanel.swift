@@ -70,7 +70,7 @@ struct SignInPanel: View {
 		switch result {
 		case .success(let authorization):
 			guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
-			if viewModel.signInWithApple(name: credential.fullName, email: credential.email, accounts: accounts) {
+			if viewModel.signInWithApple(userID: credential.user, name: credential.fullName, email: credential.email, accounts: accounts) {
 				onSignedIn()
 			}
 		case .failure(let error):

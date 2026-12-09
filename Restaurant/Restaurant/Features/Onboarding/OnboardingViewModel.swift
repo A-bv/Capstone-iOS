@@ -15,6 +15,8 @@ final class OnboardingViewModel {
 	private(set) var appleKeptEmail = false
 	/// The name Apple shared, kept for when the email is typed.
 	private var appleName = ""
+	/// The Apple ID's user identifier, kept with the account.
+	private var appleUserID: String?
 
 	var isEmailValid: Bool { ContactValidator.isValidEmail(email) }
 	var canContinue: Bool { isEmailValid }
@@ -23,7 +25,7 @@ final class OnboardingViewModel {
 
 	func signUp(with accounts: AccountStore) {
 		guard canContinue else { return }
-		accounts.signUp(name: appleName, email: email)
+		accounts.signUp(name: appleName, email: email, appleUserID: appleUserID)
 	}
 
 	/// Signs in with what Apple shared. Apple sends the name and the email
@@ -31,14 +33,15 @@ final class OnboardingViewModel {
 	/// it keeps the name and leaves the email to type. Returns whether the
 	/// person is now signed in.
 	@discardableResult
-	func signInWithApple(name: PersonNameComponents?, email appleEmail: String?, accounts: AccountStore) -> Bool {
+	func signInWithApple(userID: String, name: PersonNameComponents?, email appleEmail: String?, accounts: AccountStore) -> Bool {
+		appleUserID = userID
 		appleName = name.map { PersonNameComponentsFormatter.localizedString(from: $0, style: .default) } ?? ""
 		if let appleEmail, !appleEmail.isEmpty { email = appleEmail }
 		guard canContinue else {
 			appleKeptEmail = true
 			return false
 		}
-		accounts.signUp(name: appleName, email: email)
+		accounts.signUp(name: appleName, email: email, appleUserID: appleUserID)
 		return true
 	}
 }

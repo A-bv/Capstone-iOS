@@ -6,6 +6,9 @@ struct Account: Codable, Equatable {
 	var name: String
 	var email: String
 	var phone: String
+	/// The Apple ID's user identifier, for an account made with Sign in with
+	/// Apple, so the app can tell when the person stops using it with the app.
+	var appleUserID: String? = nil
 
 	/// A name from the email's first part, "jane.doe@…" → "Jane Doe", for an
 	/// account made without one: the email sign-in doesn't ask for it, and

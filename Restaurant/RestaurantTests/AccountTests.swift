@@ -87,9 +87,10 @@ struct AccountTests {
 		name.givenName = "Jane"
 		name.familyName = "Doe"
 
-		#expect(form.signInWithApple(name: name, email: "jane@privaterelay.appleid.com", accounts: accounts))
+		#expect(form.signInWithApple(userID: "001.apple", name: name, email: "jane@privaterelay.appleid.com", accounts: accounts))
 		#expect(accounts.account?.name.contains("Jane") == true)
 		#expect(accounts.account?.email == "jane@privaterelay.appleid.com")
+		#expect(accounts.account?.appleUserID == "001.apple")
 	}
 
 	@Test func appleWithoutTheEmailLeavesItToTypeAndKeepsTheName() {
@@ -98,13 +99,14 @@ struct AccountTests {
 		var name = PersonNameComponents()
 		name.givenName = "Jane"
 
-		#expect(!form.signInWithApple(name: name, email: nil, accounts: accounts))
+		#expect(!form.signInWithApple(userID: "001.apple", name: name, email: nil, accounts: accounts))
 		#expect(!accounts.isSignedIn)
 		#expect(form.appleKeptEmail)
 
 		form.email = "jane@example.com"
 		form.signUp(with: accounts)
 		#expect(accounts.account?.name == "Jane")
+		#expect(accounts.account?.appleUserID == "001.apple")
 	}
 
 	@Test func accountSurvivesARelaunch() {
