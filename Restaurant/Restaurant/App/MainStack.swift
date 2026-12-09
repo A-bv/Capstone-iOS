@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The app once the person is in: three tabs, Menu, Order and Profile, each
-/// with its own navigation stack. Screens pushed inside a tab hide the tab
-/// bar, so their own action bar has the bottom of the screen to itself.
+/// with its own navigation stack. The tab bar stays on pushed screens too, as
+/// in Apple's apps: hiding it made it pop back in once the slide back ended.
 struct MainStack: View {
 	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
@@ -57,7 +57,6 @@ struct MainStack: View {
 			root()
 				.navigationDestination(for: Route.self) { route in
 					destination(for: route)
-						.toolbar(.hidden, for: .tabBar)
 				}
 		}
 	}
