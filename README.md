@@ -150,7 +150,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
 - **UI tests:** 5 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request, and retries a failed test up to three times.
-- **Performance:** a UI test measures the order scrolling on a real iPhone. Cards and controls inside scrolling pages use opaque surfaces and a lift without blur, which doubled the frame rate on an iPhone 15 Pro, from 42 to 85 fps.
+- **Performance:** UI tests measure the menu and the order scrolling on a real iPhone. Cards and controls inside scrolling pages use opaque surfaces and a lift without blur, which doubled the frame rate on an iPhone 15 Pro, from 42 to 85 fps.
 
 ## What's real and what isn't
 
