@@ -53,7 +53,7 @@ struct RateView: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 			Text("How was dinner?")
-				.font(.display)
+				.font(.sectionTitle)
 				.foregroundStyle(Color.ink)
 				.accessibilityAddTraits(.isHeader)
 		}

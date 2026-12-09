@@ -13,8 +13,10 @@ struct ScreenHeader: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.xSmall) {
+			// A tab's own title is large; a pushed screen's is smaller, so a
+			// long French title doesn't fill the top of a small iPhone.
 			Text(title)
-				.font(.display)
+				.font(isTabRoot ? .display : .sectionTitle)
 				.foregroundStyle(Color.ink)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
