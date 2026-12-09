@@ -118,10 +118,7 @@ struct ProfileView: View {
 					.foregroundStyle(Color.inkSecondary)
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
-			Image(systemName: "chevron.right")
-				.font(.system(size: 14, weight: .bold))
-				.foregroundStyle(Color.inkTertiary)
-				.accessibilityHidden(true)
+			DisclosureChevron()
 		}
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())

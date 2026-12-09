@@ -192,6 +192,7 @@ struct DishDetailView: View {
 	private var title: some View {
 		Text(verbatim: dish.title)
 			.font(.display)
+			.limitedToFirstAccessibilitySize()
 			.foregroundStyle(Color.ink)
 			.fixedSize(horizontal: false, vertical: true)
 			.accessibilityAddTraits(.isHeader)
@@ -266,10 +267,12 @@ struct DishDetailView: View {
 				dismiss()
 			} label: {
 				// Short, so it stays on one line in every language: the
-				// stepper already says how many.
+				// stepper already says how many. At the largest text sizes
+				// it may take a second line rather than cut the price.
 				Text("Add · \(Money.format(total))")
-					.lineLimit(1)
+					.lineLimit(2)
 					.minimumScaleFactor(0.85)
+					.multilineTextAlignment(.center)
 					.contentTransition(.numericText())
 			}
 			.buttonStyle(.primary)

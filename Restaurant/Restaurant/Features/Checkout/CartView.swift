@@ -319,10 +319,7 @@ private struct DetailRow: View {
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
 			if showsChevron {
-				Image(systemName: "chevron.right")
-					.font(.system(size: 14, weight: .bold))
-					.foregroundStyle(Color.inkTertiary)
-					.accessibilityHidden(true)
+				DisclosureChevron()
 			}
 		}
 		.padding(Spacing.medium)
@@ -337,6 +334,7 @@ private struct DetailRow: View {
 private struct CartLineRow: View {
 	let line: OrderLine
 	@Environment(OrderStore.self) private var order
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	private var options: [DishExtra] {
 		let all = DishExtra.options(forCategory: line.dish.category)
@@ -345,24 +343,31 @@ private struct CartLineRow: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			HStack(spacing: Spacing.medium) {
-				DishPhoto(url: line.dish.imageURL)
-					.frame(width: 56, height: 56)
-					.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
-					.accessibilityHidden(true)
-				VStack(alignment: .leading, spacing: 2) {
-					Text(verbatim: line.dish.title)
-						.font(.dishName)
-						.foregroundStyle(Color.ink)
-						.lineLimit(2)
-					Text(Money.format(line.lineTotal))
-						.font(.secondaryBold)
-						.monospacedDigit()
-						.foregroundStyle(Color.inkSecondary)
-						.contentTransition(.numericText())
+			// At accessibility text sizes the stepper goes under the dish, so
+			// the name keeps the row's width.
+			let layout = dynamicTypeSize.isAccessibilitySize
+				? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
+				: AnyLayout(HStackLayout(spacing: Spacing.medium))
+			layout {
+				HStack(spacing: Spacing.medium) {
+					DishPhoto(url: line.dish.imageURL)
+						.frame(width: 56, height: 56)
+						.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
+						.accessibilityHidden(true)
+					VStack(alignment: .leading, spacing: 2) {
+						Text(verbatim: line.dish.title)
+							.font(.dishName)
+							.foregroundStyle(Color.ink)
+							.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+						Text(Money.format(line.lineTotal))
+							.font(.secondaryBold)
+							.monospacedDigit()
+							.foregroundStyle(Color.inkSecondary)
+							.contentTransition(.numericText())
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.accessibilityElement(children: .combine)
 				}
-				.frame(maxWidth: .infinity, alignment: .leading)
-				.accessibilityElement(children: .combine)
 				QuantityStepper(
 					name: line.dish.title,
 					quantity: line.quantity,
@@ -398,20 +403,29 @@ private struct ExtraOptionRow: View {
 	let extra: DishExtra
 	let isOn: Bool
 	let toggle: () -> Void
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	var body: some View {
 		Button(action: toggle) {
 			HStack(spacing: Spacing.medium) {
-				Text(verbatim: extra.name)
-					.font(.body17)
-					.foregroundStyle(Color.ink)
-					.frame(maxWidth: .infinity, alignment: .leading)
-				Text(extra.price == 0 ? String(localized: "Free") : "+\(Money.format(extra.price))")
-					.font(.secondaryBold)
-					.monospacedDigit()
-					.foregroundStyle(Color.inkSecondary)
+				// At accessibility text sizes the price goes under the name, so
+				// neither breaks mid-word.
+				let layout = dynamicTypeSize.isAccessibilitySize
+					? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+					: AnyLayout(HStackLayout(spacing: Spacing.medium))
+				layout {
+					Text(verbatim: extra.name)
+						.font(.body17)
+						.foregroundStyle(Color.ink)
+						.frame(maxWidth: .infinity, alignment: .leading)
+					Text(extra.price == 0 ? String(localized: "Free") : "+\(Money.format(extra.price))")
+						.font(.secondaryBold)
+						.monospacedDigit()
+						.foregroundStyle(Color.inkSecondary)
+						.fixedSize()
+				}
 				Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-					.font(.system(size: 22))
+					.font(.title2)
 					.foregroundStyle(isOn ? Color.brandText : Color.ink.opacity(0.25))
 					.contentTransition(.symbolEffect(.replace))
 			}

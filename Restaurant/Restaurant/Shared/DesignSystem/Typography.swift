@@ -27,6 +27,14 @@ extension Font {
 }
 
 extension View {
+	/// Stops a large title or a bottom bar from growing past the first
+	/// accessibility text size: beyond it, a 52 pt title breaks its words and a
+	/// bar covers the screen of a small iPhone. Running text still grows to the
+	/// largest size.
+	func limitedToFirstAccessibilitySize() -> some View {
+		dynamicTypeSize(...DynamicTypeSize.accessibility1)
+	}
+
 	/// A capitalized label above a group, such as "YOUR ITEMS".
 	func eyebrowStyle(_ color: Color = .inkCaption) -> some View {
 		font(.eyebrow)

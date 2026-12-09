@@ -18,6 +18,17 @@ struct IconTile: View {
 
 /// Icon tile, title, one line of help and a chevron: the content of a row
 /// that opens another screen. Wrap it in a Button or a NavigationLink.
+/// The arrow at the end of a row that opens another screen. It grows with
+/// the text, like the system's own.
+struct DisclosureChevron: View {
+	var body: some View {
+		Image(systemName: "chevron.right")
+			.font(.system(.footnote, weight: .bold))
+			.foregroundStyle(Color.inkTertiary)
+			.accessibilityHidden(true)
+	}
+}
+
 struct RowLabel: View {
 	let title: LocalizedStringKey
 	var subtitle: LocalizedStringKey?
@@ -41,10 +52,7 @@ struct RowLabel: View {
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
 			if showsChevron {
-				Image(systemName: "chevron.right")
-					.font(.system(size: 14, weight: .bold))
-					.foregroundStyle(Color.inkTertiary)
-					.accessibilityHidden(true)
+				DisclosureChevron()
 			}
 		}
 		.padding(Spacing.medium)

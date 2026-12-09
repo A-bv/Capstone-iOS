@@ -70,10 +70,7 @@ private struct OrderCard: View {
 							.font(.secondaryBold)
 							.foregroundStyle(Color.inkSecondary)
 						Spacer()
-						Image(systemName: "chevron.right")
-							.font(.system(size: 14, weight: .bold))
-							.foregroundStyle(Color.inkTertiary)
-							.accessibilityHidden(true)
+						DisclosureChevron()
 					}
 				}
 				.contentShape(Rectangle())

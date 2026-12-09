@@ -161,6 +161,7 @@ private struct StatusCard: View {
 	private func time(_ date: Date) -> some View {
 		Text(date, format: .dateTime.hour().minute())
 			.font(.display)
+			.limitedToFirstAccessibilitySize()
 			.foregroundStyle(Color.lemon)
 			.contentTransition(.numericText())
 	}

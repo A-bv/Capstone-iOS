@@ -41,6 +41,7 @@ struct ConfirmationView: View {
 						.eyebrowStyle(.brandText)
 					Text("Order confirmed")
 						.font(.display)
+						.limitedToFirstAccessibilitySize()
 						.foregroundStyle(Color.ink)
 						.accessibilityAddTraits(.isHeader)
 					arrival(for: order)

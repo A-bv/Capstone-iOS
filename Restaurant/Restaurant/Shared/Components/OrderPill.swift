@@ -65,6 +65,7 @@ extension View {
 	func floatingBar() -> some View {
 		accessibilityElement(children: .contain)
 			.accessibilityIdentifier("floatingBar")
+			.limitedToFirstAccessibilitySize()
 	}
 
 	/// The page's ground behind a bottom bar: opaque behind the bar itself,
