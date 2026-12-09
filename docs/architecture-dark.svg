@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1448" width="1040" height="1448" role="img" aria-labelledby="title desc">
   <title id="title">Little Lemon iOS architecture</title>
-  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. App creates the Router and the Stores. The Router and the Screens use each other. Screens use the Design system, the ViewModel and the Stores. The Design system uses the Services. The ViewModel uses Rules, the Stores, the Services and the Local store. Stores use the Local store. The Services use the Session. The Session uses the Web API.</desc>
+  <desc id="desc">How the app is built, one block per layer, with arrows from each part to the parts it uses. App creates the Router, the Stores and the Services. The Router and the Screens use each other. Screens use the Design system, the ViewModel and the Stores. The Design system uses the Services. The ViewModel uses Rules, the Stores, the Services and the Local store. Stores use the Local store. The Services use the Session. The Session uses the Web API.</desc>
   <style>
     .bg { fill: #ffffff; }
     .band { fill: #f3f5f8; }
@@ -116,7 +116,7 @@
   <rect class="pill p-kp" x="140" y="953.5" width="64.7" height="16" rx="8"/><text class="k kp" x="147" y="965" textLength="50.7">LIBRARY</text><text class="tn" x="212.7" y="965">Observation (@Observable)</text>
   <rect class="card" x="124" y="1026" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="140" y="1048">Rules</text>
-  <text class="ds" x="140" y="1068">Shape the fetched data, with no state.</text>
+  <text class="ds" x="140" y="1068">Shape data or compute values, with no state.</text>
   <rect class="pill p-kb" x="140" y="1077.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="1089" textLength="36.5">FILES</text><text class="tn" x="198.5" y="1089">Features/*/NameTransformer.swift</text>
   <rect class="card" x="688" y="218" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c4" x="688" y="221" width="4" height="90" rx="2"/>
@@ -152,27 +152,29 @@
   <path class="link c3" d="M448.0,586.8 C508.0,586.8 508.0,516.4 508.0,446.0 M508.0,426.0 C508.0,355.6 508.0,285.2 688.0,285.2" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="448.0" cy="586.8" r="3.2"/>
   <path class="link c3" d="M124.0,606.0 C56.0,606.0 73.0,682.0 73.0,758.0 M73.0,778.0 C73.0,854.0 56.0,930.0 124.0,930.0" marker-end="url(#a-c3)"/><circle class="start h-c3" cx="124.0" cy="606.0" r="3.2"/>
   <path class="link c6" d="M286.0,978.0 L286.0,992.0 M286.0,1012.0 L286.0,1026.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="286.0" cy="978.0" r="3.2"/>
-  <path class="link c6" d="M448.0,906.0 C568.0,906.0 568.0,760.6 568.0,615.2 M568.0,595.2 C568.0,449.8 568.0,304.4 688.0,304.4" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="448.0" cy="906.0" r="3.2"/>
-  <path class="link c6" d="M448.0,930.0 C628.0,930.0 628.0,818.5 628.0,707.0 M628.0,687.0 C628.0,575.5 628.0,464.0 688.0,464.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="448.0" cy="930.0" r="3.2"/>
+  <path class="link c6" d="M448.0,906.0 C568.0,906.0 568.0,641.5 568.0,377.0 M568.0,357.0 C568.0,330.7 568.0,304.4 688.0,304.4" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="448.0" cy="906.0" r="3.2"/>
+  <path class="link c6" d="M448.0,930.0 C628.0,930.0 628.0,910.8 628.0,891.5 M628.0,871.5 C628.0,667.8 628.0,464.0 688.0,464.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="448.0" cy="930.0" r="3.2"/>
   <path class="link c6" d="M448.0,954.0 L524.0,954.0 M612.0,954.0 L688.0,954.0" marker-end="url(#a-c6)"/><circle class="start h-c6" cx="448.0" cy="954.0" r="3.2"/>
   <path class="link c4" d="M963.4,314.0 L963.4,334.0 M963.4,354.0 L963.4,398.0" marker-end="url(#a-c4)"/><circle class="start h-c4" cx="963.4" cy="314.0" r="3.2"/>
   <path class="link c0" d="M850.0,978.0 L850.0,992.0 M850.0,1012.0 L850.0,1026.0" marker-end="url(#a-c0)"/><circle class="start h-c0" cx="850.0" cy="978.0" r="3.2"/>
   <path class="link c5" d="M963.4,1102.0 L963.4,1122.0 M963.4,1142.0 L963.4,1186.0" marker-end="url(#a-c5)"/><circle class="start h-c5" cx="963.4" cy="1102.0" r="3.2"/>
-  <path class="link c1" d="M448.0,750.0 C507.5,750.0 507.5,753.4 507.5,756.7 M507.5,776.7 C507.5,843.8 507.5,910.8 688.0,910.8" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="448.0" cy="750.0" r="3.2"/>
+  <path class="link c1" d="M448.0,750.0 C568.0,750.0 568.0,802.7 568.0,855.5 M568.0,875.5 C568.0,893.1 568.0,910.8 688.0,910.8" marker-end="url(#a-c1)"/><circle class="start h-c1" cx="448.0" cy="750.0" r="3.2"/>
+  <path class="link dash c2" d="M448.0,275.0 C652.0,275.0 652.0,329.2 652.0,383.3 M652.0,403.3 C652.0,648.4 652.0,893.5 688.0,893.5" marker-end="url(#a-c2)"/><circle class="start h-c2" cx="448.0" cy="275.0" r="3.2"/>
   <text class="lbl t-c2" x="399.4" y="327.6" text-anchor="middle">creates</text>
   <rect class="lbl-bg" x="539.0" y="239.4" width="58.0" height="18"/><text class="lbl t-c2" x="568.0" y="252.0" text-anchor="middle">creates</text>
-  <text class="lbl t-c1" x="399.4" y="507.6" text-anchor="middle">open, ask for next</text>
+  <text class="lbl t-c1" x="399.4" y="507.6" text-anchor="middle">opens, ask for next</text>
   <text class="lbl t-c3" x="286.0" y="681.6" text-anchor="middle">reuse</text>
   <rect class="lbl-bg" x="461.0" y="426.0" width="94.0" height="20.0"/><text class="lbl t-c3" x="508.0" y="439.6" text-anchor="middle">read and change</text>
   <rect class="lbl-bg" x="33.5" y="758.0" width="79.0" height="20.0"/><text class="lbl t-c3" x="73.0" y="771.6" text-anchor="middle">send actions</text>
-  <text class="lbl t-c6" x="286.0" y="1005.6" text-anchor="middle">shape fetched data</text>
-  <rect class="lbl-bg" x="545.0" y="595.2" width="46.0" height="20.0"/><text class="lbl t-c6" x="568.0" y="608.8" text-anchor="middle">update</text>
-  <rect class="lbl-bg" x="591.5" y="687.0" width="73.0" height="20.0"/><text class="lbl t-c6" x="628.0" y="700.6" text-anchor="middle">caches data</text>
+  <text class="lbl t-c6" x="286.0" y="1005.6" text-anchor="middle">shapes data</text>
+  <rect class="lbl-bg" x="542.0" y="357.0" width="52.0" height="20.0"/><text class="lbl t-c6" x="568.0" y="370.6" text-anchor="middle">updates</text>
+  <rect class="lbl-bg" x="591.5" y="871.5" width="73.0" height="20.0"/><text class="lbl t-c6" x="628.0" y="885.1" text-anchor="middle">caches data</text>
   <rect class="lbl-bg" x="524.0" y="945.0" width="88.0" height="18"/><text class="lbl t-c6" x="568.0" y="957.6" text-anchor="middle">asks for data</text>
   <text class="lbl t-c4" x="963.4" y="347.6" text-anchor="middle">keep values</text>
   <text class="lbl t-c0" x="850.0" y="1005.6" text-anchor="middle">send requests</text>
   <text class="lbl t-c5" x="963.4" y="1135.6" text-anchor="middle">HTTPS</text>
-  <rect class="lbl-bg" x="471.0" y="756.7" width="73.0" height="20.0"/><text class="lbl t-c1" x="507.5" y="770.3" text-anchor="middle">load photos</text>
+  <rect class="lbl-bg" x="528.5" y="855.5" width="79.0" height="20.0"/><text class="lbl t-c1" x="568.0" y="869.1" text-anchor="middle">loads photos</text>
+  <rect class="lbl-bg" x="626.0" y="383.3" width="52.0" height="20.0"/><text class="lbl t-c2" x="652.0" y="396.9" text-anchor="middle">creates</text>
   <rect class="band" x="16" y="1312" width="1008" height="120" rx="14"/>
   <text class="layer" x="32" y="1334">PLATFORM</text>
   <text class="sub" x="125.6" y="1334">what everything above is written in and runs on</text>
