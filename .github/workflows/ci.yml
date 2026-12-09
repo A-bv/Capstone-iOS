@@ -1,9 +1,17 @@
 name: CI
 
+# The README and the diagrams don't change the app, so they don't run it.
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ '**.md', 'docs/**' ]
   pull_request:
+    paths-ignore: [ '**.md', 'docs/**' ]
+
+# A newer push to the same branch replaces the run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -20,9 +28,10 @@ jobs:
         with:
           xcode-version: '26'
 
-      - name: Build and test
+      # Started before the build and left to boot while it compiles: booting
+      # took minutes when the test step did it.
+      - name: Boot the simulator
         run: |
-          set -o pipefail
           # The newest iOS runtime's first iPhone.
           DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c "
           import json, sys
@@ -31,18 +40,39 @@ jobs:
           print(next(d['udid'] for r in runtimes for d in devices[r] if d['name'].startswith('iPhone')))
           ")
           echo "Using simulator $DEVICE_ID"
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          nohup xcrun simctl boot "$DEVICE_ID" > /dev/null 2>&1 &
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project Restaurant/Restaurant.xcodeproj \
+            -scheme Restaurant \
+            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Test
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$DEVICE_ID" -b
+          # The keyboard's slide-to-type introduction waits on the first tap
+          # into a field; marked as seen so the UI tests type at once.
+          xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
           # One simulator for all tests: parallel UI tests clone simulators,
           # which stalls on CI machines. A failed test is run again, up to
           # three times: the hosted simulator's keyboard sometimes takes a
           # minute to answer a tap, which no change to the app can fix.
-          xcodebuild test \
+          xcodebuild test-without-building \
             -project Restaurant/Restaurant.xcodeproj \
             -scheme Restaurant \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath DerivedData \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure -test-iterations 3 \
-            -resultBundlePath TestResults.xcresult \
-            CODE_SIGNING_ALLOWED=NO
+            -resultBundlePath TestResults.xcresult
 
       - name: Keep the test results
         if: failure()
