@@ -47,20 +47,20 @@ The app follows a design made for it: a warm cream ground, the olive and lemon o
 
 ## Architecture
 
-The app follows MVVM (Model, View, ViewModel) with shared stores, which splits the code into these roles:
+The app follows MVVM (Model, View, ViewModel) with shared stores. The code has four roles:
 
 - **Models** are plain data, with one kind per layer: `MenuItem` as decoded from the feed, `MenuDish` for the screens, and the Core Data `Dish` in the cache. `MenuTransformer` turns the first into the second.
-- **Views** are what the user sees and taps (the Screens and Components in the diagram), built with SwiftUI.
+- **Views** are what the user sees and taps (the Screens and the Design system in the diagram), built with SwiftUI.
 - **The ViewModel** holds a screen's logic, like filtering the menu or placing an order, so it can be tested without the UI.
 - **Stores** hold what several screens share, e.g. the order, and reach each screen through the SwiftUI environment.
 
-Only four parts of the app get a ViewModel, so their logic is tested without the UI: the menu, the order and checkout, the sign-up form and the details editing. The others, e.g. the profile and the order tracking, read and change the Stores directly.
+Only four parts of the app get a ViewModel, so their logic is tested without the UI: the menu, the order and checkout, the sign-in form and the details editing. The others, e.g. the profile and the order tracking, read and change the Stores directly.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router and the Stores. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse Components, read and change the Stores, and send actions to their ViewModel. Components load photos through the Services. The ViewModel shapes data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. The Stores keep their values in the Local store.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router and the Stores. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse the Design system, read and change the Stores, and send actions to their ViewModel. The Design system loads photos through the Services. The ViewModel shapes the fetched data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. The Stores keep their values in the Local store.">
     </picture>
   </a>
   <br>
@@ -75,6 +75,8 @@ Apple's frameworks only, with no third-party library.
 | Role | Kind | Name |
 | --- | --- | --- |
 | Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
+| Screens | `LIBRARY` | PassKit for the Apple Pay button, AuthenticationServices for the Sign in with Apple button |
+| Stores | `LIBRARY` | ActivityKit for the order's Live Activity, drawn by the `OrderActivity` widget extension (WidgetKit) |
 
 </details>
 
@@ -92,30 +94,29 @@ Each common alternative for a SwiftUI app solves a problem this app does not hav
 
 ### Workflow
 
-1. **Launch.** The *App* creates one `AppModel`, which creates the *Router*, the *Stores*, the menu service, the payment service and the menu cache. The App then puts the model, the Router and the Stores in the SwiftUI environment. The *Router* starts on the first tab.
-2. **Display.** The *Router* (`Router.swift`) holds the selected tab and each tab's path, and `MainStack.swift` binds them to SwiftUI's `TabView` and `NavigationStack`, which open the matching *Screen*. The screen builds what you see from *Components*, e.g. a button, or a colour of the design system. Dish photos take their own path: the `DishPhoto` component asks the shared photo loader (`ImagePipeline.shared`, one of the *Services*), which has its own `URLSession` and keeps photos in memory and on disk.
-3. **Interaction.** When you act, the screen tells its *ViewModel*, e.g. a search, or a *Store*, e.g. adding a dish.
-4. **Loading.** The menu's ViewModel asks the menu *Service* (`MenuService.swift`), which fetches the menu from the *Web API* through the *Session* (`DataSession.swift`, over `URLSession`); tests give it a fake session instead. A *Rule*, e.g. `MenuTransformer`, turns it into what the screen shows, and the *Local store* keeps it in Core Data for offline use, e.g. `MenuCache.swift`.
-5. **Saving.** *Stores* that must outlive a launch keep their values in the *Local store* through `UserDefaults`, e.g. the account and the past orders (`DefaultsStore.swift`).
-6. **Next screen.** To move on, the screen asks the *Router*, e.g. `router.push(.address)`, and the story continues at step 2.
-
-Left out of the diagram:
-
-- **Prices.** The order *Store* computes its totals with `OrderPricing`, a rule with no state.
-- **Payment.** The checkout's ViewModel calls `PaymentService`, which is simulated: it waits and returns a receipt without touching the network.
-- **Apple's system features.** Screens show the Apple Pay button (PassKit) and find the current address (MapKit and Core Location). The order tracker updates the Live Activity (ActivityKit), which is drawn by its own widget extension target, `OrderActivity`.
+1. **Launch.** The *App* creates the *Router*, the *Stores* and the *Services* once. Every screen can reach the Router and the Stores, and each Service goes to the ViewModel that needs it.
+2. **Display.** The *Router* opens a *Screen*. The screen builds what you see with the styles and pieces of the *Design system*.
+   - e.g. a colour, a button, a dish photo.
+3. **Action.** When you tap or type, the screen tells its *ViewModel*. If several screens share the result, it tells a *Store* instead.
+   - e.g. a search goes to the ViewModel, and adding a dish goes to the order Store.
+4. **Data.** The ViewModel asks a *Service*, which sends the request through the *Session* to the *Web API*. A *Rule* shapes the answer for the screen, and the *Local store* keeps a copy for offline use.
+   - e.g. `MenuViewModel`, `MenuService` and `MenuTransformer` for the menu.
+5. **Saving.** The Stores keep in the Local store what must survive a restart.
+   - e.g. the account and the past orders.
+6. **Next screen.** The screen asks the Router for the next one, and the flow starts again at step 2.
+   - e.g. `router.push(.address)`.
 
 ### Logic
 
-- **Observation:** stores and ViewModels are `@MainActor @Observable`, so views follow their changes with no extra code. Rules with no state, such as `OrderPricing`, are plain values, so tests call them directly.
-- **Transformer:** the feed misspells the dessert and describes the fish as a bruschetta, so `MenuTransformer` replaces each dish's name and description with the app's own (`DishFacts`). The dish screen reads ingredients, calories, allergens and extras from the same catalog.
+- **Observation:** stores and ViewModels are `@MainActor @Observable`, so views follow their changes with no extra code. Rules with no state, such as `OrderPricing`, are plain values that tests call directly. The order Store uses `OrderPricing` for its totals.
+- **Transformer:** the feed misspells the dessert and describes the fish as a bruschetta, so `MenuTransformer` replaces each dish's name and description with the app's own (`DishFacts`). The same catalog gives the dish screen its calories, diet, ingredients and allergens, and the order screen each course's sauces and extras.
 - **Dependency injection:** `AppModel` takes each service as a protocol, so the UI test host builds the same app with a recorded feed, an instant payment, one-second order steps and no Live Activity.
 
 ### Networking
 
 - **Menu:** `MenuService` loads the feed with `async/await` and a 15 second timeout, and retries once on a brief drop, so a stalled request ends with an error instead of an endless spinner. It reads the price as a string or a number, since the feed has sent both.
 - **Photos:** the `ImagePipeline` actor keeps photos in memory and on disk and shows the saved copy when offline, so photos already seen still show. It decodes them at 2000 pixels at most, since the feed's are up to 5760 pixels wide, and treats an all-black file as missing.
-- **Location:** `CurrentAddressFinder` asks for the location only when the person taps it, and turns it into an address with MapKit on iOS 26 and Core Location before, so the address form fills itself.
+- **Payment:** `PaymentService` is simulated: it waits and returns a receipt without touching the network, so the checkout works with no payment provider.
 
 ### Persistence
 
