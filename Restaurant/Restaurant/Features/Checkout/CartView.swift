@@ -137,7 +137,8 @@ struct CartView: View {
 					.init(id: Fulfillment.pickup, title: String(localized: "Pickup"), systemImage: "bag"),
 				],
 				selection: $order.fulfillment,
-				accessibilityLabel: String(localized: "How you get your order")
+				accessibilityLabel: String(localized: "How you get your order"),
+				isFloating: false
 			)
 			GroupCard {
 				switch order.fulfillment {

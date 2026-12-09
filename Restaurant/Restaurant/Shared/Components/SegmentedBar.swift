@@ -13,6 +13,10 @@ struct SegmentedBar<ID: Hashable>: View {
 	let options: [Option]
 	@Binding var selection: ID
 	var accessibilityLabel: String
+	/// Glass where the bar floats over the content, as on the menu. Inside a
+	/// scrolling page it sits on a plain track instead: glass there is
+	/// redrawn on every frame of the scroll.
+	var isFloating = true
 
 	@Namespace private var thumb
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,7 +35,12 @@ struct SegmentedBar<ID: Hashable>: View {
 			}
 		}
 		.padding(Spacing.xSmall)
-		.glass(.control)
+		.background {
+			if !isFloating {
+				Capsule().fill(Color.ink.opacity(0.06))
+			}
+		}
+		.modifier(FloatingGlass(isOn: isFloating))
 		.accessibilityElement(children: .contain)
 		.accessibilityLabel(accessibilityLabel)
 		.sensoryFeedback(.selection, trigger: selection)
@@ -60,8 +69,7 @@ struct SegmentedBar<ID: Hashable>: View {
 					.background {
 						if isSelected {
 							Capsule()
-								.fill(Color.surface)
-								.shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+								.liftedFill(Color.surface)
 								.matchedGeometryEffect(id: "thumb", in: thumb)
 						}
 					}
@@ -70,6 +78,19 @@ struct SegmentedBar<ID: Hashable>: View {
 				.buttonStyle(.plain)
 				.accessibilityAddTraits(isSelected ? [.isSelected] : [])
 			}
+		}
+	}
+}
+
+/// The bar's glass, only while it floats.
+private struct FloatingGlass: ViewModifier {
+	let isOn: Bool
+
+	func body(content: Content) -> some View {
+		if isOn {
+			content.glass(.control)
+		} else {
+			content
 		}
 	}
 }

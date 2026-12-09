@@ -61,22 +61,33 @@ struct RowLabel: View {
 }
 
 /// A rounded group of rows on the page, separated by hairlines that start
-/// after the icon tiles. Groups are content, so they sit on a material.
+/// after the icon tiles: an opaque surface with a hairline, like the form
+/// fields, lifted by a crisp ledge rather than a blurred shadow. A material
+/// and a soft shadow were redrawn on every frame of the long order and
+/// halved its scrolling frame rate on an iPhone 15 Pro (42 fps against 85).
 struct GroupCard<Content: View>: View {
 	@ViewBuilder var content: Content
 
 	var body: some View {
+		let shape = RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
 		VStack(spacing: 0) {
 			content
 		}
 		.padding(Spacing.small)
-		.glass(.panel, in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
-		.overlay {
-			RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-				.strokeBorder(Color.white.opacity(0.5), lineWidth: 1)
-				.blendMode(.overlay)
+		.background(shape.liftedFill(Color.surface))
+		.overlay(shape.strokeBorder(Color.hairline, lineWidth: 1))
+	}
+}
+
+extension Shape {
+	/// The shape filled, over two offset copies of itself in a faint shadow
+	/// color: depth without a blur, so it costs nothing while scrolling.
+	func liftedFill(_ fill: Color) -> some View {
+		ZStack {
+			self.fill(Color.black.opacity(0.03)).offset(y: 3)
+			self.fill(Color.black.opacity(0.05)).offset(y: 1)
+			self.fill(fill)
 		}
-		.cardShadow()
 	}
 }
 
