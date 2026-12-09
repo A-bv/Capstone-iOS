@@ -39,7 +39,7 @@ final class RestaurantUITests: XCTestCase {
 	func testGuestPaysForAPickupOrderAndRatesIt() throws {
 		let app = launch()
 		app.buttons["Just browsing"].tap()
-		addBruschettaAndOpenTheCart(app)
+		try addBruschettaAndOpenTheCart(app)
 
 		element(app, labelled: "Pickup").tap()
 		element(app, labelledLike: "Visa").tap()
@@ -82,7 +82,7 @@ final class RestaurantUITests: XCTestCase {
 	func testDeliveryAsksForAnAddressFirst() throws {
 		let app = launch()
 		signUp(app)
-		addBruschettaAndOpenTheCart(app)
+		try addBruschettaAndOpenTheCart(app)
 
 		app.buttons["Add an address"].tap()
 		XCTAssertTrue(app.staticTexts["Delivery address"].waitForExistence(timeout: 5))
@@ -118,7 +118,7 @@ final class RestaurantUITests: XCTestCase {
 	func testDeclinedPaymentKeepsTheOrder() throws {
 		let app = launch(["--payment-declines"])
 		signUp(app)
-		addBruschettaAndOpenTheCart(app)
+		try addBruschettaAndOpenTheCart(app)
 		element(app, labelled: "Pickup").tap()
 		element(app, labelledLike: "Visa").tap()
 		app.buttons["Pay $11.00"].tap()
@@ -131,7 +131,38 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(app.buttons["Pay $11.00"].exists, "The order is still there to pay")
 	}
 
+	/// At the largest accessibility text size, a guest can still add a dish,
+	/// choose pickup and reach the button that leads to payment. The audit
+	/// can't check this (see `auditAccessibility`), so the test does.
+	func testLargestTextSizeKeepsTheOrderReachable() throws {
+		let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+		let browse = app.buttons["Just browsing"]
+		reveal(browse, in: app)
+		browse.tap()
+
+		let add = app.buttons["Add Bruschetta to your order"]
+		reveal(add, in: app)
+		add.tap()
+		app.tabBars.buttons["Order"].tap()
+
+		let pickup = element(app, labelled: "Pickup")
+		reveal(pickup, in: app)
+		pickup.tap()
+		let signIn = app.buttons["Sign in"]
+		reveal(signIn, in: app)
+		XCTAssertTrue(signIn.isHittable, "The way to payment is on screen, not cut off")
+	}
+
 	// MARK: - Steps
+
+	/// Scrolls up until the element is on screen and can be tapped.
+	private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+		XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) exists")
+		for _ in 0..<8 where !element.isHittable {
+			app.swipeUp(velocity: .slow)
+		}
+		XCTAssertTrue(element.isHittable, "\(element) can be reached")
+	}
 
 	/// Starts signed out, in English, whatever the simulator's settings.
 	private func launch(_ arguments: [String] = []) -> XCUIApplication {
@@ -182,13 +213,13 @@ final class RestaurantUITests: XCTestCase {
 		return XCTWaiter.wait(for: [focused], timeout: timeout) == .completed
 	}
 
-	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) {
+	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) throws {
 		let add = app.buttons["Add Bruschetta to your order"]
 		XCTAssertTrue(add.waitForExistence(timeout: 10))
 		add.tap()
 		app.tabBars.buttons["Order"].tap()
 		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
-		try? auditAccessibility(app)
+		try auditAccessibility(app)
 	}
 
 	private func element(_ app: XCUIApplication, labelled label: String) -> XCUIElement {
@@ -210,7 +241,9 @@ final class RestaurantUITests: XCTestCase {
 	///   is; so they flag text at random, a price here, a caption there. The
 	///   text does grow and wrap: every screen was checked by hand at the
 	///   largest accessibility size, which is how the menu's single column,
-	///   the scrolling course bar and the stacked sign-up links came about.
+	///   the scrolling course bar and the stacked sign-up links came about,
+	///   and `testLargestTextSizeKeepsTheOrderReachable` checks the order
+	///   flow at that size.
 	/// - The contrast check fails the profile's "THE RESTAURANT" caption, whose
 	///   rendered pixels measure 5.2:1, while passing "ACCOUNT" in the same
 	///   style above it. A contrast finding is ignored only when the element's
