@@ -4,8 +4,8 @@ import SwiftUI
 /// that rises over it, and the dish's name moves into the bar once the photo
 /// has scrolled away. The name, price, calories, diet and description show
 /// without scrolling; ingredients and allergens follow. Sauces and extras
-/// are ticked in the order. The action bar floats above the home indicator
-/// with the price.
+/// are ticked in the order. The Add bar sits above the tab bar, in its glass,
+/// from iOS 26.1, and at the bottom of the page before.
 struct DishDetailView: View {
 	let dish: MenuDish
 
@@ -13,11 +13,9 @@ struct DishDetailView: View {
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-	@State private var quantity = 1
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
-	@State private var addedCount = 0
 
 	private var facts: DishFacts? { DishFacts.for(feedTitle: dish.id) }
 	private var hasExtras: Bool { !DishExtra.options(forCategory: dish.category).isEmpty }
@@ -74,12 +72,7 @@ struct DishDetailView: View {
 				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
 			}
 		}
-		.safeAreaInset(edge: .bottom, spacing: 0) {
-			actionBar
-				.floatingBar()
-				.bottomBarBackdrop(.groundTop)
-		}
-		.sensoryFeedback(.success, trigger: addedCount)
+		.modifier(PageAddBar(dish: dish, onAdded: { dismiss() }))
 	}
 
 	// MARK: - Photo
@@ -245,46 +238,6 @@ struct DishDetailView: View {
 
 	// MARK: - Action bar
 
-	private var total: Decimal {
-		dish.priceValue * Decimal(quantity)
-	}
-
-	private var actionBar: some View {
-		HStack(spacing: Spacing.small) {
-			QuantityStepper(
-				name: dish.title,
-				quantity: quantity,
-				minimum: 1,
-				look: .onPill,
-				onDecrement: { quantity -= 1 },
-				onIncrement: { quantity += 1 }
-			)
-			.padding(2)
-
-			Button {
-				order.add(dish, quantity: quantity)
-				addedCount += 1
-				dismiss()
-			} label: {
-				// Short, so it stays on one line in every language: the
-				// stepper already says how many. At the largest text sizes
-				// it may take a second line rather than cut the price.
-				Text("Add · \(Money.format(total))")
-					.lineLimit(2)
-					.minimumScaleFactor(0.85)
-					.multilineTextAlignment(.center)
-					.contentTransition(.numericText())
-			}
-			.buttonStyle(.primary)
-			.accessibilityLabel(Text("Add to order, \(Money.format(total))"))
-		}
-		.padding(Spacing.small)
-		.glass(.pill)
-		.cardShadow()
-		.padding(.horizontal, Spacing.large)
-		.padding(.bottom, Spacing.small)
-		.animation(.snappy, value: total)
-	}
 }
 
 /// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.
@@ -309,5 +262,24 @@ private struct GrowingTopRectangle: Shape {
 
 	func path(in rect: CGRect) -> Path {
 		Path(CGRect(x: rect.minX, y: rect.minY - extraTop, width: rect.width, height: rect.height + extraTop))
+	}
+}
+
+/// The Add bar at the bottom of the page, where iOS has no tab bar accessory
+/// for it; else the page only fades out behind the tab bar and its accessory.
+private struct PageAddBar: ViewModifier {
+	let dish: MenuDish
+	let onAdded: () -> Void
+
+	func body(content: Content) -> some View {
+		if DishAddBar.isTabAccessory {
+			content.tabBarFade()
+		} else {
+			content.safeAreaInset(edge: .bottom, spacing: 0) {
+				DishAddBar(dish: dish, placement: .page, onAdded: onAdded)
+					.floatingBar()
+					.bottomBarBackdrop(.groundTop)
+			}
+		}
 	}
 }

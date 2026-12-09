@@ -49,6 +49,16 @@ struct MainStack: View {
 				.tag(AppTab.profile)
 		}
 		.sensoryFeedback(.selection, trigger: router.tab)
+		.modifier(DishAddAccessory(dish: openDish) {
+			router.path.removeLast()
+		})
+	}
+
+	/// The dish whose page is on top of the selected tab. Read from the path,
+	/// which changes as soon as Back is tapped, so the Add bar leaves with
+	/// the page instead of after it.
+	private var openDish: MenuDish? {
+		if case .dish(let dish) = router.path.last { dish } else { nil }
 	}
 
 	private func stack(_ tab: AppTab, @ViewBuilder root: () -> some View) -> some View {
@@ -84,6 +94,26 @@ struct MainStack: View {
 			TrackingView(orderID: id)
 		case .rate(let id):
 			RateView(orderID: id)
+		}
+	}
+}
+
+/// The open dish's Add bar in the tab bar's accessory slot, from iOS 26.1.
+private struct DishAddAccessory: ViewModifier {
+	let dish: MenuDish?
+	let onAdded: () -> Void
+
+	func body(content: Content) -> some View {
+		if #available(iOS 26.1, *) {
+			content.tabViewBottomAccessory(isEnabled: dish != nil) {
+				if let dish {
+					// A new bar per dish, so the count starts at 1 again.
+					DishAddBar(dish: dish, placement: .tabAccessory, onAdded: onAdded)
+						.id(dish.id)
+				}
+			}
+		} else {
+			content
 		}
 	}
 }
