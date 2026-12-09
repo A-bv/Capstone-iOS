@@ -103,20 +103,19 @@ struct EditDetailsView: View {
 	private var addressesSection: some View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Delivery addresses")
-			GroupCard {
-				ForEach(addresses.addresses) { address in
-					AddressRow(address: address, isSelected: address.id == addresses.selected?.id) {
-						addresses.select(address.id)
-					} onDelete: {
-						withAnimation(.snappy) { addresses.remove(address.id) }
-					}
-					RowDivider()
+			ForEach(addresses.addresses) { address in
+				AddressRow(address: address, isSelected: address.id == addresses.selected?.id, style: .field, showsRadio: addresses.addresses.count > 1) {
+					addresses.select(address.id)
+				} onDelete: {
+					withAnimation(.snappy) { addresses.remove(address.id) }
 				}
-				Button { isAddingAddress = true } label: {
-					RowLabel(title: "Add an address", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
-				}
-				.buttonStyle(.plain)
 			}
+			// Field-high, like the addresses above, so the section reads as
+			// part of the form rather than a card.
+			Button { isAddingAddress = true } label: {
+				Label("Add an address", systemImage: "plus")
+			}
+			.buttonStyle(.surface)
 			if addresses.addresses.count > 1 {
 				Text("The chosen one is used for your next order.")
 					.font(.secondary)

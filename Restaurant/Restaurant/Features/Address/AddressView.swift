@@ -73,16 +73,24 @@ struct AddressView: View {
 }
 
 /// A saved address with a radio mark. A long press offers to delete it.
+/// In a form it takes the look of the fields around it: an opaque surface
+/// with a hairline and no icon tile, and no radio mark when it's the only one.
 struct AddressRow: View {
+	enum Style { case card, field }
+
 	let address: DeliveryAddress
 	let isSelected: Bool
+	var style: Style = .card
+	var showsRadio = true
 	let onSelect: () -> Void
 	let onDelete: () -> Void
 
 	var body: some View {
 		Button(action: onSelect) {
 			HStack(spacing: Spacing.medium) {
-				IconTile(systemName: "mappin", tint: isSelected ? .brand : .sage)
+				if style == .card {
+					IconTile(systemName: "mappin", tint: isSelected ? .brand : .sage)
+				}
 				VStack(alignment: .leading, spacing: 2) {
 					Text(verbatim: address.summary)
 						.font(.body17Semibold)
@@ -92,17 +100,42 @@ struct AddressRow: View {
 						.foregroundStyle(Color.inkSecondary)
 				}
 				.frame(maxWidth: .infinity, alignment: .leading)
-				RadioMark(isOn: isSelected)
+				if showsRadio {
+					RadioMark(isOn: isSelected)
+				}
 			}
-			.padding(Spacing.medium)
+			.modifier(RowFrame(style: style, isSelected: isSelected && showsRadio))
 			.contentShape(Rectangle())
 		}
 		.buttonStyle(.plain)
 		.accessibilityElement(children: .combine)
-		.accessibilityAddTraits(isSelected ? .isSelected : [])
+		.accessibilityAddTraits(isSelected && showsRadio ? .isSelected : [])
 		.accessibilityAction(named: Text("Delete"), onDelete)
 		.contextMenu {
 			Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+		}
+	}
+}
+
+/// A card row's padding, or a field's surface: rounded like the capsule
+/// fields at their height, with the brand ink around the chosen one.
+private struct RowFrame: ViewModifier {
+	let style: AddressRow.Style
+	let isSelected: Bool
+
+	func body(content: Content) -> some View {
+		switch style {
+		case .card:
+			content.padding(Spacing.medium)
+		case .field:
+			let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+			content
+				.padding(.horizontal, Spacing.large + Spacing.xSmall)
+				.padding(.vertical, Spacing.small)
+				.frame(minHeight: 52)
+				.background(Color.surface, in: shape)
+				.overlay(shape.strokeBorder(isSelected ? Color.brandText : Color.hairline, lineWidth: isSelected ? 1.5 : 1))
+				.contentShape(shape)
 		}
 	}
 }
