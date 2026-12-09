@@ -61,6 +61,54 @@ struct CheckoutTests {
 		#expect(address.locality == "60601 Chicago")
 	}
 
+	@Test(arguments: [
+		("742 Lemon Grove Ave", true),
+		("12 B St", true),
+		("Lemon Grove Ave", false),
+		("742", false),
+		("  ", false),
+	])
+	func aStreetNeedsANumberAndAName(street: String, isValid: Bool) {
+		#expect(AddressValidator.isValidStreet(street) == isValid)
+	}
+
+	@Test(arguments: [
+		("60601", true),
+		("60601-1234", true),
+		(" 60601 ", true),
+		("6060", false),
+		("606011", false),
+		("75001A", false),
+		("", false),
+	])
+	func aPostalCodeIsAZIPCode(code: String, isValid: Bool) {
+		#expect(AddressValidator.isValidPostalCode(code) == isValid)
+	}
+
+	@Test(arguments: [
+		("Chicago", true),
+		("St. Charles", true),
+		("O'Fallon", true),
+		("Winston-Salem", true),
+		("Chicago 2", false),
+		("C", false),
+		("", false),
+	])
+	func aCityIsMadeOfLetters(city: String, isValid: Bool) {
+		#expect(AddressValidator.isValidCity(city) == isValid)
+	}
+
+	@Test func anAddressIsValidOnlyWhenEveryRequiredFieldIs() {
+		let address = DeliveryAddress(street: "742 Lemon Grove Ave", postalCode: "60601", city: "Chicago", instructions: "Ring twice")
+		#expect(AddressValidator.isValid(address))
+		var tooLong = address
+		tooLong.instructions = String(repeating: "a", count: AddressValidator.instructionsLimit + 1)
+		#expect(!AddressValidator.isValid(tooLong))
+		var noCode = address
+		noCode.postalCode = ""
+		#expect(!AddressValidator.isValid(noCode))
+	}
+
 	@Test func removingTheChosenAddressFallsBackToAnother() {
 		let book = AddressBook(defaults: defaults)
 		let home = DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago")

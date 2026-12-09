@@ -785,6 +785,36 @@
         }
       }
     },
+    "Enter a 5-digit ZIP code, like 60601." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un code postal américain à 5 chiffres, comme 60601."
+          }
+        }
+      }
+    },
+    "Enter a city name, like Chicago." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nom de ville, comme Chicago."
+          }
+        }
+      }
+    },
+    "Enter a number and a street, like 742 Lemon Grove Ave." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un numéro et une rue, comme 742 Lemon Grove Ave."
+          }
+        }
+      }
+    },
     "Enter a phone number with at least 10 digits." : {
       "localizations" : {
         "fr" : {

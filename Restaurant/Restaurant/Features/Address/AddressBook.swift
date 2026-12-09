@@ -122,3 +122,39 @@ final class AddressBook {
 		store.save(Saved(addresses: addresses, selectedID: selectedID))
 	}
 }
+
+/// Checks a new address before it's saved. The restaurant delivers around
+/// Chicago, so the postal code is a US ZIP code.
+enum AddressValidator {
+	/// The longest note a courier is asked to read.
+	static let instructionsLimit = 200
+
+	/// A number and a street name, such as "742 Lemon Grove Ave".
+	static func isValidStreet(_ street: String) -> Bool {
+		let trimmed = street.trimmingCharacters(in: .whitespaces)
+		return trimmed.contains(where: \.isNumber)
+			&& trimmed.filter(\.isLetter).count >= 2
+			&& trimmed.count <= 100
+	}
+
+	/// Five digits, or ZIP+4 such as "60601-1234".
+	static func isValidPostalCode(_ code: String) -> Bool {
+		code.trimmingCharacters(in: .whitespaces).range(of: #"^\d{5}(-\d{4})?$"#, options: .regularExpression) != nil
+	}
+
+	/// Letters, with spaces, hyphens, apostrophes or periods between them,
+	/// such as "St. Charles" or "O'Fallon".
+	static func isValidCity(_ city: String) -> Bool {
+		let trimmed = city.trimmingCharacters(in: .whitespaces)
+		return trimmed.filter(\.isLetter).count >= 2
+			&& trimmed.count <= 60
+			&& trimmed.allSatisfy { $0.isLetter || " -'’.".contains($0) }
+	}
+
+	static func isValid(_ address: DeliveryAddress) -> Bool {
+		isValidStreet(address.street)
+			&& isValidPostalCode(address.postalCode)
+			&& isValidCity(address.city)
+			&& address.instructions.count <= instructionsLimit
+	}
+}
