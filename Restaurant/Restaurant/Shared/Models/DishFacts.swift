@@ -80,7 +80,9 @@ struct DishFacts: Equatable {
 			.replacingOccurrences(of: "desert", with: "dessert")
 	}
 
-	private static var catalog: [String: DishFacts] {
+	/// Built once: a lookup runs for every dish of the feed and several
+	/// times per redraw of a dish's page.
+	private static let catalog: [String: DishFacts] = {
 		[
 			"greeksalad": DishFacts(
 				title: String(localized: "Greek Salad"),
@@ -121,7 +123,7 @@ struct DishFacts: Equatable {
 				tags: [.vegetarian]
 			),
 		]
-	}
+	}()
 }
 
 /// A sauce or an extra added to a dish, with what it adds to the price.
