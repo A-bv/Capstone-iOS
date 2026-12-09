@@ -11,31 +11,38 @@ struct OnboardingView: View {
 	@State private var heroMinY: CGFloat = 0
 	/// The iPhone SE's screen is too short for the full hero and the form.
 	@State private var isShortScreen = false
+	/// The screen's height above the home indicator: the photo takes what the
+	/// form leaves, so the form ends at the bottom with no empty band.
+	@State private var visibleHeight: CGFloat = 0
 
 	var body: some View {
 		ScrollViewReader { proxy in
 			ScrollView {
 				VStack(spacing: 0) {
 					hero
+						.frame(maxHeight: .infinity)
 					form
+						.fixedSize(horizontal: false, vertical: true)
 						.padding(.top, -CornerRadius.sheet)
 				}
+				.frame(minHeight: visibleHeight)
 			}
 			.scrollDismissesKeyboard(.interactively)
 			.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
 				viewModel.signUp(with: accounts)
 			}
 		}
-		// The sheet's own colour: on a tall iPhone the form ends above the
-		// bottom edge, and the sheet should run on to it.
+		// The sheet's own colour, under the home indicator.
 		.background(Color.groundTop)
 		.modifier(NoBottomEdgeEffect())
-		.onGeometryChange(for: Bool.self) { proxy in
-			proxy.size.height < 700
-		} action: { newValue in
-			isShortScreen = newValue
-		}
 		.ignoresSafeArea(edges: .top)
+		.onGeometryChange(for: CGFloat.self) { proxy in
+			// The page runs under the status bar, so its top inset is page too.
+			proxy.size.height + proxy.safeAreaInsets.top
+		} action: { newValue in
+			visibleHeight = newValue
+			isShortScreen = newValue < 700
+		}
 		.sheet(item: $legalPage) { page in
 			NavigationStack { LegalView(page: page) }
 				.presentationDetents([.medium, .large])
@@ -115,7 +122,6 @@ struct OnboardingView: View {
 		}
 		.padding(isShortScreen ? Spacing.large : Spacing.xLarge)
 		.padding(.horizontal, isShortScreen ? Spacing.small : 0)
-		.padding(.bottom, isShortScreen ? 0 : Spacing.large)
 		.background {
 			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
 				.fill(Color.groundTop)
