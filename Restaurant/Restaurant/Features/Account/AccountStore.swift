@@ -25,7 +25,7 @@ final class AccountStore {
 	init(defaults: UserDefaults = .standard) {
 		self.defaults = defaults
 		self.store = DefaultsStore(key: "account", defaults: defaults)
-		self.account = store.load() ?? Self.migrateLegacyAccount(from: defaults)
+		self.account = (store.load() ?? Self.migrateLegacyAccount(from: defaults)).map(Self.named)
 		if let account { store.save(account) }
 	}
 
@@ -50,9 +50,18 @@ final class AccountStore {
 	}
 
 	private func save(_ account: Account) {
+		let account = Self.named(account)
 		self.account = account
 		isGuest = false
 		store.save(account)
+	}
+
+	/// Every account has a name: without one, it's made from the email.
+	private static func named(_ account: Account) -> Account {
+		guard !ContactValidator.isValidName(account.name) else { return account }
+		var named = account
+		named.name = Account.name(fromEmail: account.email)
+		return named
 	}
 
 	// MARK: - Migration

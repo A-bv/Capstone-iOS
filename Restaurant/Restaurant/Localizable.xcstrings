@@ -2656,16 +2656,6 @@
         }
       }
     },
-    "Your account" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre compte"
-          }
-        }
-      }
-    },
     "Your account and your orders stay on this iPhone." : {
       "localizations" : {
         "fr" : {

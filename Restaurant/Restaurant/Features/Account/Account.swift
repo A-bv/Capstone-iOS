@@ -7,6 +7,16 @@ struct Account: Codable, Equatable {
 	var email: String
 	var phone: String
 
+	/// A name from the email's first part, "jane.doe@…" → "Jane Doe", for an
+	/// account made without one: the email sign-in doesn't ask for it, and
+	/// Apple shares it only the first time. It can be changed in the profile.
+	static func name(fromEmail email: String) -> String {
+		let local = email.split(separator: "@").first.map(String.init) ?? ""
+		let words = local.split { ".-_+".contains($0) || $0.isNumber }
+		let name = words.map { $0.prefix(1).uppercased() + $0.dropFirst().lowercased() }.joined(separator: " ")
+		return name.isEmpty ? local : name
+	}
+
 	/// Up to two initials from the name, else the first letter of the email.
 	var initials: String {
 		let words = name.split(separator: " ").prefix(2)

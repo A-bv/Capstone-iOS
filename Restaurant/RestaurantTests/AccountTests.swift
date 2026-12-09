@@ -62,7 +62,22 @@ struct AccountTests {
 		form.email = "jane@example.com"
 		#expect(form.canContinue)
 		form.signUp(with: accounts)
-		#expect(accounts.account?.name == "", "The name is added later, in the profile")
+		#expect(accounts.account?.name == "Jane", "The name comes from the email, and can be changed in the profile")
+	}
+
+	@Test(arguments: [
+		("jane.doe@example.com", "Jane Doe"),
+		("JANE_DOE42@example.com", "Jane Doe"),
+		("jdoe+food@example.com", "Jdoe Food"),
+		("1234@example.com", "1234"),
+	])
+	func nameFromTheEmail(email: String, name: String) {
+		#expect(Account.name(fromEmail: email) == name)
+	}
+
+	@Test func anAccountSavedWithoutANameGetsOneOnLaunch() {
+		DefaultsStore<Account>(key: "account", defaults: defaults).save(Account(name: "", email: "jane.doe@example.com", phone: ""))
+		#expect(AccountStore(defaults: defaults).account?.name == "Jane Doe")
 	}
 
 	@Test func appleWithANameAndAnEmailSignsIn() {

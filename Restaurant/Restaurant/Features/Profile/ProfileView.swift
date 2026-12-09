@@ -109,14 +109,7 @@ struct ProfileView: View {
 		HStack(spacing: Spacing.medium) {
 			Avatar(initials: accounts.account?.initials, size: 52)
 			VStack(alignment: .leading, spacing: 2) {
-				// Accounts made before the name was asked for have none.
-				Group {
-					if let name = accounts.account?.name, !name.isEmpty {
-						Text(verbatim: name)
-					} else {
-						Text("Your account")
-					}
-				}
+				Text(verbatim: accounts.account?.name ?? "")
 					.font(.body17Semibold)
 					.foregroundStyle(Color.ink)
 					.lineLimit(2)
