@@ -1709,16 +1709,6 @@
         }
       }
     },
-    "Optional" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Facultatif"
-          }
-        }
-      }
-    },
     "Optional. Your courier uses it if they need to reach you." : {
       "localizations" : {
         "fr" : {

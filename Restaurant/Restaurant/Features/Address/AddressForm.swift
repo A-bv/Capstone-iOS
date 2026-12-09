@@ -13,6 +13,7 @@ struct AddressForm: View {
 	private enum Field { case street, postalCode, city, instructions }
 	@FocusState private var focus: Field?
 	@State private var leftFields: Set<Field> = []
+	@State private var contentHeight: CGFloat = 0
 
 	init(onSave: @escaping (DeliveryAddress) -> Void) {
 		_address = State(initialValue: DeliveryAddress(street: "", details: "", city: ""))
@@ -53,10 +54,11 @@ struct AddressForm: View {
 							.focused($focus, equals: .city)
 							.onSubmit { focus = .instructions }
 					}
-					LabeledField(title: "Instructions for the courier", help: "Optional") {
-						TextField("Instructions for the courier", text: $address.instructions, prompt: Text("Apartment, floor, gate code…"), axis: .vertical)
-							.lineLimit(1...4)
+					LabeledField(title: "Instructions for the courier") {
+						TextField("Instructions for the courier", text: $address.instructions, prompt: Text("Apartment, floor, gate code…"))
+							.submitLabel(.done)
 							.focused($focus, equals: .instructions)
+							.onSubmit(save)
 							.onChange(of: address.instructions) { _, text in
 								if text.count > AddressValidator.instructionsLimit {
 									address.instructions = String(text.prefix(AddressValidator.instructionsLimit))
@@ -69,6 +71,7 @@ struct AddressForm: View {
 						.disabled(!canSave)
 				}
 				.padding(Spacing.xLarge)
+				.measuredHeight($contentHeight)
 			}
 			.scrollDismissesKeyboard(.interactively)
 			.background(Color.groundTop)
@@ -81,6 +84,7 @@ struct AddressForm: View {
 				}
 			}
 		}
+		.fittedSheet(to: contentHeight)
 	}
 
 	private var canSave: Bool {

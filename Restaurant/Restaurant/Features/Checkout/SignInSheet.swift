@@ -9,6 +9,7 @@ struct SignInSheet: View {
 	@Environment(\.dismiss) private var dismiss
 	@State private var viewModel = OnboardingViewModel()
 	@State private var isKeyboardUp = false
+	@State private var contentHeight: CGFloat = 0
 
 	var body: some View {
 		NavigationStack {
@@ -28,6 +29,7 @@ struct SignInSheet: View {
 						SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp, onSignedIn: finish)
 					}
 					.padding(Spacing.xLarge)
+					.measuredHeight($contentHeight)
 				}
 				.scrollDismissesKeyboard(.interactively)
 				.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
@@ -42,7 +44,7 @@ struct SignInSheet: View {
 				}
 			}
 		}
-		.presentationDetents([.large])
+		.fittedSheet(to: contentHeight)
 	}
 
 	private func finish() {

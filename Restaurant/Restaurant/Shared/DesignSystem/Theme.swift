@@ -47,6 +47,8 @@ enum Metrics {
 	/// How far a tab's first screen lifts its title into the place of its
 	/// empty navigation bar, which is 44 points high.
 	static let emptyBarLift: CGFloat = 36
+	/// The Cancel bar at the top of a form sheet, with the sheet's top margin.
+	static let sheetBarHeight: CGFloat = 64
 }
 
 extension ShapeStyle where Self == Color {

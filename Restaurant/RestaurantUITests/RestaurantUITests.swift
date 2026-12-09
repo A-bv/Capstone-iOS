@@ -84,12 +84,10 @@ final class RestaurantUITests: XCTestCase {
 		signUp(app)
 		try addBruschettaAndOpenTheCart(app)
 
+		// With no address saved yet, the form opens straight away.
 		app.buttons["Add an address"].tap()
-		XCTAssertTrue(app.staticTexts["Delivery address"].waitForExistence(timeout: 5))
+		XCTAssertTrue(app.staticTexts["New address"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
-		XCTAssertFalse(app.buttons["Deliver here"].isEnabled, "Nothing to deliver to yet")
-
-		element(app, labelledLike: "Add an address").tap()
 		// Return moves from the street to the postal code, then to the city.
 		type("742 Lemon Grove Ave\n", into: app.textFields["Number and street"])
 		typeIntoFocused("60601\n", field: app.textFields["Postal code"])
@@ -97,9 +95,6 @@ final class RestaurantUITests: XCTestCase {
 		app.buttons["Save address"].tap()
 
 		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").waitForExistence(timeout: 5))
-		app.buttons["Deliver here"].tap()
-
-		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
 		XCTAssertFalse(app.buttons["Add an address"].exists, "The cart can now be paid")
 		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").exists)
 	}

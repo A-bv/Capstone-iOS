@@ -10,6 +10,7 @@ struct ConfirmationView: View {
 	@Environment(Router.self) private var router
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@State private var hasAppeared = false
+	@State private var visibleHeight: CGFloat = 0
 
 	var body: some View {
 		Group {
@@ -34,7 +35,6 @@ struct ConfirmationView: View {
 		ScrollView {
 			VStack(spacing: Spacing.large) {
 				badge
-					.padding(.top, Spacing.xxLarge)
 
 				VStack(spacing: Spacing.small) {
 					Text("Thank you!")
@@ -53,8 +53,12 @@ struct ConfirmationView: View {
 				summary(for: order)
 			}
 			.padding(.horizontal, Spacing.large)
+			.padding(.vertical, Spacing.xLarge)
+			// Centered between the top and the buttons, not stuck to the top.
+			.filling(visibleHeight)
 		}
 		.scrollBounceBehavior(.basedOnSize)
+		.measuredHeight($visibleHeight)
 		.safeAreaInset(edge: .bottom) {
 			VStack(spacing: 0) {
 				VStack(spacing: Spacing.small) {

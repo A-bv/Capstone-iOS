@@ -14,6 +14,8 @@ struct CartView: View {
 
 	@State private var isTitleInBar = false
 	@State private var isSigningIn = false
+	@State private var isAddingAddress = false
+	@State private var visibleHeight: CGFloat = 0
 
 	init(checkout: CheckoutViewModel) {
 		_checkout = State(initialValue: checkout)
@@ -41,7 +43,10 @@ struct CartView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
+			// An empty order centers its message below the title.
+			.filling(order.isEmpty ? visibleHeight : 0, alignment: .top)
 		}
+		.measuredHeight($visibleHeight)
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.barTitle("Your order", isShown: isTitleInBar)
@@ -50,6 +55,9 @@ struct CartView: View {
 		}
 		.sheet(isPresented: $isSigningIn) {
 			SignInSheet {}
+		}
+		.sheet(isPresented: $isAddingAddress) {
+			AddressForm { addresses.add($0) }
 		}
 		.alert(
 			"Payment failed",
@@ -85,8 +93,18 @@ struct CartView: View {
 			Button("Browse the menu") { router.tab = .menu }
 				.buttonStyle(.primary)
 		}
-		.frame(maxWidth: .infinity)
-		.padding(.top, Spacing.xxxLarge)
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.padding(.bottom, Spacing.xxxLarge)
+	}
+
+	/// The first address goes straight to the form: a list of none has
+	/// nothing to choose from.
+	private func chooseAddress() {
+		if addresses.addresses.isEmpty {
+			isAddingAddress = true
+		} else {
+			router.push(.address)
+		}
 	}
 
 	// MARK: - Items
@@ -143,7 +161,7 @@ struct CartView: View {
 			GroupCard {
 				switch order.fulfillment {
 				case .delivery:
-					Button { router.push(.address) } label: {
+					Button { chooseAddress() } label: {
 						if let address = addresses.selected {
 							DetailRow(caption: "Deliver to", title: Text(verbatim: address.summary), detail: Text("As soon as possible · about 30 minutes"), systemImage: "house.fill", showsChevron: true)
 						} else {
@@ -252,7 +270,7 @@ struct CartView: View {
 					Button("Sign in") { isSigningIn = true }
 						.buttonStyle(.primary)
 				} else if checkout.blocker == .needsAddress {
-					Button("Add an address") { router.push(.address) }
+					Button("Add an address") { chooseAddress() }
 						.buttonStyle(.primary)
 				} else if checkout.paymentMethod == .applePay {
 					PayWithApplePayButton(.plain, action: startPayment)
