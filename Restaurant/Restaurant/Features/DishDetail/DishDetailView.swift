@@ -1,29 +1,28 @@
 import SwiftUI
 
-/// One dish: the photo runs under the bar and moves slower than the sheet
-/// that rises over it, and the dish's name moves into the bar once the photo
-/// has scrolled away. The name, price, calories, diet and description show
-/// without scrolling; ingredients and allergens follow. Sauces and extras
-/// are ticked in the order. The Add bar sits above the tab bar, in its glass,
-/// from iOS 26.1, and at the bottom of the page before.
+/// One dish, full screen over the tabs: the photo, the name and price, a
+/// line that makes you want it, calories, diet and allergens, the sauces
+/// and extras to tick, then something to know about it and what goes in
+/// it. The photo moves slower than the panel that rises over it, and the
+/// Add bar floats at the bottom.
 struct DishDetailView: View {
 	let dish: MenuDish
 
-	@Environment(OrderStore.self) private var order
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
+	@State private var extras: [DishExtra] = []
 
 	private var facts: DishFacts? { DishFacts.for(feedTitle: dish.id) }
-	private var hasExtras: Bool { !DishExtra.options(forCategory: dish.category).isEmpty }
+	private var options: [DishExtra] { DishExtra.options(forCategory: dish.category) }
 
-	/// About a third of the screen, so the name, the price, the facts and the
-	/// description show without scrolling on every iPhone.
+	/// A good part of the screen, so the meal shows: the details start in
+	/// view, and the last of them may take a short scroll.
 	private var photoHeight: CGFloat {
-		min(340, max(240, viewportHeight * 0.33))
+		min(380, max(200, viewportHeight * 0.4))
 	}
 
 	var body: some View {
@@ -58,6 +57,9 @@ struct DishDetailView: View {
 		.toolbarColorScheme(isPhotoUnderBar ? .dark : nil, for: .navigationBar)
 		.modifier(TopEdgeEffect(isHidden: isPhotoUnderBar))
 		.toolbar {
+			ToolbarItem(placement: .topBarLeading) {
+				Button("Close", systemImage: "xmark") { dismiss() }
+			}
 			// Left out, not faded out, while the photo shows: invisible text
 			// still counts for VoiceOver and the contrast audit.
 			ToolbarItem(placement: .principal) {
@@ -72,7 +74,11 @@ struct DishDetailView: View {
 				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
 			}
 		}
-		.modifier(PageAddBar(dish: dish, onAdded: { dismiss() }))
+		.safeAreaInset(edge: .bottom, spacing: 0) {
+			DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
+				.floatingBar()
+				.bottomBarBackdrop(.groundTop)
+		}
 	}
 
 	// MARK: - Photo
@@ -119,46 +125,60 @@ struct DishDetailView: View {
 	// MARK: - Details
 
 	private var details: some View {
-		VStack(alignment: .leading, spacing: Spacing.xLarge) {
-			header
+		// Blocks apart, their lines close, all on one left edge.
+		VStack(alignment: .leading, spacing: Spacing.large + Spacing.xSmall) {
+			VStack(alignment: .leading, spacing: Spacing.small) {
+				header
+				if let facts {
+					Text(verbatim: facts.tagline)
+						.font(.body17)
+						.foregroundStyle(Color.ink)
+						.fixedSize(horizontal: false, vertical: true)
+				} else if !dish.description.isEmpty {
+					Text(verbatim: dish.description)
+						.font(.body17)
+						.foregroundStyle(Color.inkSecondary)
+						.fixedSize(horizontal: false, vertical: true)
+				}
+			}
 
 			if let facts {
-				factsRow(facts)
+				VStack(alignment: .leading, spacing: Spacing.small) {
+					factsRow(facts)
+					if !facts.allergens.isEmpty {
+						allergens(facts)
+					}
+				}
 			}
 
-			if !dish.description.isEmpty {
-				Text(verbatim: dish.description)
-					.font(.body17)
-					.foregroundStyle(Color.inkSecondary)
-					.fixedSize(horizontal: false, vertical: true)
+			if !options.isEmpty {
+				optionsSection
 			}
 
-			if hasExtras {
-				Label("Sauces and extras are ticked in your order.", systemImage: "checkmark.circle")
-					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
-					.fixedSize(horizontal: false, vertical: true)
-			}
-
-			// Below the fold: what's in it, for those who look.
 			if let facts {
-				ingredients(facts)
-			}
-
-			if facts != nil {
-				Text("Calories and allergens are example values in this demo. If you have an allergy, ask the restaurant before ordering.")
-					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
-					.fixedSize(horizontal: false, vertical: true)
+				VStack(alignment: .leading, spacing: Spacing.medium) {
+					VStack(alignment: .leading, spacing: Spacing.small) {
+						caption("Did you know?")
+						Text(verbatim: facts.fact)
+							.font(.secondary)
+							.foregroundStyle(Color.inkSecondary)
+							.fixedSize(horizontal: false, vertical: true)
+					}
+					ingredients(facts)
+				}
 			}
 		}
-		.padding(Spacing.xLarge)
+		.padding(.horizontal, Spacing.xLarge)
+		.padding(.top, Spacing.large)
 		.padding(.bottom, Spacing.large)
 		.frame(maxWidth: .infinity, alignment: .leading)
+		// Runs on past the page's end, under the Add bar, so the panel has no
+		// lower edge: the bar's backdrop fades the page out instead.
 		.background {
 			UnevenRoundedRectangle(topLeadingRadius: CornerRadius.sheet, topTrailingRadius: CornerRadius.sheet, style: .continuous)
 				.fill(Color.groundTop)
 				.shadow(color: .black.opacity(0.14), radius: 20, y: -8)
+				.padding(.bottom, -600)
 		}
 	}
 
@@ -198,35 +218,75 @@ struct DishDetailView: View {
 			.foregroundStyle(Color.brandText)
 	}
 
-	/// Calories and diet, as small chips under the name.
+	/// Calories and diet, as small chips on one line under the name. Where
+	/// they don't fit, they drop their icons, then wrap at large text sizes.
 	private func factsRow(_ facts: DishFacts) -> some View {
-		FlowLayout(spacing: Spacing.small) {
-			FactChip(systemImage: "flame", text: Text("\(facts.calories) kcal"))
+		ViewThatFits(in: .horizontal) {
+			chips(facts, icons: true, in: HStackLayout(spacing: 6))
+			chips(facts, icons: false, in: HStackLayout(spacing: 6))
+			chips(facts, icons: true, in: FlowLayout(spacing: 6))
+		}
+	}
+
+	private func chips(_ facts: DishFacts, icons: Bool, in layout: some Layout) -> some View {
+		AnyLayout(layout) {
+			FactChip(systemImage: icons ? "flame" : nil, text: Text("\(facts.calories) kcal"))
 			ForEach(facts.tags) { tag in
-				FactChip(systemImage: tag.systemImage, text: Text(verbatim: tag.title))
+				FactChip(systemImage: icons ? tag.systemImage : nil, text: Text(verbatim: tag.title))
 			}
 		}
 	}
 
+	/// "Contains gluten and milk.": a line of text under the chips, found
+	/// without taking over the page.
+	private func allergens(_ facts: DishFacts) -> some View {
+		Label {
+			Text("Contains \(facts.allergens.map(\.title).formatted(.list(type: .and))).")
+		} icon: {
+			Image(systemName: "exclamationmark.triangle")
+				.foregroundStyle(Color.terracotta)
+		}
+		.font(.secondary)
+		.foregroundStyle(Color.inkSecondary)
+		.fixedSize(horizontal: false, vertical: true)
+	}
+
 	private func ingredients(_ facts: DishFacts) -> some View {
-		VStack(alignment: .leading, spacing: Spacing.medium) {
-			SectionCaption("Ingredients")
-			Text(verbatim: Self.sentence(facts.ingredients))
-				.font(.body17)
-				.foregroundStyle(Color.ink)
-				.fixedSize(horizontal: false, vertical: true)
-				.padding(.horizontal, Spacing.xSmall)
-			if !facts.allergens.isEmpty {
-				Label {
-					Text("Contains \(facts.allergens.map(\.title).formatted(.list(type: .and))).")
-				} icon: {
-					Image(systemName: "exclamationmark.triangle.fill")
-						.foregroundStyle(Color.terracotta)
+		let list = facts.ingredients.formatted(.list(type: .and))
+		return Text("\(Text("Ingredients:").font(.secondaryBold).foregroundStyle(Color.ink)) \(list)")
+			.font(.secondary)
+			.foregroundStyle(Color.inkSecondary)
+			.fixedSize(horizontal: false, vertical: true)
+	}
+
+	private var optionsSection: some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			caption("Sauces and extras")
+			FlowLayout(spacing: Spacing.small) {
+				ForEach(options) { extra in
+					OptionChip(extra: extra, isSelected: extras.contains(extra)) {
+						toggle(extra)
+					}
 				}
-				.font(.secondaryBold)
-				.foregroundStyle(Color.ink)
-				.padding(.horizontal, Spacing.xSmall)
 			}
+		}
+		.sensoryFeedback(.selection, trigger: extras)
+	}
+
+	/// A section's caption, on the page's left edge like the course above
+	/// the name.
+	private func caption(_ text: LocalizedStringKey) -> some View {
+		Text(text)
+			.eyebrowStyle()
+			.fixedSize(horizontal: false, vertical: true)
+			.accessibilityAddTraits(.isHeader)
+	}
+
+		private func toggle(_ extra: DishExtra) {
+		if let index = extras.firstIndex(of: extra) {
+			extras.remove(at: index)
+		} else {
+			extras.append(extra)
 		}
 	}
 
@@ -236,23 +296,62 @@ struct DishDetailView: View {
 		return list.prefix(1).uppercased() + list.dropFirst()
 	}
 
-	// MARK: - Action bar
-
 }
 
 /// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.
 private struct FactChip: View {
-	let systemImage: String
+	let systemImage: String?
 	let text: Text
 
 	var body: some View {
-		Label { text } icon: { Image(systemName: systemImage) }
+		HStack(spacing: 6) {
+			if let systemImage {
+				Image(systemName: systemImage)
+			}
+			text
+		}
+		.foregroundStyle(Color.brandText)
+		.font(.secondaryBold)
+		.lineLimit(1)
+		.fixedSize()
+		.padding(.horizontal, 10)
+		.padding(.vertical, 6)
+		.background(Color.brand.opacity(0.1), in: Capsule())
+		.accessibilityElement(children: .combine)
+	}
+}
+
+/// A sauce or extra, ticked on the dish's page: "Tzatziki +$1.00".
+private struct OptionChip: View {
+	let extra: DishExtra
+	let isSelected: Bool
+	let action: () -> Void
+
+	var body: some View {
+		Button(action: action) {
+			HStack(spacing: 6) {
+				Image(systemName: isSelected ? "checkmark" : "plus")
+					.font(.system(size: 12, weight: .bold))
+				Text(verbatim: extra.name)
+				if extra.price > 0 {
+					Text(verbatim: "+" + Money.format(extra.price))
+						.monospacedDigit()
+						.opacity(0.8)
+				}
+			}
 			.font(.secondaryBold)
-			.foregroundStyle(Color.brandText)
+			.foregroundStyle(isSelected ? Color.white : Color.ink)
 			.padding(.horizontal, Spacing.medium)
-			.padding(.vertical, 6)
-			.background(Color.brand.opacity(0.1), in: Capsule())
-			.accessibilityElement(children: .combine)
+			.frame(minHeight: 36)
+			.background(isSelected ? Color.brand : Color.surface, in: Capsule())
+			.overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.hairline, lineWidth: 1))
+			.contentShape(Capsule())
+		}
+		.buttonStyle(.plain)
+		.animation(.snappy, value: isSelected)
+		.accessibilityLabel(Text(verbatim: extra.name))
+		.accessibilityValue(extra.price > 0 ? Text(verbatim: "+" + Money.format(extra.price)) : Text("Free"))
+		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 }
 
@@ -262,24 +361,5 @@ private struct GrowingTopRectangle: Shape {
 
 	func path(in rect: CGRect) -> Path {
 		Path(CGRect(x: rect.minX, y: rect.minY - extraTop, width: rect.width, height: rect.height + extraTop))
-	}
-}
-
-/// The Add bar at the bottom of the page, where iOS has no tab bar accessory
-/// for it; else the page only fades out behind the tab bar and its accessory.
-private struct PageAddBar: ViewModifier {
-	let dish: MenuDish
-	let onAdded: () -> Void
-
-	func body(content: Content) -> some View {
-		if DishAddBar.isTabAccessory {
-			content.tabBarFade()
-		} else {
-			content.safeAreaInset(edge: .bottom, spacing: 0) {
-				DishAddBar(dish: dish, placement: .page, onAdded: onAdded)
-					.floatingBar()
-					.bottomBarBackdrop(.groundTop)
-			}
-		}
 	}
 }

@@ -11,7 +11,6 @@ enum AppTab: Hashable {
 /// Every screen a tab can push. Screens push values, and the tab's
 /// navigation stack turns each value into its screen.
 enum Route: Hashable {
-	case dish(MenuDish)
 	/// Choosing where this order goes, from the cart.
 	case address
 	case confirmation(PlacedOrder.ID)
@@ -31,6 +30,8 @@ enum Route: Hashable {
 @Observable
 final class Router {
 	var tab: AppTab = .menu
+	/// The dish open full screen over the tabs.
+	var presentedDish: MenuDish?
 	private var paths: [AppTab: [Route]] = [:]
 
 	/// The path of the selected tab.

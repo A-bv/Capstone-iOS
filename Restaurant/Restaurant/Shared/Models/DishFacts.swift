@@ -47,7 +47,12 @@ struct DishFacts: Equatable {
 
 	/// The dish's name, when the feed misspells it or it has a French name.
 	var title: String?
+	/// What's in the dish, in a sentence: the menu's wide cards and search.
 	var description: String
+	/// One line that makes you want the dish, on its page.
+	var tagline: String
+	/// Something interesting about the dish, on its page.
+	var fact: String
 	var ingredients: [String]
 	var calories: Int
 	var allergens: [Allergen]
@@ -87,6 +92,8 @@ struct DishFacts: Equatable {
 			"greeksalad": DishFacts(
 				title: String(localized: "Greek Salad"),
 				description: String(localized: "Crisp romaine, tomatoes, cucumber, green peppers, red onion and Kalamata olives, under a slab of feta and our oregano vinaigrette."),
+				tagline: String(localized: "Summer in Athens, in a bowl: cold, crunchy and salty."),
+				fact: String(localized: "Greeks call it horiatiki, the village salad. The feta goes on in one slab, never crumbled, so every bite gets its share."),
 				ingredients: [String(localized: "romaine lettuce"), String(localized: "tomatoes"), String(localized: "cucumber"), String(localized: "green peppers"), String(localized: "red onion"), String(localized: "Kalamata olives"), String(localized: "feta"), String(localized: "oregano vinaigrette")],
 				calories: 320,
 				allergens: [.milk],
@@ -94,6 +101,8 @@ struct DishFacts: Equatable {
 			),
 			"bruschetta": DishFacts(
 				description: String(localized: "Grilled sourdough rubbed with garlic, piled with diced tomatoes and basil, and finished with olive oil and sea salt."),
+				tagline: String(localized: "Crunchy, garlicky toast under a heap of sweet tomatoes."),
+				fact: String(localized: "The name comes from bruscare, Roman dialect for “to toast over coals”: it began as a way to taste the new season's olive oil."),
 				ingredients: [String(localized: "sourdough bread"), String(localized: "tomatoes"), String(localized: "garlic"), String(localized: "basil"), String(localized: "olive oil"), String(localized: "sea salt")],
 				calories: 260,
 				allergens: [.gluten],
@@ -102,6 +111,8 @@ struct DishFacts: Equatable {
 			"grilledfish": DishFacts(
 				title: String(localized: "Grilled Fish"),
 				description: String(localized: "The fish of the day, grilled over charcoal with lemon, capers and parsley, on a bed of dressed greens."),
+				tagline: String(localized: "Smoky, flaky and bright with lemon, straight off the charcoal."),
+				fact: String(localized: "Our fish is chosen each morning from the day's catch. That's why the menu only says “of the day”: it's whatever was best."),
 				ingredients: [String(localized: "white fish fillet"), String(localized: "lemon"), String(localized: "capers"), String(localized: "parsley"), String(localized: "olive oil"), String(localized: "mixed greens")],
 				calories: 410,
 				allergens: [.fish],
@@ -109,6 +120,8 @@ struct DishFacts: Equatable {
 			),
 			"pasta": DishFacts(
 				description: String(localized: "Penne with fried aubergine, cherry tomatoes, tomato sauce, fresh chilli, garlic and basil, finished with salted ricotta."),
+				tagline: String(localized: "Silky aubergine, a kick of chilli and salty ricotta over hot penne."),
+				fact: String(localized: "It's our take on pasta alla Norma, from Catania in Sicily, named in the 1800s after Bellini's opera Norma."),
 				ingredients: [String(localized: "penne"), String(localized: "aubergine"), String(localized: "cherry tomatoes"), String(localized: "tomato sauce"), String(localized: "fresh chilli"), String(localized: "garlic"), String(localized: "basil"), String(localized: "salted ricotta")],
 				calories: 620,
 				allergens: [.gluten, .milk],
@@ -117,6 +130,8 @@ struct DishFacts: Equatable {
 			"lemondessert": DishFacts(
 				title: String(localized: "Lemon Dessert"),
 				description: String(localized: "Our grandmother's lemon ricotta cake: light, moist and bright with lemon zest, dusted with icing sugar."),
+				tagline: String(localized: "Soft, moist and sunny: lemon cake the way Nonna makes it."),
+				fact: String(localized: "The ricotta keeps it moist for days, a trick Italian bakers use instead of more butter."),
 				ingredients: [String(localized: "ricotta"), String(localized: "lemon zest"), String(localized: "eggs"), String(localized: "flour"), String(localized: "sugar"), String(localized: "butter")],
 				calories: 380,
 				allergens: [.gluten, .eggs, .milk],

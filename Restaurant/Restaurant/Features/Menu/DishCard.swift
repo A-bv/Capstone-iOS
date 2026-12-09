@@ -15,14 +15,15 @@ struct DishCard: View {
 	var layout: Layout = .tile
 
 	@Environment(OrderStore.self) private var order
+	@Environment(Router.self) private var router
 
 	var body: some View {
 		let quantity = order.quantity(of: dish)
 
 		ZStack(alignment: .bottom) {
-			// The panel is part of the link, so a tap on the name opens the dish
-			// too, and VoiceOver reads the card once, from the link's label.
-			NavigationLink(value: Route.dish(dish)) {
+			// The panel is part of the button, so a tap on the name opens the
+			// dish too, and VoiceOver reads the card once, from its label.
+			Button { router.presentedDish = dish } label: {
 				ZStack(alignment: .bottom) {
 					DishPhoto(url: dish.imageURL)
 					infoPanel

@@ -444,6 +444,16 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
     "Coming up" : {
       "localizations" : {
         "fr" : {
@@ -550,6 +560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Romaine croquante, tomates, concombre, poivrons verts, oignon rouge et olives Kalamata, sous une tranche de feta et notre vinaigrette à l’origan."
+          }
+        }
+      }
+    },
+    "Crunchy, garlicky toast under a heap of sweet tomatoes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du pain grillé croustillant et aillé sous une montagne de tomates sucrées."
           }
         }
       }
@@ -730,6 +750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desserts"
+          }
+        }
+      }
+    },
+    "Did you know?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le saviez-vous ?"
           }
         }
       }
@@ -995,6 +1025,16 @@
         }
       }
     },
+    "Greeks call it horiatiki, the village salad. The feta goes on in one slab, never crumbled, so every bite gets its share." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Grèce, on l’appelle horiatiki, la salade du village. La feta y est posée en un bloc, jamais émiettée, pour que chaque bouchée ait sa part."
+          }
+        }
+      }
+    },
     "Grilled Fish" : {
       "localizations" : {
         "fr" : {
@@ -1115,12 +1155,32 @@
         }
       }
     },
+    "Ingredients:" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingrédients :"
+          }
+        }
+      }
+    },
     "Instructions for the courier" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instructions pour le livreur"
+          }
+        }
+      }
+    },
+    "It's our take on pasta alla Norma, from Catania in Sicily, named in the 1800s after Bellini's opera Norma." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est notre version des pâtes alla Norma, de Catane en Sicile, baptisées au XIXᵉ siècle d’après l’opéra Norma de Bellini."
           }
         }
       }
@@ -1681,6 +1741,16 @@
         }
       }
     },
+    "Our fish is chosen each morning from the day's catch. That's why the menu only says “of the day”: it's whatever was best." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notre poisson est choisi chaque matin selon la pêche. C’est pour ça que la carte dit seulement « du jour » : c’est le meilleur de la journée."
+          }
+        }
+      }
+    },
     "Our grandmother's lemon ricotta cake: light, moist and bright with lemon zest, dusted with icing sugar." : {
       "localizations" : {
         "fr" : {
@@ -2061,6 +2131,16 @@
         }
       }
     },
+    "Sauces and extras" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauces et suppléments"
+          }
+        }
+      }
+    },
     "Sauces and extras are ticked in your order." : {
       "localizations" : {
         "fr" : {
@@ -2222,6 +2302,36 @@
         }
       }
     },
+    "Silky aubergine, a kick of chilli and salty ricotta over hot penne." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aubergine fondante, une pointe de piment et de la ricotta salée sur des penne brûlantes."
+          }
+        }
+      }
+    },
+    "Smoky, flaky and bright with lemon, straight off the charcoal." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fumé, fondant et relevé de citron, tout juste sorti des braises."
+          }
+        }
+      }
+    },
+    "Soft, moist and sunny: lemon cake the way Nonna makes it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moelleux, fondant et ensoleillé : le gâteau au citron comme chez Nonna."
+          }
+        }
+      }
+    },
     "Something missing or wrong?" : {
       "localizations" : {
         "fr" : {
@@ -2316,6 +2426,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-total · %@"
+          }
+        }
+      }
+    },
+    "Summer in Athens, in a bowl: cold, crunchy and salty." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’été à Athènes dans un bol : frais, croquant et salé."
           }
         }
       }
@@ -2450,6 +2570,16 @@
         }
       }
     },
+    "The name comes from bruscare, Roman dialect for “to toast over coals”: it began as a way to taste the new season's olive oil." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son nom vient de bruscare, « griller sur la braise » en dialecte romain : on la préparait pour goûter l’huile d’olive nouvelle."
+          }
+        }
+      }
+    },
     "The one chosen is used at checkout." : {
       "localizations" : {
         "fr" : {
@@ -2476,6 +2606,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le restaurant"
+          }
+        }
+      }
+    },
+    "The ricotta keeps it moist for days, a trick Italian bakers use instead of more butter." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricotta le garde moelleux plusieurs jours, une astuce des pâtissiers italiens plutôt que plus de beurre."
           }
         }
       }
