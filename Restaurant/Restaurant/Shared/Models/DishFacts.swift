@@ -10,7 +10,7 @@ import Foundation
 /// says so.
 struct DishFacts: Equatable {
 	enum Allergen: String, CaseIterable {
-		case gluten, milk, eggs, fish
+		case gluten, milk, eggs, fish, sesame, nuts
 
 		var title: String {
 			switch self {
@@ -18,6 +18,8 @@ struct DishFacts: Equatable {
 			case .milk: String(localized: "milk")
 			case .eggs: String(localized: "eggs")
 			case .fish: String(localized: "fish")
+			case .sesame: String(localized: "sesame")
+			case .nuts: String(localized: "nuts")
 			}
 		}
 	}
@@ -57,6 +59,9 @@ struct DishFacts: Equatable {
 	var calories: Int
 	var allergens: [Allergen]
 	var tags: [Tag]
+	/// The restaurant's own photo in the app, for a dish the feed has no
+	/// usable photo of: the feed's fish and dessert photos are blank.
+	var photo: String? = nil
 
 	/// The facts for a dish of the feed, or nil for a dish this catalog
 	/// doesn't know, which then shows only what the feed sends.
@@ -74,7 +79,7 @@ struct DishFacts: Equatable {
 			title: facts.title ?? dish.title,
 			price: dish.price,
 			description: facts.description,
-			imageURL: dish.imageURL,
+			imageURL: facts.photo.flatMap { Bundle.main.url(forResource: $0, withExtension: "jpg") } ?? dish.imageURL,
 			category: dish.category
 		)
 	}
@@ -116,7 +121,8 @@ struct DishFacts: Equatable {
 				ingredients: [String(localized: "white fish fillet"), String(localized: "lemon"), String(localized: "capers"), String(localized: "parsley"), String(localized: "olive oil"), String(localized: "mixed greens")],
 				calories: 410,
 				allergens: [.fish],
-				tags: [.glutenFree]
+				tags: [.glutenFree],
+				photo: "dish-grilledFish"
 			),
 			"pasta": DishFacts(
 				description: String(localized: "Penne with fried aubergine, cherry tomatoes, tomato sauce, fresh chilli, garlic and basil, finished with salted ricotta."),
@@ -135,7 +141,69 @@ struct DishFacts: Equatable {
 				ingredients: [String(localized: "ricotta"), String(localized: "lemon zest"), String(localized: "eggs"), String(localized: "flour"), String(localized: "sugar"), String(localized: "butter")],
 				calories: 380,
 				allergens: [.gluten, .eggs, .milk],
-				tags: [.vegetarian]
+				tags: [.vegetarian],
+				photo: "dish-lemonDessert"
+			),
+			"hummus": DishFacts(
+				description: String(localized: "Chickpeas whipped with tahini, lemon and garlic, under a pool of olive oil and a pinch of chilli, with warm pita."),
+				tagline: String(localized: "Velvety, nutty and lemony, made to be scooped up with warm pita."),
+				fact: String(localized: "Hummus means chickpea in Arabic. The dish's full name, hummus bi tahina, simply means chickpeas with tahini."),
+				ingredients: [String(localized: "chickpeas"), String(localized: "tahini"), String(localized: "lemon"), String(localized: "garlic"), String(localized: "olive oil"), String(localized: "pita")],
+				calories: 340,
+				allergens: [.gluten, .sesame],
+				tags: [.vegan],
+				photo: "dish-hummus"
+			),
+			"falafel": DishFacts(
+				description: String(localized: "Crisp chickpea and herb fritters, green inside, with pickled turnips and a tahini dip."),
+				tagline: String(localized: "Crackling outside, bright green and herby inside."),
+				fact: String(localized: "The green comes from fresh parsley and coriander, ground raw with soaked chickpeas, never cooked ones."),
+				ingredients: [String(localized: "chickpeas"), String(localized: "parsley"), String(localized: "coriander"), String(localized: "cumin"), String(localized: "pickled turnips"), String(localized: "tahini")],
+				calories: 380,
+				allergens: [.sesame],
+				tags: [.vegan, .glutenFree],
+				photo: "dish-falafel"
+			),
+			"lambsouvlaki": DishFacts(
+				description: String(localized: "Three lamb skewers marinated in lemon, garlic and oregano, grilled over charcoal and served with fries and tomatoes."),
+				tagline: String(localized: "Charred, juicy lamb skewers with crispy fries on the side."),
+				fact: String(localized: "Souvlaki means little skewer, and Greek cooks were grilling meat on skewers more than three thousand years ago."),
+				ingredients: [String(localized: "lamb"), String(localized: "lemon"), String(localized: "garlic"), String(localized: "oregano"), String(localized: "fries"), String(localized: "tomatoes")],
+				calories: 720,
+				allergens: [],
+				tags: [.glutenFree],
+				photo: "dish-lambSouvlaki"
+			),
+			"mushroomrisotto": DishFacts(
+				description: String(localized: "Creamy arborio rice with roasted mushrooms, white wine and parmesan, finished with parsley."),
+				tagline: String(localized: "Creamy, earthy and rich with parmesan, stirred to order."),
+				fact: String(localized: "A risotto is stirred for about 18 minutes: the rubbing frees the rice's starch, which makes it creamy without any cream."),
+				ingredients: [String(localized: "arborio rice"), String(localized: "mushrooms"), String(localized: "white wine"), String(localized: "parmesan"), String(localized: "butter"), String(localized: "parsley")],
+				calories: 590,
+				allergens: [.milk],
+				tags: [.vegetarian, .glutenFree],
+				photo: "dish-mushroomRisotto"
+			),
+			"baklava": DishFacts(
+				description: String(localized: "Layers of filo, butter and crushed pistachios, soaked in honey syrup. Two pieces."),
+				tagline: String(localized: "Crisp, buttery layers held together with honey and pistachio."),
+				fact: String(localized: "Good baklava has dozens of sheets of filo, each one brushed with butter by hand."),
+				ingredients: [String(localized: "filo pastry"), String(localized: "pistachios"), String(localized: "butter"), String(localized: "honey"), String(localized: "sugar")],
+				calories: 430,
+				allergens: [.gluten, .nuts, .milk],
+				tags: [.vegetarian],
+				photo: "dish-baklava"
+			),
+			"pannacotta": DishFacts(
+				title: String(localized: "Panna Cotta"),
+				description: String(localized: "Vanilla cream set just firm enough to wobble, with fresh strawberries and their syrup."),
+				tagline: String(localized: "Cool vanilla cream that trembles on the spoon, with ripe strawberries."),
+				fact: String(localized: "Panna cotta means cooked cream. It comes from Piedmont, in the north of Italy."),
+				ingredients: [String(localized: "cream"), String(localized: "vanilla"), String(localized: "sugar"), String(localized: "gelatine"), String(localized: "strawberries")],
+				calories: 360,
+				allergens: [.milk],
+				tags: [.glutenFree],
+				photo: "dish-pannaCotta"
 			),
 		]
 	}()

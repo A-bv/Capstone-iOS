@@ -138,6 +138,16 @@
         }
       }
     },
+    "A risotto is stirred for about 18 minutes: the rubbing frees the rice's starch, which makes it creamy without any cream." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un risotto se remue environ 18 minutes : le frottement libère l’amidon du riz, qui le rend crémeux sans une goutte de crème."
+          }
+        }
+      }
+    },
     "A word for the kitchen" : {
       "localizations" : {
         "fr" : {
@@ -431,8 +441,28 @@
         }
       }
     },
+    "Charred, juicy lamb skewers with crispy fries on the side." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des brochettes d’agneau grillées et juteuses, avec des frites croustillantes."
+          }
+        }
+      }
+    },
     "Chicago, Illinois" : {
       "shouldTranslate" : false
+    },
+    "Chickpeas whipped with tahini, lemon and garlic, under a pool of olive oil and a pinch of chilli, with warm pita." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des pois chiches mixés avec du tahini, du citron et de l’ail, sous un filet d’huile d’olive et une pincée de piment, avec une pita tiède."
+          }
+        }
+      }
     },
     "City" : {
       "localizations" : {
@@ -514,6 +544,16 @@
         }
       }
     },
+    "Cool vanilla cream that trembles on the spoon, with ripe strawberries." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une crème vanillée bien fraîche qui tremble sur la cuillère, avec des fraises mûres."
+          }
+        }
+      }
+    },
     "Could be better" : {
       "localizations" : {
         "fr" : {
@@ -564,12 +604,62 @@
         }
       }
     },
+    "Crackling outside, bright green and herby inside." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Croustillants dehors, bien verts et parfumés dedans."
+          }
+        }
+      }
+    },
+    "Creamy arborio rice with roasted mushrooms, white wine and parmesan, finished with parsley." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du riz arborio crémeux aux champignons rôtis, au vin blanc et au parmesan, parsemé de persil."
+          }
+        }
+      }
+    },
+    "Creamy, earthy and rich with parmesan, stirred to order." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crémeux, boisé et riche en parmesan, remué à la commande."
+          }
+        }
+      }
+    },
+    "Crisp chickpea and herb fritters, green inside, with pickled turnips and a tahini dip." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des beignets croustillants de pois chiches et d’herbes, verts à cœur, avec des navets marinés et une sauce au tahini."
+          }
+        }
+      }
+    },
     "Crisp romaine, tomatoes, cucumber, green peppers, red onion and Kalamata olives, under a slab of feta and our oregano vinaigrette." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Romaine croquante, tomates, concombre, poivrons verts, oignon rouge et olives Kalamata, sous une tranche de feta et notre vinaigrette à l’origan."
+          }
+        }
+      }
+    },
+    "Crisp, buttery layers held together with honey and pistachio." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des feuilles croustillantes et beurrées, liées de miel et de pistache."
           }
         }
       }
@@ -1025,6 +1115,16 @@
         }
       }
     },
+    "Good baklava has dozens of sheets of filo, each one brushed with butter by hand." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bon baklava compte des dizaines de feuilles de filo, chacune beurrée à la main."
+          }
+        }
+      }
+    },
     "Greek Salad" : {
       "localizations" : {
         "fr" : {
@@ -1131,6 +1231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode de réception de la commande"
+          }
+        }
+      }
+    },
+    "Hummus means chickpea in Arabic. The dish's full name, hummus bi tahina, simply means chickpeas with tahini." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houmous veut dire pois chiche en arabe. Son nom complet, houmous bi tahina, signifie simplement pois chiches au tahini."
           }
         }
       }
@@ -1251,6 +1361,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuisine"
+          }
+        }
+      }
+    },
+    "Layers of filo, butter and crushed pistachios, soaked in honey syrup. Two pieces." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des feuilles de filo, du beurre et des pistaches concassées, imbibés de sirop de miel. Deux morceaux."
           }
         }
       }
@@ -1811,6 +1931,26 @@
         }
       }
     },
+    "Panna Cotta" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panna cotta"
+          }
+        }
+      }
+    },
+    "Panna cotta means cooked cream. It comes from Piedmont, in the north of Italy." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panna cotta veut dire crème cuite. Elle vient du Piémont, dans le nord de l’Italie."
+          }
+        }
+      }
+    },
     "Pay %@" : {
       "localizations" : {
         "fr" : {
@@ -2352,6 +2492,16 @@
         }
       }
     },
+    "Souvlaki means little skewer, and Greek cooks were grilling meat on skewers more than three thousand years ago." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souvlaki veut dire petite brochette, et les Grecs grillaient déjà la viande en brochettes il y a plus de trois mille ans."
+          }
+        }
+      }
+    },
     "Specials" : {
       "comment" : "Menu category",
       "localizations" : {
@@ -2540,6 +2690,16 @@
         }
       }
     },
+    "The green comes from fresh parsley and coriander, ground raw with soaked chickpeas, never cooked ones." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le vert vient du persil et de la coriandre frais, mixés crus avec des pois chiches trempés, jamais cuits."
+          }
+        }
+      }
+    },
     "The kitchen has started on your order, so it can no longer be cancelled." : {
       "localizations" : {
         "fr" : {
@@ -2650,6 +2810,16 @@
         }
       }
     },
+    "Three lamb skewers marinated in lemon, garlic and oregano, grilled over charcoal and served with fries and tomatoes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois brochettes d’agneau marinées au citron, à l’ail et à l’origan, grillées au charbon et servies avec des frites et des tomates."
+          }
+        }
+      }
+    },
     "Tip for your courier" : {
       "localizations" : {
         "fr" : {
@@ -2733,6 +2903,16 @@
         }
       }
     },
+    "Vanilla cream set just firm enough to wobble, with fresh strawberries and their syrup." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une crème vanillée tout juste prise, qui tremble encore, avec des fraises fraîches et leur sirop."
+          }
+        }
+      }
+    },
     "Vegan" : {
       "localizations" : {
         "fr" : {
@@ -2749,6 +2929,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Végétarien"
+          }
+        }
+      }
+    },
+    "Velvety, nutty and lemony, made to be scooped up with warm pita." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onctueux, doux et citronné, à saucer avec une pita tiède."
           }
         }
       }
@@ -3002,6 +3192,16 @@
         }
       }
     },
+    "arborio rice" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "riz arborio"
+          }
+        }
+      }
+    },
     "aubergine" : {
       "localizations" : {
         "fr" : {
@@ -3052,12 +3252,52 @@
         }
       }
     },
+    "chickpeas" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pois chiches"
+          }
+        }
+      }
+    },
+    "coriander" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coriandre"
+          }
+        }
+      }
+    },
+    "cream" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "crème"
+          }
+        }
+      }
+    },
     "cucumber" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "concombre"
+          }
+        }
+      }
+    },
+    "cumin" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cumin"
           }
         }
       }
@@ -3078,6 +3318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "feta"
+          }
+        }
+      }
+    },
+    "filo pastry" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pâte filo"
           }
         }
       }
@@ -3112,12 +3362,32 @@
         }
       }
     },
+    "fries" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "frites"
+          }
+        }
+      }
+    },
     "garlic" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ail"
+          }
+        }
+      }
+    },
+    "gelatine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gélatine"
           }
         }
       }
@@ -3138,6 +3408,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "poivrons verts"
+          }
+        }
+      }
+    },
+    "honey" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miel"
+          }
+        }
+      }
+    },
+    "lamb" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agneau"
           }
         }
       }
@@ -3182,6 +3472,26 @@
         }
       }
     },
+    "mushrooms" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "champignons"
+          }
+        }
+      }
+    },
+    "nuts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fruits à coque"
+          }
+        }
+      }
+    },
     "olive oil" : {
       "localizations" : {
         "fr" : {
@@ -3202,12 +3512,32 @@
         }
       }
     },
+    "oregano" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "origan"
+          }
+        }
+      }
+    },
     "oregano vinaigrette" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "vinaigrette à l’origan"
+          }
+        }
+      }
+    },
+    "parmesan" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "parmesan"
           }
         }
       }
@@ -3228,6 +3558,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "penne"
+          }
+        }
+      }
+    },
+    "pickled turnips" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "navets marinés"
+          }
+        }
+      }
+    },
+    "pistachios" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pistaches"
+          }
+        }
+      }
+    },
+    "pita" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pita"
           }
         }
       }
@@ -3282,6 +3642,16 @@
         }
       }
     },
+    "sesame" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sésame"
+          }
+        }
+      }
+    },
     "sourdough bread" : {
       "localizations" : {
         "fr" : {
@@ -3292,12 +3662,32 @@
         }
       }
     },
+    "strawberries" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fraises"
+          }
+        }
+      }
+    },
     "sugar" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "sucre"
+          }
+        }
+      }
+    },
+    "tahini" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tahini"
           }
         }
       }
@@ -3322,12 +3712,32 @@
         }
       }
     },
+    "vanilla" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vanille"
+          }
+        }
+      }
+    },
     "white fish fillet" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "filet de poisson blanc"
+          }
+        }
+      }
+    },
+    "white wine" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vin blanc"
           }
         }
       }

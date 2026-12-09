@@ -9,7 +9,7 @@ struct RootView: View {
 	var body: some View {
 		Group {
 			if accounts.canBrowse {
-				MainStack(menu: MenuViewModel(service: app.menuService, cache: app.menuCache))
+				MainStack(menu: MenuViewModel(service: app.menuService, cache: app.menuCache, houseDishes: HouseMenu.dishes))
 			} else {
 				OnboardingView()
 			}

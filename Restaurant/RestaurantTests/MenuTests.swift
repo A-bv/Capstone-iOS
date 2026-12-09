@@ -18,6 +18,25 @@ struct MenuTests {
 		#expect(viewModel.sections.first?.dishes.count == 2)
 	}
 
+	@Test func houseDishesFollowTheFeedWithoutDuplicates() {
+		let feed = [dish("Pasta", "mains")]
+		let house = [dish("pasta", "mains"), dish("Baklava", "desserts")]
+
+		let merged = HouseMenu.merged(into: feed, house: house)
+
+		#expect(merged.map(\.id) == ["Pasta", "Baklava"])
+		#expect(HouseMenu.merged(into: [], house: house).isEmpty, "A menu not loaded yet stays empty, so it still loads")
+	}
+
+	@Test func feedDishesWithBlankPhotosUseTheRestaurantsOwn() {
+		let fish = DishFacts.corrected(dish("Grilled Fish", "mains"))
+		#expect(fish.imageURL?.lastPathComponent == "dish-grilledFish.jpg")
+	}
+
+	private func dish(_ title: String, _ category: String) -> MenuDish {
+		MenuDish(id: title, title: title, price: "10", description: "", imageURL: nil, category: category)
+	}
+
 	@Test func dishesWithoutACourseComeLast() async {
 		let viewModel = await loadedViewModel([item("Mystery", ""), item("Pasta", "mains")])
 		#expect(viewModel.sections.map(\.id) == ["mains", "other"])

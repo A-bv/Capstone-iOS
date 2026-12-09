@@ -24,11 +24,15 @@ final class MenuViewModel {
 	private let service: MenuService
 	private let cache: MenuCache
 	private let transformer = MenuTransformer()
+	private let houseDishes: [MenuDish]
 	private var loadTask: Task<Void, Never>?
 
-	init(service: MenuService = MenuServiceImpl(), cache: MenuCache = CoreDataMenuCache()) {
+	/// - Parameter houseDishes: Shown after the feed's dishes; the app passes
+	///   `HouseMenu.dishes`, tests none, to count the feed's dishes alone.
+	init(service: MenuService = MenuServiceImpl(), cache: MenuCache = CoreDataMenuCache(), houseDishes: [MenuDish] = []) {
 		self.service = service
 		self.cache = cache
+		self.houseDishes = houseDishes
 	}
 
 	/// Categories present in the data, in the preferred order. Derived, so it
@@ -139,7 +143,7 @@ final class MenuViewModel {
 
 	/// Updates the dishes and drops a selected category that no longer exists.
 	private func setDishes(_ newDishes: [MenuDish]) {
-		dishes = newDishes
+		dishes = HouseMenu.merged(into: newDishes, house: houseDishes)
 		if let selected = selectedCategory, !categories.contains(selected) {
 			selectedCategory = nil
 		}

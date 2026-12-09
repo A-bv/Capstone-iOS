@@ -11,7 +11,7 @@
 The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. Native SwiftUI with no third-party dependencies, in English and French. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
 
 <p align="center">
-  <a href="Screenshots/menu.png"><img src="Screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first dish cards and the tab bar"></a>
+  <a href="Screenshots/menu.png"><img src="Screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first of four starters and the tab bar"></a>
   <a href="Screenshots/dish.png"><img src="Screenshots/dish.png" width="160" alt="A dish, full screen: its photo, the name and price, a line that makes you want it, its calories, diet and allergens, the sauces and extras to tick, and the Add bar with the price"></a>
   <a href="Screenshots/cart.png"><img src="Screenshots/cart.png" width="160" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar"></a>
   <a href="Screenshots/tracking.png"><img src="Screenshots/tracking.png" width="160" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time"></a>
@@ -146,7 +146,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 76 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
+- **Swift Testing:** 78 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
 - **UI tests:** 6 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit, and one runs the order at the largest text size.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request that changes the app, and retries a failed test up to three times, flagging any test that needed a retry.
@@ -156,11 +156,11 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 - **No server:** orders aren't sent anywhere, and tracking moves through its steps on a timer.
 - **No payment:** Apple Pay and the demo card lead to a service that waits a moment and succeeds.
-- **Example values:** the fees, the tax, the hours, the calories and the allergens.
+- **Example values:** the fees, the tax, the hours, the calories, the allergens and the prices of the six dishes the app adds to the feed's five.
 
 ## Credits
 
-Menu and photos from the Meta iOS Developer course's Working With Data API. Typefaces: [Markazi Text](https://fonts.google.com/specimen/Markazi+Text) and [Karla](https://fonts.google.com/specimen/Karla), under the SIL Open Font License.
+Menu and photos from the Meta iOS Developer course's Working With Data API. The feed's fish and dessert photos are blank, so those two and the six added dishes use photos from [Unsplash](https://unsplash.com), under the Unsplash License. Typefaces: [Markazi Text](https://fonts.google.com/specimen/Markazi+Text) and [Karla](https://fonts.google.com/specimen/Karla), under the SIL Open Font License.
 
 ## License
 
