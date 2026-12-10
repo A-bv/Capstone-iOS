@@ -30,6 +30,8 @@ struct SegmentedBar<ID: Hashable>: View {
 				ScrollView(.horizontal, showsIndicators: false) {
 					row(equalWidths: false)
 				}
+				// Lets UI tests tell a title scrolled aside from one cut off.
+				.accessibilityIdentifier("sidewaysBar")
 			} else {
 				row(equalWidths: true)
 			}

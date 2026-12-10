@@ -149,6 +149,30 @@ final class RestaurantUITests: XCTestCase {
 		let signIn = app.buttons["Sign in"]
 		reveal(signIn, in: app)
 		XCTAssertTrue(signIn.isHittable, "The way to payment is on screen, not cut off")
+		assertTextFitsTheScreen(app)
+
+		// The sign-in sheet is sized to its content, so it must grow with it.
+		signIn.tap()
+		let email = app.textFields["Email"]
+		reveal(email, in: app)
+		XCTAssertTrue(email.isHittable, "The email field is on screen, not under the sheet's edge")
+		assertTextFitsTheScreen(app)
+	}
+
+	/// Fails on any text, button or field on screen that runs past its
+	/// edges: the clipping the audit's own check can't see in SwiftUI. The
+	/// bars that scroll sideways at these sizes (`sidewaysBar`) may.
+	private func assertTextFitsTheScreen(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+		let screen = app.frame.insetBy(dx: -1, dy: 0)
+		let sidewaysBars = app.scrollViews.matching(identifier: "sidewaysBar").allElementsBoundByIndex.map(\.frame)
+		for type in [XCUIElement.ElementType.staticText, .button, .textField] {
+			for element in app.descendants(matching: type).allElementsBoundByIndex where element.isHittable {
+				let frame = element.frame
+				if sidewaysBars.contains(where: { $0.intersects(frame) }) { continue }
+				XCTAssertTrue(frame.minX >= screen.minX && frame.maxX <= screen.maxX,
+					"\"\(element.label)\" runs past the screen's edge: \(frame)", file: file, line: line)
+			}
+		}
 	}
 
 	// MARK: - Steps
@@ -248,8 +272,10 @@ final class RestaurantUITests: XCTestCase {
 	///   text does grow and wrap: every screen was checked by hand at the
 	///   largest accessibility size, which is how the menu's single column,
 	///   the scrolling course bar and the stacked sign-up links came about,
-	///   and `testLargestTextSizeKeepsTheOrderReachable` checks the order
-	///   flow at that size.
+	///   and `testLargestTextSizeKeepsTheOrderReachable` checks at that size
+	///   that the order flow and the sign-in sheet stay on screen and no text
+	///   runs past an edge. Only text, buttons and fields are let off; the
+	///   same finding on any other element fails.
 	/// - The contrast check fails the profile's "THE RESTAURANT" caption, whose
 	///   rendered pixels measure 5.2:1, while passing "ACCOUNT" in the same
 	///   style above it. A contrast finding is ignored only when the element's
@@ -278,7 +304,9 @@ final class RestaurantUITests: XCTestCase {
 		try app.performAccessibilityAudit { issue in
 			let isEmailLabel = issue.auditType == .sufficientElementDescription
 				&& (issue.element?.label.contains("@") ?? false)
+			// Only text can carry this false positive; anything else still fails.
 			let isScalingText = [.dynamicType, .textClipped].contains(issue.auditType)
+				&& [.staticText, .button, .textField].contains(issue.element?.elementType)
 			let isOutOfSight = issue.auditType == .contrast
 				&& (issue.element.map { element in
 					// The audit names the element by its label, and a label
