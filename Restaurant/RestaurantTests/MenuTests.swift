@@ -33,6 +33,20 @@ struct MenuTests {
 		#expect(fish.imageURL?.lastPathComponent == "dish-grilledFish.jpg")
 	}
 
+	/// The facts are keyed by the feed's titles, so a title the catalog
+	/// doesn't know would lose its description and allergens without a word.
+	@Test func everyDishOfTheRecordedFeedAndTheHouseHasFacts() throws {
+		let fixture = URL(filePath: #filePath)
+			.deletingLastPathComponent().deletingLastPathComponent()
+			.appending(path: "RestaurantUITestHost/Fixtures/menu.json")
+		let feed = try JSONSerialization.jsonObject(with: Data(contentsOf: fixture)) as? [String: Any]
+		let titles = try #require(feed?["menu"] as? [[String: Any]]).compactMap { $0["title"] as? String }
+		#expect(titles.count == 5)
+		for title in titles + HouseMenu.dishes.map(\.id) {
+			#expect(DishFacts.for(feedTitle: title) != nil, "\(title) has no facts")
+		}
+	}
+
 	private func dish(_ title: String, _ category: String) -> MenuDish {
 		MenuDish(id: title, title: title, price: "10", description: "", imageURL: nil, category: category)
 	}
