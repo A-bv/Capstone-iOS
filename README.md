@@ -61,7 +61,7 @@ The app follows MVVM (Model, View, ViewModel) with shared Stores. The code has f
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router, the Stores and the Services. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse the Design system, read and change the Stores, and send actions to their ViewModel. The Design system loads photos through the Services. The ViewModel shapes data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. The Stores keep their values in the Local store.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router, the Stores and the Services. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse the Design system, read and change the Stores, and send actions to their ViewModel. The Design system loads photos through the Services. The ViewModel shapes data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. Some Stores save their data in the Local store.">
     </picture>
   </a>
   <br>
@@ -86,7 +86,7 @@ The app uses only Apple's frameworks.
 
 Why not another architecture:
 
-- **Views only, with no view models** keeps the logic in the view. Here the menu and the checkout have logic to test, so they have a ViewModel.
+- **Views only, with no view models** keeps the logic in the view. Here the menu, the checkout and two forms have logic to test, so each has a ViewModel.
 - **TCA** (The Composable Architecture) sends every change through one central function. Here it would add a library to an app that has none.
 - **VIPER and Clean Architecture** split each screen into five or more types. Here the data comes from one feed and the phone, so most of these types would be nearly empty.
 - **Coordinators** decide which screen comes next. Here SwiftUI's `NavigationStack` does it from a list of screens, so the Router only holds the selected tab and each tab's list.
@@ -114,6 +114,7 @@ Why not another architecture:
   - e.g. `OrderPricing` computes the totals of the order Store.
 - **Transformer:** for the dishes it knows, it replaces the feed's name and description with the app's own.
   - e.g. the feed misspells the dessert.
+- **House dishes:** the app adds its own dishes after the feed's, with photos shipped in the app.
 - **Dependency injection:** the App takes each Service as a protocol, so UI tests run with recorded data and no network.
 
 ### Networking
