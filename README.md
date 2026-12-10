@@ -115,7 +115,7 @@ Why not another architecture:
 - **Transformer:** for the dishes it knows, it replaces the feed's name, description and blank photo with the app's own.
   - e.g. the feed misspells the dessert.
 - **House dishes:** the app adds its own dishes after the feed's, with photos shipped in the app.
-- **Dependency injection:** the App takes the menu and payment Services as protocols, so UI tests run with recorded data and no network.
+- **Dependency injection:** the App takes each Service as a protocol, so UI tests run with recorded data and no network.
 
 ### Networking
 
