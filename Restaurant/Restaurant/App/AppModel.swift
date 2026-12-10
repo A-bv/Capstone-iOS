@@ -16,6 +16,7 @@ final class AppModel {
 	let menuService: MenuService
 	let menuCache: MenuCache
 	let paymentService: PaymentService
+	let imageLoader: any ImageLoading
 	let applePay: ApplePayAvailability
 	/// Whether Apple still lets the Apple ID with this user identifier sign
 	/// in to the app. Tests pass their own answer.
@@ -26,6 +27,7 @@ final class AppModel {
 		menuService: MenuService = MenuServiceImpl(),
 		menuCache: MenuCache = CoreDataMenuCache(),
 		paymentService: PaymentService = SimulatedPaymentService(),
+		imageLoader: any ImageLoading = ImagePipeline(),
 		applePay: ApplePayAvailability? = nil,
 		orderStepDuration: Duration = .seconds(25),
 		activityPresenter: OrderActivityPresenting? = LiveActivityPresenter(),
@@ -42,6 +44,7 @@ final class AppModel {
 		self.menuService = menuService
 		self.menuCache = menuCache
 		self.paymentService = paymentService
+		self.imageLoader = imageLoader
 		self.applePay = applePay ?? ApplePayAvailability()
 	}
 

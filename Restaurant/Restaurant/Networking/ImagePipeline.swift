@@ -2,11 +2,16 @@ import Foundation
 import ImageIO
 import UIKit
 
+/// Loads a dish photo. The app passes `ImagePipeline` to the screens through
+/// the environment, so tests and previews can pass their own.
+protocol ImageLoading: Sendable {
+	func image(for url: URL) async throws -> UIImage
+}
+
 /// Loads dish photos once and keeps them: in memory for scrolling, and on
 /// disk through `URLCache` so photos already seen still show offline or when
 /// the server refuses.
-actor ImagePipeline {
-	static let shared = ImagePipeline()
+actor ImagePipeline: ImageLoading {
 
 	enum Failure: Error, Equatable {
 		/// The server answered with an error page instead of the photo.

@@ -14,6 +14,7 @@ struct DishPhoto: View {
 	}
 
 	@State private var phase: Phase = .loading
+	@Environment(\.imageLoader) private var imageLoader
 
 	var body: some View {
 		// A plain rectangle takes exactly the caller's frame, and the photo
@@ -46,7 +47,7 @@ struct DishPhoto: View {
 			return
 		}
 		do {
-			let image = try await ImagePipeline.shared.image(for: url)
+			let image = try await imageLoader.image(for: url)
 			withAnimation(.easeOut(duration: 0.25)) { phase = .loaded(image) }
 		} catch is CancellationError {
 			// Scrolled away mid-load: stay loading, and retry when back.

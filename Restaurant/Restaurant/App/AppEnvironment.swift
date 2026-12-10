@@ -13,10 +13,24 @@ extension View {
 			.environment(model.feedback)
 			.environment(model.router)
 			.environment(model.applePay)
+			.environment(\.imageLoader, model.imageLoader)
 			.task { await model.checkApplePay() }
 			.task { await model.checkAppleID() }
 			.onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
 				Task { await model.checkAppleID() }
 			}
+	}
+}
+
+private struct ImageLoaderKey: EnvironmentKey {
+	/// For previews, which run without the app: their own pipeline, made once.
+	static let defaultValue: any ImageLoading = ImagePipeline()
+}
+
+extension EnvironmentValues {
+	/// Loads the dish photos: the app's `ImagePipeline`, from `AppModel`.
+	var imageLoader: any ImageLoading {
+		get { self[ImageLoaderKey.self] }
+		set { self[ImageLoaderKey.self] = newValue }
 	}
 }
