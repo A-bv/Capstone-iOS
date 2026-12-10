@@ -89,7 +89,7 @@ Why not another architecture:
 - **Views only, with no view models** keeps the logic in the view. Here the menu, the checkout and two forms have logic to test, so each has a ViewModel.
 - **TCA** (The Composable Architecture) sends every change through one central function. Here it would add a library to an app that has none.
 - **VIPER and Clean Architecture** split each screen into five or more types. Here the data comes from one feed and the phone, so most of these types would be nearly empty.
-- **Coordinators** decide which screen comes next. Here SwiftUI's `NavigationStack` does it from a list of screens, so the Router only holds the selected tab and each tab's list.
+- **Coordinators** decide which screen comes next. Here SwiftUI's `NavigationStack` does it from a list of screens, so the Router only holds the selected tab, each tab's list and the open dish.
 
 </details>
 
@@ -112,10 +112,10 @@ Why not another architecture:
 - **Observation:** Stores and ViewModels are `@Observable`, so views update when they change.
 - **Rules:** they hold no state, so tests call them directly. Stores use them too.
   - e.g. `OrderPricing` computes the totals of the order Store.
-- **Transformer:** for the dishes it knows, it replaces the feed's name and description with the app's own.
+- **Transformer:** for the dishes it knows, it replaces the feed's name, description and blank photo with the app's own.
   - e.g. the feed misspells the dessert.
 - **House dishes:** the app adds its own dishes after the feed's, with photos shipped in the app.
-- **Dependency injection:** the App takes each Service as a protocol, so UI tests run with recorded data and no network.
+- **Dependency injection:** the App takes the menu and payment Services as protocols, so UI tests run with recorded data and no network.
 
 ### Networking
 

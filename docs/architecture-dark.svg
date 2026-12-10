@@ -93,7 +93,7 @@
   <rect class="card" x="124" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c1" x="124" y="381" width="4" height="90" rx="2"/>
   <text class="nm" x="140" y="400">Router</text>
-  <text class="ds" x="140" y="420">Holds the selected tab and each tab's path.</text>
+  <text class="ds" x="140" y="420">Holds the tab, each tab's path and the open dish.</text>
   <rect class="pill p-kb" x="140" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="441" textLength="36.5">FILES</text><text class="tn" x="198.5" y="441">App/Name.swift</text>
   <rect class="pill p-kp" x="140" y="449.5" width="78.9" height="16" rx="8"/><text class="k kp" x="147" y="461" textLength="64.9">FRAMEWORK</text><text class="tn" x="226.9" y="461">TabView, NavigationStack</text>
   <rect class="card" x="124" y="558" width="324" height="96" rx="10" filter="url(#sh)"/>
