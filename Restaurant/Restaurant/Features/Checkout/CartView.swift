@@ -277,6 +277,9 @@ struct CartView: View {
 						.payWithApplePayButtonStyle(.white)
 						.frame(height: 52)
 						.clipShape(Capsule())
+						// PassKit's button is a UIKit view: faded in when
+						// pickup replaces "Add an address", it stayed invisible.
+						.transition(.identity)
 				} else {
 					Button("Pay \(Money.format(order.pricing.total))", action: startPayment)
 						.buttonStyle(.primary)
