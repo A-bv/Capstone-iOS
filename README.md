@@ -13,9 +13,9 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 <p align="center">
   <a href="Screenshots/menu.png"><img src="Screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first of four starters and the tab bar"></a>
   <a href="Screenshots/dish.png"><img src="Screenshots/dish.png" width="160" alt="A dish, full screen: its photo, the name and price, a line that makes you want it, its calories, diet and allergens, the sauces and extras to tick, and the Add bar with the price"></a>
-  <a href="Screenshots/cart.png"><img src="Screenshots/cart.png" width="160" alt="The order: delivery or pickup, where and when, the items with their extras and steppers, and the total with the Apple Pay button above the tab bar"></a>
-  <a href="Screenshots/tracking.png"><img src="Screenshots/tracking.png" width="160" alt="Tracking: the time on an olive card and a four-step timeline, each step with its time"></a>
-  <a href="Screenshots/profile.png"><img src="Screenshots/profile.png" width="160" alt="The profile: the account, its rows for details, addresses, payment methods and orders, the restaurant and the tab bar"></a>
+  <a href="Screenshots/cart.png"><img src="Screenshots/cart.png" width="160" alt="The order: a row to add more dishes, the items with their extras to tick and steppers, a note for the kitchen, then delivery or pickup, and the total with the Apple Pay button above the tab bar"></a>
+  <a href="Screenshots/tracking.png"><img src="Screenshots/tracking.png" width="160" alt="Tracking: the pickup time on an olive card, a four-step timeline with each step's time, and buttons to rate the order and get help"></a>
+  <a href="Screenshots/profile.png"><img src="Screenshots/profile.png" width="160" alt="The profile: the account with its name and email, payment methods, order history, the restaurant, the log out button and the tab bar"></a>
 </p>
 
 ## Features
