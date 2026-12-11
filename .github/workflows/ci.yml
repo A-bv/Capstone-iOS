@@ -16,11 +16,25 @@ concurrency:
 
 jobs:
   test:
-    name: Build and test
+    name: Build and test (${{ matrix.half }})
     # Liquid Glass, the scroll edge effect and MapKit's reverse geocoding need
     # the iOS 26 SDK, which ships with Xcode 26.
     runs-on: macos-26
     timeout-minutes: 45
+    # The UI flows take nearly all of the test time, so they are split in two
+    # halves of about the same length, run side by side. The first half names
+    # its tests; the second skips exactly those, so every test, a new one
+    # included, runs once.
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [ first, second ]
+    env:
+      FIRST_HALF: >-
+        RestaurantTests
+        RestaurantUITests/RestaurantUITests/testOnboardingToMenuAndProfile
+        RestaurantUITests/RestaurantUITests/testLargestTextSizeKeepsTheOrderReachable
+        RestaurantUITests/RestaurantUITests/testOfflineMenuOffersToTryAgain
     steps:
       - uses: actions/checkout@v4
 
@@ -66,7 +80,9 @@ jobs:
           # which stalls on CI machines. A failed test is run again, up to
           # three times: the hosted simulator's keyboard sometimes takes a
           # minute to answer a tap, which no change to the app can fix.
-          xcodebuild test-without-building \
+          FLAG=$([ "${{ matrix.half }}" = first ] && echo -only-testing || echo -skip-testing)
+          SELECTION=$(for test in $FIRST_HALF; do printf -- '%s:%s ' "$FLAG" "$test"; done)
+          xcodebuild test-without-building $SELECTION \
             -project Restaurant/Restaurant.xcodeproj \
             -scheme Restaurant \
             -destination "platform=iOS Simulator,id=$DEVICE_ID" \
@@ -97,5 +113,5 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: TestResults
+          name: TestResults-${{ matrix.half }}
           path: TestResults.xcresult
