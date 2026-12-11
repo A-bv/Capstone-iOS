@@ -1,12 +1,13 @@
 name: CI
 
-# The README and the diagrams don't change the app, so they don't run it.
+# The README, the diagrams and the screenshots don't change the app, so
+# they don't run it.
 on:
   push:
     branches: [ main ]
-    paths-ignore: [ '**.md', 'docs/**' ]
+    paths-ignore: [ '**.md', 'docs/**', 'Screenshots/**' ]
   pull_request:
-    paths-ignore: [ '**.md', 'docs/**' ]
+    paths-ignore: [ '**.md', 'docs/**', 'Screenshots/**' ]
 
 # A newer push to the same branch replaces the run still going.
 concurrency:
