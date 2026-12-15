@@ -36,7 +36,7 @@ jobs:
         RestaurantUITests/RestaurantUITests/testLargestTextSizeKeepsTheOrderReachable
         RestaurantUITests/RestaurantUITests/testOfflineMenuOffersToTryAgain
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Select Xcode 26
         uses: maxim-lobanov/setup-xcode@v1
@@ -114,7 +114,7 @@ jobs:
 
       - name: Keep the test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TestResults-${{ matrix.half }}
           path: TestResults.xcresult
