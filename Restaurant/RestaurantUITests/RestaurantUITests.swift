@@ -301,32 +301,36 @@ final class RestaurantUITests: XCTestCase {
 		let floatingBars = (actionBars + tabBars).map {
 			$0.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
 		}
+		// The checks go from cheap to costly and stop at the first that lets a
+		// finding off: the audit has a time limit, and on a slow CI machine
+		// the element queries and screenshots of every contrast finding ran
+		// past it.
 		try app.performAccessibilityAudit { issue in
-			let isEmailLabel = issue.auditType == .sufficientElementDescription
-				&& (issue.element?.label.contains("@") ?? false)
-			// Only text can carry this false positive; anything else still fails.
-			let isScalingText = [.dynamicType, .textClipped].contains(issue.auditType)
-				&& [.staticText, .button, .textField].contains(issue.element?.elementType)
-			let isOutOfSight = issue.auditType == .contrast
-				&& (issue.element.map { element in
-					// The audit names the element by its label, and a label
-					// can be on screen twice ("2 dishes" under two courses),
-					// so the one it means may be any of them.
-					let sameLabel = app.descendants(matching: element.elementType)
-						.matching(NSPredicate(format: "label == %@", element.label))
-						.allElementsBoundByIndex
-					return ([element] + sameLabel).contains { candidate in
-						!candidate.isHittable || floatingBars.contains { $0.intersects(candidate.frame) }
-					}
-				} ?? false)
-			let measuresReadable = issue.auditType == .contrast
-				&& (issue.element.map { Self.renderedContrast(of: $0.screenshot().image) >= 4.5 } ?? false)
+			if issue.auditType == .sufficientElementDescription {
+				return issue.element?.label.contains("@") ?? false
+			}
+			if [.dynamicType, .textClipped].contains(issue.auditType) {
+				// Only text can carry this false positive; anything else still fails.
+				return [.staticText, .button, .textField].contains(issue.element?.elementType)
+			}
+			guard issue.auditType == .contrast else { return false }
 			// The menu lays out every course, so rows beyond the screen
 			// exist too. The audit can report one it cannot tie to an
 			// element; with nothing to look at, its contrast can't be
 			// measured, and it is seen again once scrolled into view.
-			let isUnresolved = issue.auditType == .contrast && issue.element == nil
-			return isEmailLabel || isScalingText || isOutOfSight || measuresReadable || isUnresolved
+			guard let element = issue.element else { return true }
+			// The audit names the element by its label, and a label can be
+			// on screen twice ("2 dishes" under two courses), so the one it
+			// means may be any of them.
+			let isOutOfSight = { (candidate: XCUIElement) in
+				!candidate.isHittable || floatingBars.contains { $0.intersects(candidate.frame) }
+			}
+			if isOutOfSight(element) { return true }
+			let sameLabel = app.descendants(matching: element.elementType)
+				.matching(NSPredicate(format: "label == %@", element.label))
+				.allElementsBoundByIndex
+			if sameLabel.contains(where: isOutOfSight) { return true }
+			return Self.renderedContrast(of: element.screenshot().image) >= 4.5
 		}
 	}
 
