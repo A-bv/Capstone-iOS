@@ -43,9 +43,7 @@ jobs:
         with:
           xcode-version: '26'
 
-      # Started before the build and left to boot while it compiles: booting
-      # took minutes when the test step did it.
-      - name: Boot the simulator
+      - name: Choose the simulator
         run: |
           # The newest iOS runtime's first iPhone.
           DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c "
@@ -56,7 +54,6 @@ jobs:
           ")
           echo "Using simulator $DEVICE_ID"
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-          nohup xcrun simctl boot "$DEVICE_ID" > /dev/null 2>&1 &
 
       - name: Build
         run: |
@@ -72,6 +69,9 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          # Booted only once the build is done: booting during the build
+          # slowed it from about 1 minute to 4 to 10.
+          xcrun simctl boot "$DEVICE_ID"
           xcrun simctl bootstatus "$DEVICE_ID" -b
           # The keyboard's slide-to-type introduction waits on the first tap
           # into a field; marked as seen so the UI tests type at once.
