@@ -170,6 +170,8 @@ struct RateView: View {
 				.padding(.vertical, Spacing.medium + 2)
 				.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 				.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+				// With a prompt, the title isn't read at all (see the cart's note).
+				.accessibilityLabel(Text("A word for the kitchen"))
 		}
 	}
 

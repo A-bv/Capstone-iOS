@@ -138,6 +138,9 @@ struct CartView: View {
 				.padding(.vertical, Spacing.medium + 2)
 				.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 				.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
+				// With a prompt, the title isn't read at all: VoiceOver would
+				// only read the prompt, then just the note once it's typed.
+				.accessibilityLabel(Text("Note for the kitchen"))
 		}
 	}
 

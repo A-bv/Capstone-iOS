@@ -18,6 +18,9 @@ struct MenuSearchField: View {
 				.submitLabel(.search)
 				.autocorrectionDisabled()
 				.focused(isFocused)
+				// The title only shows as the placeholder, which VoiceOver
+				// stops reading once something is typed.
+				.accessibilityLabel(Text("Search the menu"))
 
 			if !text.isEmpty {
 				Button {
