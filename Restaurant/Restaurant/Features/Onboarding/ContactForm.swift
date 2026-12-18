@@ -41,9 +41,10 @@ extension View {
 	/// keyboard, so the button in the form can use `hiddenWhilePinned` and
 	/// there is only ever one. With a hardware keyboard nothing is covered,
 	/// and nothing is pinned. The system scrolls a field clear of the
-	/// keyboard but not of this button, so the fields are scrolled back
-	/// above it once it's there.
-	func keyboardAction(_ title: LocalizedStringKey, isShown: Binding<Bool>, isEnabled: Bool, scroll: ScrollViewProxy, action: @escaping () -> Void) -> some View {
+	/// keyboard but not of this button, so the field named `target` is
+	/// scrolled back above it once it's there, and again whenever `target`
+	/// changes, as the focus moves down a longer form.
+	func keyboardAction(_ title: LocalizedStringKey, isShown: Binding<Bool>, isEnabled: Bool, scroll: ScrollViewProxy, to target: AnyHashable? = ContactForm.scrollID, action: @escaping () -> Void) -> some View {
 		safeAreaInset(edge: .bottom, spacing: 0) {
 			if isShown.wrappedValue {
 				Button(title, action: action)
@@ -65,12 +66,12 @@ extension View {
 		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
 			if isShown.wrappedValue { isShown.wrappedValue = false }
 		}
-		.task(id: isShown.wrappedValue) {
-			guard isShown.wrappedValue else { return }
+		.task(id: isShown.wrappedValue ? target : nil) {
+			guard isShown.wrappedValue, let target else { return }
 			// After the keyboard and the button have taken their place.
 			try? await Task.sleep(for: .milliseconds(350))
 			guard !Task.isCancelled else { return }
-			withAnimation(.snappy) { scroll.scrollTo(ContactForm.scrollID, anchor: .bottom) }
+			withAnimation(.snappy) { scroll.scrollTo(target, anchor: .bottom) }
 		}
 	}
 
