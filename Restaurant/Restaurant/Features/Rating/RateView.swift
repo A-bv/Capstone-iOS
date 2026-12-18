@@ -94,6 +94,8 @@ struct RateView: View {
 			.accessibilityElement(children: .ignore)
 			.accessibilityLabel(Text("Rating"))
 			.accessibilityValue(rating == 0 ? Text("Not rated") : Text("\(rating) out of 5 lemons"))
+			// On an iPhone, swiping only changed the rating after a double tap.
+			.accessibilityHint(Text("Double-tap, then swipe up or down with one finger to rate."))
 			.accessibilityAdjustableAction { direction in
 				switch direction {
 				case .increment: rating = min(5, rating + 1)

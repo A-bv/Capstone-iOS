@@ -874,6 +874,16 @@
         }
       }
     },
+    "Double-tap, then swipe up or down with one finger to rate." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez deux fois, puis balayez vers le haut ou le bas avec un doigt pour noter."
+          }
+        }
+      }
+    },
     "Drinks" : {
       "comment" : "Menu category",
       "localizations" : {
