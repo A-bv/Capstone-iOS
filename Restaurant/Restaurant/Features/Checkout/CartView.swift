@@ -396,6 +396,7 @@ private struct CartLineRow: View {
 				QuantityStepper(
 					name: line.dish.title,
 					quantity: line.quantity,
+					unitPrice: line.unitPrice,
 					look: .inline,
 					onDecrement: { order.decrement(line.id) },
 					onIncrement: { order.increment(line.id) }

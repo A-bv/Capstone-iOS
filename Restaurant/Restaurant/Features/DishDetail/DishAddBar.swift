@@ -13,15 +13,19 @@ struct DishAddBar: View {
 	@State private var quantity = 1
 	@State private var addedCount = 0
 
-	private var total: Decimal {
-		OrderLine(dish: dish, quantity: quantity, extras: extras).unitPrice * Decimal(quantity)
+	/// One dish with the extras ticked.
+	private var unitPrice: Decimal {
+		OrderLine(dish: dish, quantity: 1, extras: extras).unitPrice
 	}
+
+	private var total: Decimal { unitPrice * Decimal(quantity) }
 
 	var body: some View {
 		HStack(spacing: Spacing.small) {
 			QuantityStepper(
 				name: dish.title,
 				quantity: quantity,
+				unitPrice: unitPrice,
 				minimum: 1,
 				look: .onPill,
 				onDecrement: { quantity -= 1 },

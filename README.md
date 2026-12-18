@@ -26,7 +26,7 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 - Pay with Apple Pay or a demo card. Payment is simulated.
 - Save delivery addresses, each with instructions for the courier.
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
-- Rate a delivered order, and order it again from the profile.
+- Rate an order once it's delivered or picked up, by touch or with VoiceOver, and order it again from the profile.
 - Sign in with Apple or with an email, or browse as a guest and sign in at payment.
 - Use the app in English or French, in light or dark mode, at any text size.
 
@@ -147,7 +147,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 79 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
+- **Swift Testing:** 86 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
 - **UI tests:** 6 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit, and one runs the order at the largest text size.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request that changes the app, and retries a failed test up to three times, flagging any test that needed a retry with the reason its first try failed.

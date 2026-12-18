@@ -100,7 +100,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld citrons sur 5"
+            "value" : "%lld sur 5"
           }
         }
       }
@@ -874,12 +874,32 @@
         }
       }
     },
-    "Double-tap, then swipe up or down with one finger to rate." : {
+    "Double-tap to change the quantity." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez deux fois, puis balayez vers le haut ou le bas avec un doigt pour noter."
+            "value" : "Touchez deux fois pour changer la quantité."
+          }
+        }
+      }
+    },
+    "Double-tap to confirm." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez deux fois pour confirmer."
+          }
+        }
+      }
+    },
+    "Double-tap to rate." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez deux fois pour noter."
           }
         }
       }
@@ -2610,6 +2630,26 @@
         }
       }
     },
+    "Swipe up or down to change the quantity." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez vers le haut ou le bas pour changer la quantité."
+          }
+        }
+      }
+    },
+    "Swipe up or down to change the rating." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayez vers le haut ou le bas pour changer la note."
+          }
+        }
+      }
+    },
     "Tap a lemon to rate" : {
       "localizations" : {
         "fr" : {
@@ -3022,6 +3062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chantilly"
+          }
+        }
+      }
+    },
+    "You selected %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez sélectionné %@"
           }
         }
       }

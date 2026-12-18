@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Minus, count, plus. Olive means "in your order": the stepper replaces a
 /// dish's + button once the dish is added. VoiceOver reads it as one
-/// adjustable element ("Bruschetta, 2"), swiped up or down to change.
+/// element ("Bruschetta, 2, $20.00"), changed in two steps (see `AdjustableControl`).
 struct QuantityStepper: View {
 	enum Look {
 		/// Olive capsule over a dish photo.
@@ -15,6 +15,8 @@ struct QuantityStepper: View {
 
 	let name: String
 	let quantity: Int
+	/// The price of one, so VoiceOver reads the total with the quantity.
+	let unitPrice: Decimal
 	var minimum: Int = 0
 	var look: Look = .onPhoto
 	let onDecrement: () -> Void
@@ -38,14 +40,10 @@ struct QuantityStepper: View {
 		.padding(.horizontal, 2)
 		.background(background, in: Capsule())
 		.animation(.snappy, value: quantity)
-		.accessibilityElement(children: .ignore)
-		.accessibilityLabel(name)
-		.accessibilityValue(Text(quantity, format: .number))
-		.accessibilityAdjustableAction { direction in
-			switch direction {
-			case .increment: onIncrement()
-			case .decrement: if quantity > minimum { onDecrement() }
-			@unknown default: break
+		.accessibilityHidden(true)
+		.overlay {
+			AdjustableControl.quantity(of: name, quantity, unitPrice: unitPrice, minimum: minimum) { newQuantity in
+				newQuantity > quantity ? onIncrement() : onDecrement()
 			}
 		}
 	}
@@ -76,8 +74,8 @@ struct QuantityStepper: View {
 
 #Preview {
 	VStack(spacing: 20) {
-		QuantityStepper(name: "Bruschetta", quantity: 1, onDecrement: {}, onIncrement: {})
-		QuantityStepper(name: "Pasta", quantity: 2, look: .inline, onDecrement: {}, onIncrement: {})
+		QuantityStepper(name: "Bruschetta", quantity: 1, unitPrice: 10, onDecrement: {}, onIncrement: {})
+		QuantityStepper(name: "Pasta", quantity: 2, unitPrice: 12, look: .inline, onDecrement: {}, onIncrement: {})
 	}
 	.padding()
 }
