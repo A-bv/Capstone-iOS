@@ -35,6 +35,9 @@ struct OrderPill<Trailing: View>: View {
 					.contentTransition(.numericText())
 			}
 			.accessibilityElement(children: .combine)
+			// The total and the action are a section each, so VoiceOver's
+			// Containers rotor stops on both: it skips a section in another.
+			.floatingBar()
 
 			if !isStacked {
 				Spacer(minLength: Spacing.small)
@@ -42,6 +45,7 @@ struct OrderPill<Trailing: View>: View {
 
 			trailing
 				.frame(maxWidth: isStacked ? .infinity : actionWidth)
+				.floatingBar()
 		}
 		.padding(.leading, isStacked ? Spacing.large : Spacing.xLarge)
 		.padding(.trailing, isStacked ? Spacing.large : Spacing.small)
@@ -52,7 +56,6 @@ struct OrderPill<Trailing: View>: View {
 			? AnyShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
 			: AnyShape(Capsule()))
 		.cardShadow()
-		.floatingBar()
 		.padding(.horizontal, Spacing.large)
 		.padding(.bottom, Spacing.small)
 	}

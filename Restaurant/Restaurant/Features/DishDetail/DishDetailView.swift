@@ -76,7 +76,6 @@ struct DishDetailView: View {
 		}
 		.safeAreaInset(edge: .bottom, spacing: 0) {
 			DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
-				.floatingBar()
 				.bottomBarBackdrop(.groundTop)
 		}
 	}

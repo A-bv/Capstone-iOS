@@ -32,6 +32,9 @@ struct DishAddBar: View {
 				onIncrement: { quantity += 1 }
 			)
 			.padding(2)
+			// The stepper and the button are a section each, so VoiceOver's
+			// Containers rotor stops on both: it skips a section in another.
+			.floatingBar()
 
 			Button {
 				order.add(dish, quantity: quantity, extras: extras)
@@ -49,6 +52,7 @@ struct DishAddBar: View {
 			}
 			.buttonStyle(.primary)
 			.accessibilityLabel(Text("Add to order, \(Money.format(total))"))
+			.floatingBar()
 		}
 		.padding(Spacing.small)
 		.glass(.pill)

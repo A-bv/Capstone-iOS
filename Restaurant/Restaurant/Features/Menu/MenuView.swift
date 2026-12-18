@@ -184,6 +184,9 @@ struct MenuView: View {
 
 			dishGrid(section.dishes)
 		}
+		// A container, so VoiceOver's Containers rotor goes from one course
+		// to the next, and a sideways swipe through its dishes.
+		.accessibilityElement(children: .contain)
 		.padding(.horizontal, Spacing.large)
 		// The first course sits close under the course bar; the next ones
 		// get more air, so each reads as its own part of the menu.
