@@ -218,6 +218,7 @@ final class RestaurantUITests: XCTestCase {
 		let pickup = element(app, labelled: "Pickup")
 		reveal(pickup, in: app)
 		pickup.tap()
+		XCTAssertTrue(pickup.isSelected, "Pickup is chosen")
 		let signIn = app.buttons["Order, sign in"]
 		reveal(signIn, in: app)
 		return signIn
@@ -228,8 +229,11 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) exists")
 		// Not `swipeUp`: with the iPhone on its side it starts on the tab bar.
 		let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-		let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-		for _ in 0..<12 where !element.isHittable {
+		// Shorter steps there too: a long one takes the element from under the
+		// bar at the bottom to under the one at the top.
+		let isOnItsSide = app.frame.width > app.frame.height
+		let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: isOnItsSide ? 0.4 : 0.2))
+		for _ in 0..<(isOnItsSide ? 24 : 12) where !element.isHittable {
 			start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.1)
 		}
 		XCTAssertTrue(element.isHittable, "\(element) can be reached")
@@ -358,8 +362,8 @@ final class RestaurantUITests: XCTestCase {
 	///   fold of a long screen, or partly under the floating order pill. Its
 	///   screenshot shows the pill or nothing, so a contrast finding on an
 	///   element that can't be hit, or that overlaps the pill or the fade
-	///   above it, is ignored; the
-	///   same text is audited where it's visible.
+	///   above it, or that has scrolled under the bar at the top, is
+	///   ignored; the same text is audited where it's visible.
 	private func auditAccessibility(_ app: XCUIApplication, hasTextOutOfReach: Bool = false) throws {
 		// Let pushes and springs finish: text caught mid-fade measures faint.
 		_ = XCTWaiter.wait(for: [XCTestExpectation(description: "Animations settle")], timeout: 1)
@@ -376,6 +380,8 @@ final class RestaurantUITests: XCTestCase {
 		let floatingBars = (actionBars + tabBars).map {
 			$0.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
 		}
+		// iOS blurs what scrolls under the bar at the top.
+		let topBars = app.navigationBars.allElementsBoundByIndex.filter(\.exists).map(\.frame)
 		// The checks go from cheap to costly and stop at the first that lets a
 		// finding off: the audit has a time limit, and on a slow CI machine
 		// the element queries and screenshots of every contrast finding ran
@@ -408,6 +414,9 @@ final class RestaurantUITests: XCTestCase {
 					&& !barContents.contains { $0.contains(candidate.frame) })
 			}
 			if isOutOfSight(element) { return true }
+			if topBars.contains(where: { $0.intersects(element.frame) }),
+			   !app.navigationBars.descendants(matching: element.elementType)
+				.matching(NSPredicate(format: "label == %@", element.label)).firstMatch.exists { return true }
 			let sameLabel = app.descendants(matching: element.elementType)
 				.matching(NSPredicate(format: "label == %@", element.label))
 				.allElementsBoundByIndex
