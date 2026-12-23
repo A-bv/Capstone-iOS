@@ -89,5 +89,13 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 		isCancelled = true
 	}
 
+	/// What to tell someone who last knew the order as `before`, if anything.
+	func news(since before: PlacedOrder) -> String? {
+		if isCancelled != before.isCancelled { return String(localized: "Order cancelled") }
+		guard status != before.status else { return nil }
+		// The step's name says "prepared", which alone sounds ready.
+		return status == .preparing ? String(localized: "Your dishes are being prepared.") : status.title(for: fulfillment)
+	}
+
 	func date(of status: OrderStatus) -> Date? { statusDates[status] }
 }

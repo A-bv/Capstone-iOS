@@ -20,6 +20,7 @@ struct AddressView: View {
 					}
 					.buttonStyle(.plain)
 				}
+				.voiceOverSection()
 
 				if !book.addresses.isEmpty {
 					VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -33,10 +34,12 @@ struct AddressView: View {
 									withAnimation(.snappy) { book.remove(address.id) }
 									// Otherwise a deleted address would stay the chosen one.
 									if selection == address.id { selection = nil }
+									VoiceOver.announce(String(localized: "Address deleted: \(address.summary)"), after: .seconds(1))
 								}
 							}
 						}
 					}
+					.voiceOverSection()
 				}
 			}
 			.padding(.horizontal, Spacing.large)
@@ -52,7 +55,7 @@ struct AddressView: View {
 					dismiss()
 				}
 				.buttonStyle(.primary)
-				.disabled(currentSelection == nil)
+				.unavailable(currentSelection == nil, because: "Inactive until you choose an address")
 				.padding(.horizontal, Spacing.large)
 				.padding(.bottom, Spacing.small)
 			}
@@ -87,6 +90,8 @@ struct AddressRow: View {
 	let onSelect: () -> Void
 	let onDelete: () -> Void
 
+	@State private var isConfirmingDelete = false
+
 	var body: some View {
 		Button(action: onSelect) {
 			HStack(spacing: Spacing.medium) {
@@ -110,11 +115,25 @@ struct AddressRow: View {
 			.contentShape(Rectangle())
 		}
 		.buttonStyle(.plain)
-		.accessibilityElement(children: .combine)
-		.accessibilityAddTraits(isSelected && showsRadio ? .isSelected : [])
-		.accessibilityAction(named: Text("Delete"), onDelete)
+		// Two buttons for VoiceOver: an action would be read after the row.
+		.accessibilityRepresentation {
+			VStack {
+				Button(action: onSelect) {
+					Text(verbatim: [address.summary, address.locality, address.instructions].filter { !$0.isEmpty }.joined(separator: ", "))
+				}
+				.accessibilityAddTraits(isSelected && showsRadio ? .isSelected : [])
+				Button("Delete \(address.summary)") { isConfirmingDelete = true }
+			}
+		}
 		.contextMenu {
 			Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+		}
+		// That button deletes in one tap, where a long press shows a menu first.
+		.confirmationDialog("Delete this address?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+			Button("Delete", role: .destructive, action: onDelete)
+			Button("Cancel", role: .cancel) {}
+		} message: {
+			Text(verbatim: address.summary)
 		}
 	}
 }

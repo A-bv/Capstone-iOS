@@ -26,13 +26,14 @@ struct SignInSheet: View {
 								.foregroundStyle(Color.inkSecondary)
 								.fixedSize(horizontal: false, vertical: true)
 						}
+						.voiceOverSection()
 						SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp, onSignedIn: finish)
 					}
 					.padding(Spacing.xLarge)
 					.measuredHeight($contentHeight)
 				}
 				.scrollDismissesKeyboard(.interactively)
-				.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
+				.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, because: "Inactive until you enter a valid email", scroll: proxy) {
 					viewModel.signUp(with: accounts)
 					finish()
 				}
@@ -50,6 +51,7 @@ struct SignInSheet: View {
 	private func finish() {
 		guard accounts.isSignedIn else { return }
 		dismiss()
+		VoiceOver.announce(String(localized: "You're signed in"), after: .seconds(1))
 		onSignedIn()
 	}
 }

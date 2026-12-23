@@ -18,6 +18,8 @@ struct MenuView: View {
 	@FocusState private var isSearching: Bool
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	/// Whether "Try again" was tapped and the answer is still to come.
+	@State private var isRetrying = false
 
 	/// The course bar's height, so a course scrolled to lands just below it.
 	private let courseBarHeight: CGFloat = 72
@@ -34,8 +36,10 @@ struct MenuView: View {
 				// place. A lazy stack only estimates where rows are.
 				VStack(alignment: .leading, spacing: 0) {
 					MenuHero(topInset: topInset, height: heroHeight, isUnderBar: $isHeroUnderBar)
+						.voiceOverSection()
 
 					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
+						.voiceOverSection()
 						.padding(.horizontal, Spacing.large)
 						.padding(.top, -28)
 
@@ -74,6 +78,31 @@ struct MenuView: View {
 				}
 			}
 			.scrollDismissesKeyboard(.immediately)
+			// "Try again" goes away once tapped, and the answer comes later.
+			.onChange(of: viewModel.state) { _, state in
+				switch state {
+				case .loading where isRetrying:
+					VoiceOver.announce(String(localized: "Loading the menu…"))
+				case .loaded where isRetrying:
+					isRetrying = false
+					VoiceOver.announce(String(localized: "Menu loaded"))
+				case .failed(let message):
+					isRetrying = false
+					VoiceOver.announce(message)
+				default: break
+				}
+			}
+			// The results change below the field, away from VoiceOver: said
+			// once typing pauses, and not when the screen comes back.
+			.task(id: viewModel.query) {
+				guard isSearching, !viewModel.query.isEmpty else { return }
+				try? await Task.sleep(for: .seconds(1))
+				guard !Task.isCancelled, !viewModel.dishes.isEmpty else { return }
+				let count = viewModel.filteredDishes.count
+				VoiceOver.announce(count == 0
+					? String(localized: "No results")
+					: String(AttributedString(localized: "^[\(count) result](inflect: true)").characters))
+			}
 			.onGeometryChange(for: [CGFloat].self) { proxy in
 				[proxy.safeAreaInsets.top, proxy.size.height, proxy.safeAreaInsets.bottom]
 			} action: { newValue in
@@ -145,9 +174,13 @@ struct MenuView: View {
 					.font(.body17)
 					.foregroundStyle(Color.inkSecondary)
 			} actions: {
-				Button("Try again") { viewModel.getMenuData() }
+				Button("Try again") {
+					isRetrying = true
+					viewModel.getMenuData()
+				}
 					.buttonStyle(.primary)
 			}
+			.voiceOverSection()
 			.padding(.top, Spacing.xxxLarge)
 		} else if viewModel.dishes.isEmpty {
 			ProgressView {
@@ -157,6 +190,7 @@ struct MenuView: View {
 			}
 			.tint(Color.brandText)
 			.frame(maxWidth: .infinity)
+			.voiceOverSection()
 			.padding(.top, 80)
 		} else if viewModel.sections.isEmpty {
 			// The system's own search view, in the app's ink: its grey is too
@@ -169,6 +203,7 @@ struct MenuView: View {
 					.font(.body17)
 					.foregroundStyle(Color.inkSecondary)
 			}
+			.voiceOverSection()
 			.padding(.top, Spacing.xxLarge)
 		} else {
 			ForEach(viewModel.sections) { section in
@@ -199,9 +234,7 @@ struct MenuView: View {
 
 			dishGrid(section.dishes)
 		}
-		// A container, so VoiceOver's Containers rotor goes from one course
-		// to the next, and a sideways swipe through its dishes.
-		.accessibilityElement(children: .contain)
+		.voiceOverSection()
 		.padding(.horizontal, Spacing.large)
 		// The first course sits close under the course bar; the next ones
 		// get more air, so each reads as its own part of the menu.
@@ -265,9 +298,12 @@ struct MenuView: View {
 						proxy.scrollTo(Self.anchorID(course), anchor: anchor)
 					}
 				}
-			),
-			accessibilityLabel: String(localized: "Courses")
+			)
 		)
+		// VoiceOver goes through the courses by their sections: the bar
+		// that scrolls to them would only repeat their names. Voice Control,
+		// Switch Control and the keyboard still use it.
+		.replacedForVoiceOver()
 		.padding(.horizontal, Spacing.large)
 		.padding(.vertical, Spacing.small)
 	}
@@ -285,6 +321,8 @@ struct MenuView: View {
 				Text("Track")
 			}
 			.buttonStyle(.primary)
+			.accessibilityLabel(Text("Track your order"))
+			.accessibilityInputLabels([Text("Track"), Text("Track your order")])
 		}
 	}
 
@@ -298,7 +336,8 @@ struct MenuView: View {
 			LogoBadge()
 				.opacity(isHeroUnderBar ? 1 : 0)
 				.animation(.easeOut(duration: 0.2), value: isHeroUnderBar)
-				.accessibilityHidden(!isHeroUnderBar)
+				// The app's name adds nothing above "Our menu" for VoiceOver.
+				.accessibilityHidden(true)
 		}
 	}
 }
@@ -346,6 +385,7 @@ private struct MenuFooter: View {
 				.foregroundStyle(Color.inkSecondary)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle()
+				.accessibilityHidden(true)
 		}
 		.padding(.top, Spacing.xxxLarge)
 		.padding(.bottom, Spacing.xxLarge)

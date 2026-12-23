@@ -243,6 +243,22 @@ struct CheckoutTests {
 		#expect(!tracker.canCancel(order.id), "Once closed, the order moves on")
 	}
 
+	@Test func anOrderTellsWhatChangedAndNothingElse() {
+		let confirmed = PlacedOrder(number: 1, lines: [], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card, placedAt: .now)
+		var order = confirmed
+		#expect(order.news(since: confirmed) == nil)
+
+		order.advance(at: .now)
+		#expect(order.news(since: confirmed) == String(localized: "Your dishes are being prepared."))
+		let preparing = order
+		order.advance(at: .now)
+		#expect(order.news(since: preparing) == String(localized: "Ready to collect"))
+
+		var cancelled = confirmed
+		cancelled.cancel()
+		#expect(cancelled.news(since: confirmed) == String(localized: "Order cancelled"))
+	}
+
 	@Test func anOrderCanBeCancelledOnlyBeforeTheKitchenStarts() {
 		let tracker = makeTracker()
 		let order = place(on: tracker)

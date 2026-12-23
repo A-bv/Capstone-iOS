@@ -24,6 +24,7 @@ struct SignInPanel: View {
 			.signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
 			.frame(height: 52)
 			.clipShape(Capsule())
+			.voiceOverSection()
 
 			divider
 
@@ -32,14 +33,17 @@ struct SignInPanel: View {
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 					.fixedSize(horizontal: false, vertical: true)
+					.voiceOverSection()
 					.padding(.horizontal, Spacing.xSmall)
 			}
 
 			ContactForm(viewModel: viewModel)
+				.voiceOverSection()
 
 			Button("Continue", action: continueWithForm)
 				.buttonStyle(.primary)
-				.disabled(!viewModel.canContinue)
+				.unavailable(!viewModel.canContinue, because: "Inactive until you enter a valid email")
+				.voiceOverSection()
 				.hiddenWhilePinned(isButtonPinned)
 		}
 		.alert("Sign in with Apple didn't work", isPresented: $appleFailed) {
@@ -72,6 +76,8 @@ struct SignInPanel: View {
 			guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }
 			if viewModel.signInWithApple(userID: credential.user, name: credential.fullName, email: credential.email, accounts: accounts) {
 				onSignedIn()
+			} else {
+				VoiceOver.announce(String(localized: "Apple didn't share your email this time. Enter it below."), after: .seconds(1))
 			}
 		case .failure(let error):
 			// Closing Apple's sheet is a choice, not a failure.

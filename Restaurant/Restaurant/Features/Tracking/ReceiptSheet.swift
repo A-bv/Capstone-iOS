@@ -43,7 +43,10 @@ struct ReceiptSheet: View {
 						.font(.secondary)
 						.foregroundStyle(Color.inkSecondary)
 						.fixedSize(horizontal: false, vertical: true)
+						.accessibilityLabel(Text("Paid with \(order.paymentMethod.spokenTitle). Payment is simulated in this demo: no money moved."))
 				}
+				// One subject, one section: nothing here has a title of its own.
+				.voiceOverSection()
 				.padding(Spacing.xLarge)
 			}
 			.background(Color.groundTop)

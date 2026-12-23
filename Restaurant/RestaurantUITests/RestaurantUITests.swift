@@ -45,7 +45,7 @@ final class RestaurantUITests: XCTestCase {
 		element(app, labelledLike: "Visa").tap()
 
 		// A guest signs in before paying.
-		app.buttons["Sign in"].tap()
+		app.buttons["Order, sign in"].tap()
 		XCTAssertTrue(app.staticTexts["Sign in to order"].waitForExistence(timeout: 5))
 		fillContact(app)
 		app.buttons["Continue"].tap()
@@ -85,17 +85,17 @@ final class RestaurantUITests: XCTestCase {
 		try addBruschettaAndOpenTheCart(app)
 
 		// With no address saved yet, the form opens straight away.
-		app.buttons["Add an address"].tap()
+		app.buttons["Order, add an address"].tap()
 		XCTAssertTrue(app.staticTexts["New address"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
 		// Return moves from the street to the postal code, then to the city.
-		type("742 Lemon Grove Ave\n", into: app.textFields["Number and street"])
-		typeIntoFocused("60601\n", field: app.textFields["Postal code"])
-		typeIntoFocused("Chicago", field: app.textFields["City"])
+		type("742 Lemon Grove Ave\n", into: field(app, "Number and street"))
+		typeIntoFocused("60601\n", field: field(app, "Postal code"))
+		typeIntoFocused("Chicago", field: field(app, "City"))
 		app.buttons["Save address"].tap()
 
 		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").waitForExistence(timeout: 5))
-		XCTAssertFalse(app.buttons["Add an address"].exists, "The cart can now be paid")
+		XCTAssertFalse(app.buttons["Order, add an address"].exists, "The cart can now be paid")
 		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").exists)
 	}
 
@@ -146,14 +146,14 @@ final class RestaurantUITests: XCTestCase {
 		let pickup = element(app, labelled: "Pickup")
 		reveal(pickup, in: app)
 		pickup.tap()
-		let signIn = app.buttons["Sign in"]
+		let signIn = app.buttons["Order, sign in"]
 		reveal(signIn, in: app)
 		XCTAssertTrue(signIn.isHittable, "The way to payment is on screen, not cut off")
 		assertTextFitsTheScreen(app)
 
 		// The sign-in sheet is sized to its content, so it must grow with it.
 		signIn.tap()
-		let email = app.textFields["Email"]
+		let email = field(app, "Email")
 		reveal(email, in: app)
 		XCTAssertTrue(email.isHittable, "The email field is on screen, not under the sheet's edge")
 		assertTextFitsTheScreen(app)
@@ -206,7 +206,7 @@ final class RestaurantUITests: XCTestCase {
 	}
 
 	private func fillContact(_ app: XCUIApplication) {
-		type("jane@example.com", into: app.textFields["Email"])
+		type("jane@example.com", into: field(app, "Email"))
 	}
 
 	/// Taps the field and waits for it to take the keyboard before typing.
@@ -250,6 +250,11 @@ final class RestaurantUITests: XCTestCase {
 	/// The dish page's Add button, which reads its price: "Add to order, $10.00".
 	private func addButton(_ app: XCUIApplication) -> XCUIElement {
 		app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add to order")).firstMatch
+	}
+
+	/// A text field by its name: a required one is read "Email, Required".
+	private func field(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+		app.textFields.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")).firstMatch
 	}
 
 	private func element(_ app: XCUIApplication, labelled label: String) -> XCUIElement {

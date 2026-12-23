@@ -31,8 +31,11 @@ struct TrackingView: View {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
 				ScreenHeader(title: "Your order", subtitle: "Order #\(order.number.formatted(.number.grouping(.never)))", isScrolledAway: $isTitleInBar)
 				StatusCard(order: order, isRated: feedback.hasFeedback(for: order.id))
+					.voiceOverSection()
 				Timeline(order: order)
+					.voiceOverSection()
 				details(for: order)
+					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
@@ -43,6 +46,7 @@ struct TrackingView: View {
 					if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
 						Button("Rate your order") { router.push(.rate(order.id)) }
 							.buttonStyle(.primary)
+							.floatingBar()
 					}
 					Button {
 						isShowingHelp = true
@@ -51,11 +55,11 @@ struct TrackingView: View {
 							.frame(maxWidth: .infinity)
 					}
 					.buttonStyle(.surface)
+					.floatingBar()
 				}
 				.padding(.horizontal, Spacing.large)
 				.padding(.bottom, Spacing.small)
 			}
-			.floatingBar()
 			.bottomBarBackdrop()
 		}
 		.sheet(isPresented: $isShowingReceipt) {
@@ -77,26 +81,36 @@ struct TrackingView: View {
 					.font(.body17Semibold)
 					.foregroundStyle(Color.ink)
 			}
+			.accessibilityElement(children: .combine)
 			Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
 			VStack(alignment: .leading, spacing: Spacing.xSmall) {
-				Text("^[\(order.itemCount) item](inflect: true) · \(Money.format(order.pricing.total))")
-					.font(.dishName)
-					.foregroundStyle(Color.ink)
-				Text(verbatim: order.dishSummary)
-					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
+				VStack(alignment: .leading, spacing: Spacing.xSmall) {
+					Text("^[\(order.itemCount) item](inflect: true) · \(Money.format(order.pricing.total))")
+						.font(.dishName)
+						.foregroundStyle(Color.ink)
+					Text(verbatim: order.dishSummary)
+						.font(.secondary)
+						.foregroundStyle(Color.inkSecondary)
+				}
+				.accessibilityElement(children: .combine)
 				Button {
 					isShowingReceipt = true
 				} label: {
-					Text("Paid with \(order.paymentMethod.title) · ")
+					(Text("Paid with \(order.paymentMethod.title) · ")
 						.foregroundStyle(Color.inkSecondary)
 					+ Text("View receipt")
 						.foregroundStyle(Color.brandText)
-						.underline()
+						.underline())
+						.multilineTextAlignment(.leading)
+						.padding(.vertical, 14)
+						.contentShape(Rectangle())
 				}
 				.font(.secondaryBold)
 				.buttonStyle(.plain)
-				.accessibilityLabel(Text("View the receipt, paid with \(order.paymentMethod.title)"))
+				// The target is taller than the line: the text stays in place.
+				.padding(.vertical, -14)
+				.accessibilityLabel(Text("View the receipt, paid with \(order.paymentMethod.spokenTitle)"))
+				.accessibilityInputLabels([Text("View receipt")])
 			}
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
@@ -192,7 +206,8 @@ private struct Timeline: View {
 					title: step.title(for: order.fulfillment),
 					time: order.date(of: step),
 					state: state(of: step),
-					isLast: step == OrderStatus.allCases.last
+					isLast: step == OrderStatus.allCases.last,
+					isCancelled: order.isCancelled
 				)
 			}
 		}
@@ -216,6 +231,7 @@ private struct TimelineRow: View {
 	let time: Date?
 	let state: State
 	let isLast: Bool
+	var isCancelled = false
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.colorSchemeContrast) private var contrast
@@ -234,6 +250,8 @@ private struct TimelineRow: View {
 				}
 			}
 			.frame(width: 24)
+			// The state is in the value; the checkmark alone reads as "selected".
+			.accessibilityHidden(true)
 
 			AdaptiveRow(alignment: .firstTextBaseline) { isStacked in
 				Text(verbatim: title)
@@ -294,9 +312,9 @@ private struct TimelineRow: View {
 
 	private var accessibilityState: String {
 		switch state {
-		case .done: String(localized: "Done")
+		case .done: String(localized: "Completed")
 		case .current: String(localized: "In progress")
-		case .upcoming: String(localized: "Coming up")
+		case .upcoming: isCancelled ? String(localized: "Cancelled") : String(localized: "Coming up")
 		}
 	}
 }

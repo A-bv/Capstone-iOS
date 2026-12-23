@@ -15,6 +15,8 @@ struct AddressForm: View {
 	@State private var leftFields: Set<Field> = []
 	@State private var contentHeight: CGFloat = 0
 	@State private var isKeyboardUp = false
+	/// Whether the instructions were cut at their limit.
+	@State private var areInstructionsCut = false
 
 	init(onSave: @escaping (DeliveryAddress) -> Void) {
 		_address = State(initialValue: DeliveryAddress(street: "", details: "", city: ""))
@@ -26,62 +28,69 @@ struct AddressForm: View {
 			ScrollViewReader { proxy in
 				ScrollView {
 					VStack(alignment: .leading, spacing: Spacing.large) {
-						Text("New address")
-							.font(.sectionTitle)
-							.foregroundStyle(Color.ink)
-							.accessibilityAddTraits(.isHeader)
+						// The title and its fields, one VoiceOver section.
+						VStack(alignment: .leading, spacing: Spacing.large) {
+							Text("New address")
+								.font(.sectionTitle)
+								.foregroundStyle(Color.ink)
+								.accessibilityAddTraits(.isHeader)
 
-						LabeledField(title: "Number and street", isRequired: true, error: showsError(.street, AddressValidator.isValidStreet(address.street)) ? "Enter a number and a street, like 742 Lemon Grove Ave." : nil) {
-							TextField("Number and street", text: $address.street, prompt: Text(verbatim: "742 Lemon Grove Ave"))
-								.textContentType(.streetAddressLine1)
-								.submitLabel(.next)
-								.focused($focus, equals: .street)
-								.onSubmit { focus = .postalCode }
-						}
-						.id(Field.street)
-						LabeledField(title: "Postal code", isRequired: true, error: showsError(.postalCode, AddressValidator.isValidPostalCode(address.postalCode)) ? "Enter a 5-digit ZIP code, like 60601." : nil) {
-							// Digits with a Return key, so the field moves on, and
-							// the dash of a ZIP+4 code.
-							TextField("Postal code", text: $address.postalCode, prompt: Text(verbatim: "60601"))
-								.textContentType(.postalCode)
-								.keyboardType(.numbersAndPunctuation)
-								.autocorrectionDisabled()
-								.submitLabel(.next)
-								.focused($focus, equals: .postalCode)
-								.onSubmit { focus = .city }
-						}
-						.id(Field.postalCode)
-						LabeledField(title: "City", isRequired: true, error: showsError(.city, AddressValidator.isValidCity(address.city)) ? "Enter a city name, like Chicago." : nil) {
-							TextField("City", text: $address.city, prompt: Text(verbatim: "Chicago"))
-								.textContentType(.addressCity)
-								.submitLabel(.next)
-								.focused($focus, equals: .city)
-								.onSubmit { focus = .instructions }
-						}
-						.id(Field.city)
-						LabeledField(title: "Instructions for the courier") {
-							TextField("Instructions for the courier", text: $address.instructions, prompt: Text("Apartment, floor, gate code…"))
-								.submitLabel(.done)
-								.focused($focus, equals: .instructions)
-								.onSubmit(save)
-								.onChange(of: address.instructions) { _, text in
-									if text.count > AddressValidator.instructionsLimit {
-										address.instructions = String(text.prefix(AddressValidator.instructionsLimit))
+							LabeledField(title: "Number and street", isRequired: true, error: showsError(.street, AddressValidator.isValidStreet(address.street)) ? "Enter a number and a street, like 742 Lemon Grove Ave." : nil, example: "742 Lemon Grove Ave", isEmpty: address.street.isEmpty) {
+								TextField("Number and street", text: $address.street, prompt: Text(verbatim: ""))
+									.textContentType(.streetAddressLine1)
+									.submitLabel(.next)
+									.focused($focus, equals: .street)
+									.onSubmit { focus = .postalCode }
+							}
+							.id(Field.street)
+							LabeledField(title: "Postal code", isRequired: true, error: showsError(.postalCode, AddressValidator.isValidPostalCode(address.postalCode)) ? "Enter a 5-digit ZIP code, like 60601." : nil, example: "60601", isEmpty: address.postalCode.isEmpty) {
+								// Digits with a Return key, so the field moves on, and
+								// the dash of a ZIP+4 code.
+								TextField("Postal code", text: $address.postalCode, prompt: Text(verbatim: ""))
+									.textContentType(.postalCode)
+									.keyboardType(.numbersAndPunctuation)
+									.autocorrectionDisabled()
+									.submitLabel(.next)
+									.focused($focus, equals: .postalCode)
+									.onSubmit { focus = .city }
+							}
+							.id(Field.postalCode)
+							LabeledField(title: "City", isRequired: true, error: showsError(.city, AddressValidator.isValidCity(address.city)) ? "Enter a city name, like Chicago." : nil, example: "Chicago", isEmpty: address.city.isEmpty) {
+								TextField("City", text: $address.city, prompt: Text(verbatim: ""))
+									.textContentType(.addressCity)
+									.submitLabel(.next)
+									.focused($focus, equals: .city)
+									.onSubmit { focus = .instructions }
+							}
+							.id(Field.city)
+							LabeledField(title: "Instructions for the courier", help: areInstructionsCut ? "Instructions are limited to 200 characters." : nil) {
+								TextField("Instructions for the courier", text: $address.instructions, prompt: Text("Apartment, floor, gate code…").foregroundStyle(Color.inkSecondary))
+									.submitLabel(.done)
+									.focused($focus, equals: .instructions)
+									.onSubmit(save)
+									.onChange(of: address.instructions) { _, text in
+										if text.count > AddressValidator.instructionsLimit {
+											address.instructions = String(text.prefix(AddressValidator.instructionsLimit))
+											areInstructionsCut = true
+											VoiceOver.announce(String(localized: "Instructions are limited to 200 characters."))
+										}
 									}
-								}
+							}
+							.id(Field.instructions)
 						}
-						.id(Field.instructions)
+						.voiceOverSection()
 
 						Button("Save address", action: save)
 							.buttonStyle(.primary)
-							.disabled(!canSave)
+							.unavailable(!canSave, because: "Inactive until every field is valid")
+							.voiceOverSection()
 							.hiddenWhilePinned(isKeyboardUp)
 					}
 					.padding(Spacing.xLarge)
 					.measuredHeight($contentHeight)
 				}
 				.scrollDismissesKeyboard(.interactively)
-				.keyboardAction("Save address", isShown: $isKeyboardUp, isEnabled: canSave, scroll: proxy, to: focus.map(AnyHashable.init), action: save)
+				.keyboardAction("Save address", isShown: $isKeyboardUp, isEnabled: canSave, because: "Inactive until every field is valid", scroll: proxy, to: focus.map(AnyHashable.init), action: save)
 			}
 			.background(Color.groundTop)
 			.onChange(of: focus) { previous, _ in
@@ -94,6 +103,8 @@ struct AddressForm: View {
 			}
 		}
 		.fittedSheet(to: contentHeight)
+		// Typed text isn't lost to a stray swipe; Cancel still closes the form.
+		.interactiveDismissDisabled(![address.street, address.postalCode, address.city, address.instructions].allSatisfy(\.isEmpty))
 	}
 
 	private var canSave: Bool {
@@ -109,5 +120,6 @@ struct AddressForm: View {
 		guard canSave else { return }
 		onSave(address)
 		dismiss()
+		VoiceOver.announce(String(localized: "Address saved: \(address.summary)"), after: .seconds(1))
 	}
 }

@@ -21,6 +21,8 @@ struct MenuHero: View {
 			Spacer(minLength: topInset + 40)
 			Text("Mediterranean · Chicago")
 				.eyebrowStyle(.white.opacity(0.85))
+				// Decoration: VoiceOver's top section is the title and its line.
+				.accessibilityHidden(true)
 			// A plain title: the menu is the same for everyone, so it doesn't
 			// greet by name or by the time of day.
 			Text("Our menu")

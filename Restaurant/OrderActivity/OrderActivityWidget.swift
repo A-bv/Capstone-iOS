@@ -51,7 +51,7 @@ struct OrderActivityWidget: Widget {
 					.resizable()
 					.scaledToFit()
 					.frame(height: 18)
-					.accessibilityLabel(Text(verbatim: "Little Lemon"))
+					.accessibilityLabel(Text(verbatim: "Little Lemon, " + context.state.headline(isDelivery: context.attributes.isDelivery)))
 			} compactTrailing: {
 				Text(context.state.shownTime(isDelivery: context.attributes.isDelivery), format: .dateTime.hour().minute())
 					.font(.system(.subheadline, design: .rounded, weight: .semibold))
@@ -63,7 +63,7 @@ struct OrderActivityWidget: Widget {
 					.resizable()
 					.scaledToFit()
 					.frame(height: 16)
-					.accessibilityLabel(Text(verbatim: "Little Lemon"))
+					.accessibilityLabel(Text(verbatim: "Little Lemon, " + context.state.headline(isDelivery: context.attributes.isDelivery)))
 			}
 			.keylineTint(Color.lemon)
 		}

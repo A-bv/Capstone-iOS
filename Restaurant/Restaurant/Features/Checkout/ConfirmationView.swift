@@ -39,6 +39,7 @@ struct ConfirmationView: View {
 				VStack(spacing: Spacing.small) {
 					Text("Thank you!")
 						.eyebrowStyle(.brandText)
+						.spokenAsWritten("Thank you!")
 					Text("Order confirmed")
 						.font(.display)
 						.limitedToFirstAccessibilitySize()
@@ -49,8 +50,10 @@ struct ConfirmationView: View {
 						.foregroundStyle(Color.inkSecondary)
 				}
 				.multilineTextAlignment(.center)
+				.voiceOverSection()
 
 				summary(for: order)
+					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.vertical, Spacing.xLarge)
@@ -64,13 +67,14 @@ struct ConfirmationView: View {
 				VStack(spacing: Spacing.small) {
 					Button("Track your order") { router.showTracking(for: order.id) }
 						.buttonStyle(.primary)
+						.floatingBar()
 					Button("Back to the menu") { router.popToRoot() }
 						.buttonStyle(.surface)
+						.floatingBar()
 				}
 				.padding(.horizontal, Spacing.large)
 				.padding(.bottom, Spacing.small)
 			}
-			.floatingBar()
 			.bottomBarBackdrop()
 		}
 	}
@@ -112,6 +116,7 @@ struct ConfirmationView: View {
 			Text("\(order.paymentMethod.title) · Order #\(order.number.formatted(.number.grouping(.never)))")
 				.font(.secondaryBold)
 				.foregroundStyle(Color.inkSecondary)
+				.accessibilityLabel(Text("\(order.paymentMethod.spokenTitle) · Order #\(order.number.formatted(.number.grouping(.never)))"))
 			Text(verbatim: order.address ?? String(localized: "Pick up at Little Lemon, Chicago"))
 				.font(.secondary)
 				.foregroundStyle(Color.inkSecondary)

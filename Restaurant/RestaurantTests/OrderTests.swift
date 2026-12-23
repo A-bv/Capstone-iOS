@@ -57,6 +57,19 @@ struct OrderTests {
 		#expect(order.lines.first?.extras == [tzatziki])
 	}
 
+	@Test func aCartRowKeepsItsIDWhenItsExtrasChange() throws {
+		let order = OrderStore()
+		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first)
+		order.add(bruschetta)
+		order.add(pasta)
+		order.add(pasta, extras: [tzatziki])
+		let before = order.rows.map(\.id)
+		#expect(Set(before).count == 3)
+
+		order.toggleExtra(tzatziki, in: order.lines[0].id)
+		#expect(order.rows.map(\.id) == before)
+	}
+
 	@Test func tickingAnExtraInTheCartChangesTheLineInPlace() throws {
 		let order = OrderStore()
 		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first { $0.id == "tzatziki" })

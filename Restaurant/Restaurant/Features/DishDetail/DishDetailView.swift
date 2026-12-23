@@ -1,15 +1,16 @@
 import SwiftUI
 
 /// One dish, full screen over the tabs: the photo, the name and price, a
-/// line that makes you want it, calories, diet and allergens, the sauces
-/// and extras to tick, then something to know about it and what goes in
-/// it. The photo moves slower than the panel that rises over it, and the
-/// Add bar floats at the bottom.
+/// line that makes you want it, calories, diet, allergens and what goes in
+/// it, the sauces and extras to tick, then something to know about it. The
+/// photo moves slower than the panel that rises over it, and the Add bar
+/// floats at the bottom.
 struct DishDetailView: View {
 	let dish: MenuDish
 
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
@@ -51,6 +52,8 @@ struct DishDetailView: View {
 			topInset = newValue.width
 			viewportHeight = newValue.height
 		}
+		// VoiceOver's two-finger scrub closes the page, like a pushed screen.
+		.accessibilityAction(.escape) { dismiss() }
 		.navigationBarTitleDisplayMode(.inline)
 		.toolbarBackground(.hidden, for: .navigationBar)
 		// Light status bar over the photo, the usual one once the sheet is up.
@@ -77,6 +80,8 @@ struct DishDetailView: View {
 		.safeAreaInset(edge: .bottom, spacing: 0) {
 			DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
 				.bottomBarBackdrop(.groundTop)
+				// Read last, as it's at the bottom: VoiceOver put it before the dish.
+				.accessibilitySortPriority(-1)
 		}
 	}
 
@@ -94,9 +99,8 @@ struct DishDetailView: View {
 		// stretched photo fills the top and no band of the page shows there.
 		.clipShape(GrowingTopRectangle(extraTop: stretch))
 		.padding(.top, -topInset)
-		.accessibilityElement(children: .ignore)
-		.accessibilityLabel(Text("Photo of \(dish.title)"))
-		.accessibilityAddTraits(.isImage)
+		// The name comes right after it: "Photo of Bruschetta" adds nothing.
+		.accessibilityHidden(true)
 		.onGeometryChange(for: CGFloat.self) { proxy in
 			proxy.frame(in: .scrollView).minY
 		} action: { newValue in
@@ -139,32 +143,35 @@ struct DishDetailView: View {
 						.foregroundStyle(Color.inkSecondary)
 						.fixedSize(horizontal: false, vertical: true)
 				}
-			}
 
-			if let facts {
-				VStack(alignment: .leading, spacing: Spacing.small) {
-					factsRow(facts)
-					if !facts.allergens.isEmpty {
-						allergens(facts)
+				if let facts {
+					VStack(alignment: .leading, spacing: Spacing.small) {
+						factsRow(facts)
+						if !facts.allergens.isEmpty {
+							allergens(facts)
+						}
+						ingredients(facts)
+					}
+					// The same gap as between the blocks, now that it shares their section.
+					.padding(.top, Spacing.large + Spacing.xSmall - Spacing.small)
+
+					if isVoiceOverOn {
+						didYouKnow(facts)
+							.padding(.top, Spacing.medium)
 					}
 				}
 			}
+			.voiceOverSection()
 
 			if !options.isEmpty {
 				optionsSection
+					.voiceOverSection()
 			}
 
-			if let facts {
-				VStack(alignment: .leading, spacing: Spacing.medium) {
-					VStack(alignment: .leading, spacing: Spacing.small) {
-						caption("Did you know?")
-						Text(verbatim: facts.fact)
-							.font(.secondary)
-							.foregroundStyle(Color.inkSecondary)
-							.fixedSize(horizontal: false, vertical: true)
-					}
-					ingredients(facts)
-				}
+			// Last on screen, below what can be ordered. With VoiceOver it
+			// goes with the dish instead, so it's read after the ingredients.
+			if let facts, !isVoiceOverOn {
+				didYouKnow(facts)
 			}
 		}
 		.padding(.horizontal, Spacing.xLarge)
@@ -208,6 +215,8 @@ struct DishDetailView: View {
 			.foregroundStyle(Color.ink)
 			.fixedSize(horizontal: false, vertical: true)
 			.accessibilityAddTraits(.isHeader)
+			// Before the course above it, so the section opens on the dish's name.
+			.accessibilitySortPriority(1)
 	}
 
 	private var price: some View {
@@ -250,6 +259,16 @@ struct DishDetailView: View {
 		.fixedSize(horizontal: false, vertical: true)
 	}
 
+	private func didYouKnow(_ facts: DishFacts) -> some View {
+		VStack(alignment: .leading, spacing: Spacing.small) {
+			caption("Did you know?")
+			Text(verbatim: facts.fact)
+				.font(.secondary)
+				.foregroundStyle(Color.inkSecondary)
+				.fixedSize(horizontal: false, vertical: true)
+		}
+	}
+
 	private func ingredients(_ facts: DishFacts) -> some View {
 		let list = facts.ingredients.formatted(.list(type: .and))
 		return Text("\(Text("Ingredients:").font(.secondaryBold).foregroundStyle(Color.ink)) \(list)")
@@ -278,10 +297,11 @@ struct DishDetailView: View {
 		Text(text)
 			.eyebrowStyle()
 			.fixedSize(horizontal: false, vertical: true)
+			.spokenAsWritten(text)
 			.accessibilityAddTraits(.isHeader)
 	}
 
-		private func toggle(_ extra: DishExtra) {
+	private func toggle(_ extra: DishExtra) {
 		if let index = extras.firstIndex(of: extra) {
 			extras.remove(at: index)
 		} else {

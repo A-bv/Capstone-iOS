@@ -8,6 +8,7 @@ struct MainStack: View {
 	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
 	@Environment(OrderStore.self) private var order
+	@Environment(OrderTracker.self) private var tracker
 	@State private var menu: MenuViewModel
 
 	init(menu: MenuViewModel) {
@@ -50,6 +51,13 @@ struct MainStack: View {
 				.tag(AppTab.profile)
 		}
 		.sensoryFeedback(.selection, trigger: router.tab)
+		// The steps move on by themselves, whatever screen VoiceOver is on.
+		.onChange(of: tracker.orders) { old, new in
+			for order in new {
+				guard let before = old.first(where: { $0.id == order.id }), let news = order.news(since: before) else { continue }
+				VoiceOver.announce(news)
+			}
+		}
 		.fullScreenCover(item: $router.presentedDish) { dish in
 			NavigationStack { DishDetailView(dish: dish) }
 		}

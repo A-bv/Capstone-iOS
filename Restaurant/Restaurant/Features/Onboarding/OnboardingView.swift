@@ -20,6 +20,7 @@ struct OnboardingView: View {
 			ScrollView {
 				VStack(spacing: 0) {
 					hero
+						.voiceOverSection()
 						.frame(maxHeight: .infinity)
 					form
 						.fixedSize(horizontal: false, vertical: true)
@@ -28,7 +29,7 @@ struct OnboardingView: View {
 				.frame(minHeight: visibleHeight)
 			}
 			.scrollDismissesKeyboard(.interactively)
-			.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, scroll: proxy) {
+			.keyboardAction("Continue", isShown: $isKeyboardUp, isEnabled: viewModel.canContinue, because: "Inactive until you enter a valid email", scroll: proxy) {
 				viewModel.signUp(with: accounts)
 			}
 		}
@@ -44,7 +45,14 @@ struct OnboardingView: View {
 			isShortScreen = newValue < 700
 		}
 		.sheet(item: $legalPage) { page in
-			NavigationStack { LegalView(page: page) }
+			NavigationStack {
+				LegalView(page: page)
+					.toolbar {
+						ToolbarItem(placement: .confirmationAction) {
+							Button("Done") { legalPage = nil }
+						}
+					}
+			}
 				.presentationDetents([.medium, .large])
 		}
 		.sensoryFeedback(.success, trigger: accounts.isSignedIn)
@@ -58,6 +66,7 @@ struct OnboardingView: View {
 			if !isShortScreen {
 				Text("Mediterranean · Chicago")
 					.eyebrowStyle(.white.opacity(0.85))
+					.accessibilityHidden(true)
 			}
 			Text("Family recipes, delivered.")
 				.font(isShortScreen ? .sectionTitle : .display)
@@ -110,6 +119,7 @@ struct OnboardingView: View {
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 			}
+			.voiceOverSection()
 
 			// Signing in switches the app to the menu by itself.
 			SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp) {}
@@ -121,8 +131,10 @@ struct OnboardingView: View {
 					.frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget)
 					.contentShape(Rectangle())
 			}
+			.voiceOverSection()
 
 			legalLine
+				.voiceOverSection()
 		}
 		.padding(isShortScreen ? Spacing.large : Spacing.xLarge)
 		.padding(.horizontal, isShortScreen ? Spacing.small : 0)
@@ -151,6 +163,15 @@ struct OnboardingView: View {
 				legalPage = LegalPage(rawValue: url.lastPathComponent)
 				return .handled
 			})
+			// For VoiceOver, the sentence and then its two links as buttons:
+			// actions would be read after it.
+			.accessibilityRepresentation {
+				VStack {
+					Text("By continuing, you agree to the Terms of Sale and the Privacy Policy.")
+					Button("Terms of Sale") { legalPage = .terms }
+					Button("Privacy Policy") { legalPage = .privacy }
+				}
+			}
 	}
 }
 

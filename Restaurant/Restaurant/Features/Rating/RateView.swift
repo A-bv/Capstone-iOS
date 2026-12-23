@@ -13,14 +13,19 @@ struct RateView: View {
 	@State private var highlights: Set<Feedback.Highlight> = []
 	@State private var note = ""
 	@State private var sentCount = 0
+	@FocusState private var isNoteFocused: Bool
+	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.large) {
 				header
+					.voiceOverSection()
 				lemons
 				highlightChips
+					.voiceOverSection()
 				noteField
+					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 		}
@@ -32,7 +37,7 @@ struct RateView: View {
 			VStack(spacing: 0) {
 				Button("Send feedback", action: send)
 					.buttonStyle(.primary)
-					.disabled(rating == 0)
+					.unavailable(rating == 0, because: "Inactive until you choose a rating")
 					.padding(.horizontal, Spacing.large)
 					.padding(.bottom, Spacing.small)
 			}
@@ -103,6 +108,7 @@ struct RateView: View {
 		}
 		.padding(.vertical, Spacing.medium)
 		.frame(maxWidth: .infinity)
+		.voiceOverSection()
 		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
 	}
@@ -155,17 +161,21 @@ struct RateView: View {
 
 	private var noteField: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
+			// The field has the same name.
 			SectionCaption("A word for the kitchen")
-			TextField("A word for the kitchen", text: $note, prompt: Text("Something missing or wrong?"), axis: .vertical)
+				.accessibilityHidden(true)
+			// One line with VoiceOver, as for the note of an order.
+			TextField("A word for the kitchen", text: $note, prompt: Text("Something missing or wrong?").foregroundStyle(Color.inkSecondary), axis: isVoiceOverOn ? .horizontal : .vertical)
+				.submitLabel(isVoiceOverOn ? .done : .return)
+				.focused($isNoteFocused)
 				.lineLimit(2...6)
 				.font(.body17)
 				.foregroundStyle(Color.ink)
 				.padding(.horizontal, Spacing.large + Spacing.xSmall)
 				.padding(.vertical, Spacing.medium + 2)
-				.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
-				.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
-				// With a prompt, the title isn't read at all (see the cart's note).
+				// With a prompt, the title isn't read at all.
 				.accessibilityLabel(Text("A word for the kitchen"))
+				.fieldSurface(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous)) { isNoteFocused = true }
 		}
 	}
 
@@ -179,6 +189,7 @@ struct RateView: View {
 			date: .now
 		))
 		sentCount += 1
+		VoiceOver.announce(String(localized: "Enjoy your meal, and thanks for your rating!"), after: .seconds(1))
 		dismiss()
 	}
 }

@@ -43,6 +43,8 @@ struct HelpSheet: View {
 							.fixedSize(horizontal: false, vertical: true)
 					}
 				}
+				// One subject, one section: nothing here has a title of its own.
+				.voiceOverSection()
 				.padding(Spacing.xLarge)
 			}
 			.background(Color.groundTop)
@@ -53,6 +55,11 @@ struct HelpSheet: View {
 			}
 			.confirmationDialog("Cancel this order?", isPresented: $isConfirmingCancel, titleVisibility: .visible) {
 				Button("Cancel order", role: .destructive) {
+					guard tracker.canCancel(order.id) else {
+						// The sheet stays, and says the same.
+						VoiceOver.announce(String(localized: "The kitchen has started on your order, so it can no longer be cancelled."))
+						return
+					}
 					tracker.cancel(order.id)
 					dismiss()
 				}

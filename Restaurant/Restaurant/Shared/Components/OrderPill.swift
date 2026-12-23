@@ -66,7 +66,7 @@ extension View {
 	/// so UI tests can tell text hidden under it from text on screen. Its
 	/// controls stay separate VoiceOver elements.
 	func floatingBar() -> some View {
-		accessibilityElement(children: .contain)
+		voiceOverSection()
 			.accessibilityIdentifier("floatingBar")
 			.limitedToFirstAccessibilitySize()
 	}

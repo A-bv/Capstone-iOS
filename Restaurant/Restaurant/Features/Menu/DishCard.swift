@@ -31,7 +31,6 @@ struct DishCard: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityLabel(label(quantity: quantity))
-			.accessibilityHint(Text("Shows the dish"))
 		}
 		.frame(maxWidth: .infinity, minHeight: layout == .wide ? 228 : 216)
 		.overlay(alignment: .topTrailing) {

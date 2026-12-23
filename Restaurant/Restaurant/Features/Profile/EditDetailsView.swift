@@ -22,11 +22,19 @@ struct EditDetailsView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Personal details", isScrolledAway: $isTitleInBar)
-				fields
+				// One section: what follows has no title of its own, so it goes
+				// with the screen's.
+				VStack(alignment: .leading, spacing: Spacing.xLarge) {
+					ScreenHeader(title: "Personal details", isSection: false, isScrolledAway: $isTitleInBar)
+					fields
+				}
+				.voiceOverSection()
 				addressesSection
+					.voiceOverSection()
 				deleteSection
+					.voiceOverSection()
 				legalLinks
+					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
@@ -39,9 +47,10 @@ struct EditDetailsView: View {
 				Button(viewModel.justSaved ? "Saved" : "Save changes") {
 					focus = nil
 					viewModel.save(to: accounts)
+					VoiceOver.announce(String(localized: "Saved"))
 				}
 				.buttonStyle(.primary)
-				.disabled(!viewModel.canSave)
+				.unavailable(!viewModel.canSave, because: viewModel.isDirty ? "Inactive until every field is valid" : "Inactive: nothing has changed")
 				.padding(.horizontal, Spacing.large)
 				.padding(.bottom, Spacing.small)
 			}
@@ -63,7 +72,10 @@ struct EditDetailsView: View {
 			}
 		}
 		.confirmationDialog("Delete your account?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-			Button("Delete account", role: .destructive) { app.deleteAccount() }
+			Button("Delete account", role: .destructive) {
+				app.deleteAccount()
+				VoiceOver.announce(String(localized: "Your account was deleted"), after: .seconds(1))
+			}
 			Button("Keep account", role: .cancel) {}
 		} message: {
 			Text("Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone.")
@@ -74,15 +86,15 @@ struct EditDetailsView: View {
 		@Bindable var viewModel = viewModel
 
 		return VStack(alignment: .leading, spacing: Spacing.large) {
-			LabeledField(title: "Name", isRequired: true, error: viewModel.showsNameError ? "Enter your name." : nil) {
-				TextField("Name", text: $viewModel.name, prompt: Text(verbatim: "Jane Doe"))
+			LabeledField(title: "Name", isRequired: true, error: viewModel.showsNameError ? "Enter your name." : nil, example: "Jane Doe", isEmpty: viewModel.name.isEmpty) {
+				TextField("Name", text: $viewModel.name, prompt: Text(verbatim: ""))
 					.textContentType(.name)
 					.submitLabel(.next)
 					.focused($focus, equals: .name)
 					.onSubmit { focus = .email }
 			}
-			LabeledField(title: "Email", isRequired: true, help: "Kept with your account on this iPhone.", error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil) {
-				TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
+			LabeledField(title: "Email", isRequired: true, help: "Kept with your account on this iPhone.", error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil, example: "you@example.com", isEmpty: viewModel.email.isEmpty) {
+				TextField("Email", text: $viewModel.email, prompt: Text(verbatim: ""))
 					.textContentType(.emailAddress)
 					.keyboardType(.emailAddress)
 					.textInputAutocapitalization(.never)
@@ -91,8 +103,8 @@ struct EditDetailsView: View {
 					.focused($focus, equals: .email)
 					.onSubmit { focus = .phone }
 			}
-			LabeledField(title: "Phone", help: "Optional. Your courier uses it if they need to reach you.", error: viewModel.showsPhoneError ? "Enter a phone number with at least 10 digits." : nil) {
-				TextField("Phone", text: $viewModel.phone, prompt: Text(verbatim: "(312) 555-0142"))
+			LabeledField(title: "Phone", help: "Optional. Your courier uses it if they need to reach you.", error: viewModel.showsPhoneError ? "Enter a phone number with at least 10 digits." : nil, example: "(312) 555-0142", isEmpty: viewModel.phone.isEmpty) {
+				TextField("Phone", text: $viewModel.phone, prompt: Text(verbatim: ""))
 					.textContentType(.telephoneNumber)
 					.keyboardType(.phonePad)
 					.focused($focus, equals: .phone)
@@ -108,6 +120,7 @@ struct EditDetailsView: View {
 					addresses.select(address.id)
 				} onDelete: {
 					withAnimation(.snappy) { addresses.remove(address.id) }
+					VoiceOver.announce(String(localized: "Address deleted: \(address.summary)"), after: .seconds(1))
 				}
 			}
 			// Field-high, like the addresses above, so the section reads as

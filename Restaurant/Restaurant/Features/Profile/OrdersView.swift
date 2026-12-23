@@ -27,6 +27,7 @@ struct OrdersView: View {
 						Button("Browse the menu") { router.popToRoot() }
 							.buttonStyle(.primary)
 					}
+					.voiceOverSection()
 					.padding(.top, Spacing.xxLarge)
 				} else {
 					ForEach(tracker.orders) { placed in
@@ -34,6 +35,7 @@ struct OrdersView: View {
 							order.reorder(placed.lines)
 							reorderCount += 1
 							router.showOrder()
+							VoiceOver.announce(String(localized: "Added to your order: \(placed.dishSummary)"), after: .seconds(1))
 						}
 					}
 				}
@@ -82,7 +84,6 @@ private struct OrderCard: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityElement(children: .combine)
-			.accessibilityHint(Text("Shows the order and its receipt"))
 
 			Button(action: onReorder) {
 				Label("Order again", systemImage: "arrow.clockwise")
@@ -91,7 +92,9 @@ private struct OrderCard: View {
 			// Beyond, its one long word in French breaks in the middle.
 			.dynamicTypeSize(...DynamicTypeSize.accessibility3)
 			.accessibilityLabel(Text("Order \(order.dishSummary) again"))
+			.accessibilityInputLabels([Text("Order again")])
 		}
+		.voiceOverSection()
 		.padding(Spacing.large)
 		.background(Color.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))

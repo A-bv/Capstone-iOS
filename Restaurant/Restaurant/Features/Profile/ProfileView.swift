@@ -21,8 +21,10 @@ struct ProfileView: View {
 
 				if accounts.isSignedIn {
 					accountSection
+						.voiceOverSection()
 				} else {
 					signInCard
+						.voiceOverSection()
 				}
 
 				VStack(alignment: .leading, spacing: Spacing.medium) {
@@ -34,11 +36,13 @@ struct ProfileView: View {
 					}
 					.buttonStyle(.plain)
 				}
+				.voiceOverSection()
 
 				Button(accounts.isSignedIn ? "Log out" : "Leave guest mode", role: .destructive) {
 					isConfirmingLogOut = true
 				}
 				.buttonStyle(.destructiveSurface)
+				.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.large)
@@ -67,6 +71,7 @@ struct ProfileView: View {
 				Text("Sign in to order")
 					.font(.sectionTitle)
 					.foregroundStyle(Color.ink)
+					.accessibilityAddTraits(.isHeader)
 				Text("Your details, addresses and orders appear here once you sign in.")
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
@@ -90,7 +95,8 @@ struct ProfileView: View {
 				NavigationLink(value: Route.editDetails) {
 					identity
 				}
-				.accessibilityHint(Text("Personal details"))
+				// Where it leads, before "button" rather than after it.
+				.accessibilityValue(Text("Personal details"))
 				RowDivider()
 				NavigationLink(value: Route.paymentMethods) {
 					RowLabel(title: "Payment methods", subtitle: "Apple Pay and the demo card", systemImage: "creditcard.fill", tint: .terracotta)

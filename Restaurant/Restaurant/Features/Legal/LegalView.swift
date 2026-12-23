@@ -8,7 +8,7 @@ enum LegalPage: String, Hashable, Identifiable {
 
 	var id: Self { self }
 
-	var title: LocalizedStringKey {
+	var title: LocalizedStringResource {
 		switch self {
 		case .privacy: "Privacy Policy"
 		case .terms: "Terms of Sale"
@@ -36,22 +36,28 @@ enum LegalPage: String, Hashable, Identifiable {
 struct LegalView: View {
 	let page: LegalPage
 
+	@State private var isTitleInBar = false
+
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.large) {
+				ScreenHeader(title: page.title, isSection: false, isScrolledAway: $isTitleInBar)
 				ForEach(Array(page.paragraphs.enumerated()), id: \.offset) { _, paragraph in
 					Text(paragraph)
 						.font(.body17)
 						.foregroundStyle(Color.ink)
 						.fixedSize(horizontal: false, vertical: true)
+						.padding(.horizontal, Spacing.xSmall)
 				}
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
-			.padding(Spacing.xLarge)
+			// One subject, one section: the title and its text.
+			.voiceOverSection()
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.xxLarge)
 		}
 		.background(GoldenHourBackground())
-		.navigationTitle(page.title)
-		.navigationBarTitleDisplayMode(.inline)
+		.barTitle(page.title, isShown: isTitleInBar)
 	}
 }
 

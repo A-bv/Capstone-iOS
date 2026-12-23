@@ -43,6 +43,7 @@ struct DishAddBar: View {
 				// starts on the cart.
 				if case .confirmation = router[.order].last { router[.order] = [] }
 				addedCount += 1
+				VoiceOver.announce(String(localized: "Added to your order: \(dish.title)"), after: .seconds(1))
 				onAdded()
 			} label: {
 				// Short, so it stays on one line in every language: the

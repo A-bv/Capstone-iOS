@@ -61,6 +61,18 @@ final class OrderStore {
 	var subtotal: Decimal { lines.reduce(0) { $0 + $1.lineTotal } }
 	var pricing: OrderPricing { OrderPricing(subtotal: subtotal, fulfillment: fulfillment, tip: tip) }
 
+	/// The lines as the cart lists them, each with an id that stays the same
+	/// when its extras change: ticking one updates the row in place, and
+	/// VoiceOver stays on it.
+	var rows: [(id: String, line: OrderLine)] {
+		var seen: [MenuDish.ID: Int] = [:]
+		return lines.map { line in
+			let rank = seen[line.dish.id, default: 0]
+			seen[line.dish.id] = rank + 1
+			return (id: "\(line.dish.id)#\(rank)", line: line)
+		}
+	}
+
 	/// How many of a dish are in the order, whatever their extras.
 	func quantity(of dish: MenuDish) -> Int {
 		lines.filter { $0.dish.id == dish.id }.reduce(0) { $0 + $1.quantity }

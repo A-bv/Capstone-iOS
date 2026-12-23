@@ -34,7 +34,7 @@ final class EditDetailsViewModel {
 		isDirty && ContactValidator.isValidName(name) && ContactValidator.isValidEmail(email) && ContactValidator.isValidOptionalPhone(phone)
 	}
 	var showsNameError: Bool { hasLeftName && !ContactValidator.isValidName(name) }
-	var showsEmailError: Bool { hasLeftEmail && !email.isEmpty && !ContactValidator.isValidEmail(email) }
+	var showsEmailError: Bool { hasLeftEmail && !ContactValidator.isValidEmail(email) }
 	var showsPhoneError: Bool { hasLeftPhone && !phone.isEmpty && !ContactValidator.isValidPhone(phone) }
 
 	func save(to accounts: AccountStore) {

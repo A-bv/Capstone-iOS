@@ -16,11 +16,11 @@ struct ContactForm: View {
 			title: "Email",
 			isRequired: true,
 			help: "For your receipts.",
-			error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil
+			error: viewModel.showsEmailError ? "Enter an email like jane@example.com." : nil,
+			example: "you@example.com",
+			isEmpty: viewModel.email.isEmpty
 		) {
-			// The example is verbatim: as a localized key, SwiftUI would turn
-			// the email address into a blue link.
-			TextField("Email", text: $viewModel.email, prompt: Text(verbatim: "you@example.com"))
+			TextField("Email", text: $viewModel.email, prompt: Text(verbatim: ""))
 				.textContentType(.emailAddress)
 				.keyboardType(.emailAddress)
 				.textInputAutocapitalization(.never)
@@ -44,12 +44,13 @@ extension View {
 	/// keyboard but not of this button, so the field named `target` is
 	/// scrolled back above it once it's there, and again whenever `target`
 	/// changes, as the focus moves down a longer form.
-	func keyboardAction(_ title: LocalizedStringKey, isShown: Binding<Bool>, isEnabled: Bool, scroll: ScrollViewProxy, to target: AnyHashable? = ContactForm.scrollID, action: @escaping () -> Void) -> some View {
+	func keyboardAction(_ title: LocalizedStringKey, isShown: Binding<Bool>, isEnabled: Bool, because reason: LocalizedStringKey, scroll: ScrollViewProxy, to target: AnyHashable? = ContactForm.scrollID, action: @escaping () -> Void) -> some View {
 		safeAreaInset(edge: .bottom, spacing: 0) {
 			if isShown.wrappedValue {
 				Button(title, action: action)
 					.buttonStyle(.primary)
-					.disabled(!isEnabled)
+					.unavailable(!isEnabled, because: reason)
+					.voiceOverSection()
 					.padding(.horizontal, Spacing.xLarge)
 					.padding(.vertical, Spacing.small)
 					// Opaque with no fade above it: the fields end right
@@ -89,8 +90,18 @@ struct LabeledField<Field: View>: View {
 	let title: LocalizedStringKey
 	var isRequired = false
 	var help: LocalizedStringKey?
-	var error: LocalizedStringKey?
+	var error: LocalizedStringResource?
+	/// What to type, shown while the field is empty.
+	var example: String?
+	var isEmpty = false
 	@ViewBuilder var field: Field
+
+	@FocusState private var isFocused: Bool
+
+	private var spokenTitle: Text {
+		if let error { return Text(title) + Text(verbatim: ", ") + Text(error) }
+		return isRequired ? Text(title) + Text(verbatim: ", ") + Text("Required") : Text(title)
+	}
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
@@ -100,22 +111,27 @@ struct LabeledField<Field: View>: View {
 				.accessibilityHidden(true)
 
 			field
-				.font(.body17)
+				.focused($isFocused)
+				// The asterisk is in the hidden label; VoiceOver says "Required"
+				// or the error in the field's name, before "text field" rather
+				// than after it. A value would hide what was typed. The help
+				// isn't repeated here: it's read right after the field.
+				.accessibilityLabel(spokenTitle)
 				.foregroundStyle(Color.ink)
+				// Verbatim: as a localized key, SwiftUI would turn an email
+				// address into a blue link.
+				.fieldPlaceholder(verbatim: example ?? "", isShown: isEmpty)
+				.font(.body17)
 				.padding(.horizontal, Spacing.large + Spacing.xSmall)
 				.frame(minHeight: 52)
-				.background(Color.surface, in: Capsule())
-				.overlay(Capsule().strokeBorder(error == nil ? Color.hairline : Color.destructive, lineWidth: 1))
-				.accessibilityLabel(Text(title))
-				// The asterisk is in the hidden label; VoiceOver says "Required"
-				// instead. A value would hide what was typed.
-				.accessibilityHint(error.map { Text($0) } ?? help.map { Text($0) } ?? (isRequired ? Text("Required") : Text(verbatim: "")))
+				.fieldSurface(Capsule(), stroke: error == nil ? .hairline : .destructive) { isFocused = true }
 
 			if let error {
-				Label(error, systemImage: "exclamationmark.circle.fill")
+				Label { Text(error) } icon: { Image(systemName: "exclamationmark.circle.fill") }
 					.font(.secondary)
 					.foregroundStyle(Color.destructive)
 					.padding(.horizontal, Spacing.xSmall)
+					// Already in the field's name.
 					.accessibilityHidden(true)
 			} else if let help {
 				Text(help)
@@ -124,6 +140,10 @@ struct LabeledField<Field: View>: View {
 					.padding(.horizontal, Spacing.xSmall)
 					.fixedSize(horizontal: false, vertical: true)
 			}
+		}
+		// The error appears once the field is left, behind the person.
+		.onChange(of: error) { _, error in
+			if let error { VoiceOver.announce(String(localized: error)) }
 		}
 	}
 }

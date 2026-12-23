@@ -188,16 +188,6 @@
         }
       }
     },
-    "Add a delivery address" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter une adresse de livraison"
-          }
-        }
-      }
-    },
     "Add a dish from the menu to get started." : {
       "localizations" : {
         "fr" : {
@@ -244,6 +234,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter · %@"
+          }
+        }
+      }
+    },
+    "Added to your order: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté à votre commande : %@"
+          }
+        }
+      }
+    },
+    "Address deleted: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse supprimée : %@"
+          }
+        }
+      }
+    },
+    "Address saved: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse enregistrée : %@"
           }
         }
       }
@@ -357,6 +377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voir le menu"
+          }
+        }
+      }
+    },
+    "By continuing, you agree to the Terms of Sale and the Privacy Policy." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En continuant, vous acceptez les conditions de vente et la politique de confidentialité."
           }
         }
       }
@@ -514,6 +544,16 @@
         }
       }
     },
+    "Completed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminée"
+          }
+        }
+      }
+    },
     "Confirmed" : {
       "localizations" : {
         "fr" : {
@@ -604,16 +644,6 @@
         }
       }
     },
-    "Courses" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catégories du menu"
-          }
-        }
-      }
-    },
     "Crackling outside, bright green and herby inside." : {
       "localizations" : {
         "fr" : {
@@ -694,12 +724,32 @@
         }
       }
     },
+    "Delete %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer %@"
+          }
+        }
+      }
+    },
     "Delete account" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le compte"
+          }
+        }
+      }
+    },
+    "Delete this address?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette adresse ?"
           }
         }
       }
@@ -1265,16 +1315,6 @@
         }
       }
     },
-    "How you get your order" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mode de réception de la commande"
-          }
-        }
-      }
-    },
     "Hummus means chickpea in Arabic. The dish's full name, hummus bi tahina, simply means chickpeas with tahini." : {
       "localizations" : {
         "fr" : {
@@ -1305,6 +1345,56 @@
         }
       }
     },
+    "Inactive until every field is valid" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non actif tant que les champs ne sont pas tous valides"
+          }
+        }
+      }
+    },
+    "Inactive until you choose a rating" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non actif tant qu’aucune note n’est choisie"
+          }
+        }
+      }
+    },
+    "Inactive until you choose an address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non actif tant qu’aucune adresse n’est choisie"
+          }
+        }
+      }
+    },
+    "Inactive until you enter a valid email" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non actif tant que l’e-mail n’est pas valide"
+          }
+        }
+      }
+    },
+    "Inactive: nothing has changed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non actif : rien n’a changé"
+          }
+        }
+      }
+    },
     "Ingredients" : {
       "localizations" : {
         "fr" : {
@@ -1321,6 +1411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingrédients :"
+          }
+        }
+      }
+    },
+    "Instructions are limited to 200 characters." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les instructions sont limitées à 200 caractères."
           }
         }
       }
@@ -1569,6 +1669,16 @@
         }
       }
     },
+    "Menu loaded" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu chargé"
+          }
+        }
+      }
+    },
     "Menu unavailable" : {
       "localizations" : {
         "fr" : {
@@ -1635,6 +1745,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de photo"
+          }
+        }
+      }
+    },
+    "No results" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat"
           }
         }
       }
@@ -1891,6 +2011,26 @@
         }
       }
     },
+    "Order, add an address" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commander, ajouter une adresse"
+          }
+        }
+      }
+    },
+    "Order, sign in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commander, se connecter"
+          }
+        }
+      }
+    },
     "Orders" : {
       "localizations" : {
         "fr" : {
@@ -2097,16 +2237,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléphone"
-          }
-        }
-      }
-    },
-    "Photo of %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo de %@"
           }
         }
       }
@@ -2437,26 +2567,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer l’avis"
-          }
-        }
-      }
-    },
-    "Shows the dish" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affiche le plat"
-          }
-        }
-      }
-    },
-    "Shows the order and its receipt" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affiche la commande et son reçu"
           }
         }
       }
@@ -3083,6 +3193,16 @@
         }
       }
     },
+    "Visa ending in 4242" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa se terminant par 4242"
+          }
+        }
+      }
+    },
     "Visa •••• 4242" : {
       "shouldTranslate" : false
     },
@@ -3126,12 +3246,32 @@
         }
       }
     },
+    "You're signed in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion réussie"
+          }
+        }
+      }
+    },
     "Your account and your orders stay on this iPhone." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre compte et vos commandes restent sur cet iPhone."
+          }
+        }
+      }
+    },
+    "Your account was deleted" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte a été supprimé"
           }
         }
       }
@@ -3288,6 +3428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "^[%lld commande](inflect: true) · Reçus et recommander"
+          }
+        }
+      }
+    },
+    "^[%lld result](inflect: true)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "^[%lld résultat](inflect: true)"
           }
         }
       }

@@ -11,7 +11,7 @@ struct PaymentMethodsView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Payment methods", subtitle: methods.count == 1 ? "Used at checkout." : "The one chosen is used at checkout.", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: "Payment methods", subtitle: methods.count == 1 ? "Used at checkout." : "The one chosen is used at checkout.", isSection: false, isScrolledAway: $isTitleInBar)
 
 				GroupCard {
 					ForEach(Array(methods.enumerated()), id: \.element) { index, method in
@@ -33,6 +33,8 @@ struct PaymentMethodsView: View {
 					.fixedSize(horizontal: false, vertical: true)
 					.padding(.horizontal, Spacing.xSmall)
 			}
+			// One subject, one section: nothing here has a title of its own.
+			.voiceOverSection()
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
 		}

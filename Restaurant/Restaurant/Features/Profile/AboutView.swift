@@ -43,11 +43,13 @@ struct AboutView: View {
 					.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 					.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
 				}
+				.voiceOverSection()
 
 				VStack(alignment: .leading, spacing: Spacing.medium) {
 					SectionCaption("Contact")
 					GroupCard {
 						RowLabel(title: "Chicago, Illinois", subtitle: "Pickup at the counter", systemImage: "mappin.and.ellipse", showsChevron: false)
+							.accessibilityElement(children: .combine)
 						RowDivider()
 						Link(destination: URL(string: "tel:+13125550100")!) {
 							RowLabel(title: "(312) 555-0100", subtitle: "A demo number", systemImage: "phone.fill", tint: .sage, showsChevron: false)
@@ -55,29 +57,34 @@ struct AboutView: View {
 						.buttonStyle(.plain)
 					}
 				}
+				.voiceOverSection()
 
-				VStack(alignment: .leading, spacing: Spacing.medium) {
-					SectionCaption("Legal")
-					GroupCard {
-						NavigationLink(value: Route.legal(.privacy)) {
-							RowLabel(title: "Privacy Policy", systemImage: "hand.raised.fill", tint: .brandDeep)
+				// One section: the note has no title of its own.
+				VStack(alignment: .leading, spacing: Spacing.xLarge) {
+					VStack(alignment: .leading, spacing: Spacing.medium) {
+						SectionCaption("Legal")
+						GroupCard {
+							NavigationLink(value: Route.legal(.privacy)) {
+								RowLabel(title: "Privacy Policy", systemImage: "hand.raised.fill", tint: .brandDeep)
+							}
+							RowDivider()
+							NavigationLink(value: Route.legal(.terms)) {
+								RowLabel(title: "Terms of Sale", systemImage: "doc.text.fill", tint: .brandDeep)
+							}
 						}
-						RowDivider()
-						NavigationLink(value: Route.legal(.terms)) {
-							RowLabel(title: "Terms of Sale", systemImage: "doc.text.fill", tint: .brandDeep)
-						}
+						.buttonStyle(.plain)
 					}
-					.buttonStyle(.plain)
-				}
 
-				VStack(alignment: .leading, spacing: Spacing.xSmall) {
-					Text("Hours and phone are examples: Little Lemon is the restaurant of Meta's iOS Developer course. The menu and its photos come from the course's Working With Data API. Typefaces: Markazi Text and Karla, under the SIL Open Font License.")
-					Text("Version \(version)")
+					VStack(alignment: .leading, spacing: Spacing.xSmall) {
+						Text("Hours and phone are examples: Little Lemon is the restaurant of Meta's iOS Developer course. The menu and its photos come from the course's Working With Data API. Typefaces: Markazi Text and Karla, under the SIL Open Font License.")
+						Text("Version \(version)")
+					}
+					.font(.secondary)
+					.foregroundStyle(Color.inkSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+					.padding(.horizontal, Spacing.xSmall)
 				}
-				.font(.secondary)
-				.foregroundStyle(Color.inkSecondary)
-				.fixedSize(horizontal: false, vertical: true)
-				.padding(.horizontal, Spacing.xSmall)
+				.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)

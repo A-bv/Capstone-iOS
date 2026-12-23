@@ -17,6 +17,7 @@ struct CartView: View {
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	@State private var isTitleInBar = false
+	@FocusState private var isNoteFocused: Bool
 	@State private var isSigningIn = false
 	@State private var isAddingAddress = false
 	@State private var visibleHeight: CGFloat = 0
@@ -89,6 +90,7 @@ struct CartView: View {
 				Text("Your order is empty")
 					.font(.sectionTitle)
 					.foregroundStyle(Color.ink)
+					.accessibilityAddTraits(.isHeader)
 				Text("Add a dish from the menu to get started.")
 					.font(.body17)
 					.foregroundStyle(Color.inkSecondary)
@@ -97,6 +99,7 @@ struct CartView: View {
 			Button("Browse the menu") { router.tab = .menu }
 				.buttonStyle(.primary)
 		}
+		.voiceOverSection()
 		.frame(maxWidth: .infinity, maxHeight: .infinity)
 		.padding(.bottom, Spacing.xxxLarge)
 	}
@@ -121,6 +124,7 @@ struct CartView: View {
 			}
 			.buttonStyle(.plain)
 		}
+		.voiceOverSection()
 	}
 
 	private var itemsSection: some View {
@@ -128,23 +132,29 @@ struct CartView: View {
 
 		return VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Your items")
-			ForEach(order.lines) { line in
+				.voiceOverSection()
+			ForEach(order.rows, id: \.id) { row in
 				GroupCard {
-					CartLineRow(line: line)
+					CartLineRow(line: row.line)
 				}
+				.voiceOverSection()
 			}
 
-			TextField("Note for the kitchen", text: $order.kitchenNote, prompt: Text("Note for the kitchen: allergies, no onions…"), axis: .vertical)
+			// One line with VoiceOver: vertical swipes stay in a field of
+			// several lines, and Return there starts a line, not ends typing.
+			TextField("Note for the kitchen", text: $order.kitchenNote, prompt: Text(verbatim: ""), axis: isVoiceOverOn ? .horizontal : .vertical)
 				.lineLimit(1...4)
-				.font(.body17)
+				.submitLabel(isVoiceOverOn ? .done : .return)
 				.foregroundStyle(Color.ink)
+				.focused($isNoteFocused)
+				.accessibilityLabel(order.kitchenNote.isEmpty ? Text("Note for the kitchen: allergies, no onions…") : Text("Note for the kitchen"))
+				.frame(maxWidth: .infinity, alignment: .leading)
+				.fieldPlaceholder("Note for the kitchen: allergies, no onions…", isShown: order.kitchenNote.isEmpty)
+				.font(.body17)
 				.padding(.horizontal, Spacing.large + Spacing.xSmall)
 				.padding(.vertical, Spacing.medium + 2)
-				.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
-				.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
-				// With a prompt, the title isn't read at all: VoiceOver would
-				// only read the prompt, then just the note once it's typed.
-				.accessibilityLabel(Text("Note for the kitchen"))
+				.fieldSurface(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous)) { isNoteFocused = true }
+				.voiceOverSection()
 		}
 	}
 
@@ -162,25 +172,26 @@ struct CartView: View {
 					.init(id: Fulfillment.pickup, title: String(localized: "Pickup"), systemImage: "bag"),
 				],
 				selection: $order.fulfillment,
-				accessibilityLabel: String(localized: "How you get your order"),
 				isFloating: false
 			)
-			GroupCard {
-				switch order.fulfillment {
-				case .delivery:
-					Button { chooseAddress() } label: {
-						if let address = addresses.selected {
+			switch order.fulfillment {
+			case .delivery:
+				// With no address yet, the bar at the bottom asks for one.
+				if let address = addresses.selected {
+					GroupCard {
+						Button { router.push(.address) } label: {
 							DetailRow(caption: "Deliver to", title: Text(verbatim: address.summary), detail: Text("As soon as possible · about 30 minutes"), systemImage: "house.fill", showsChevron: true)
-						} else {
-							DetailRow(caption: "Deliver to", title: Text("Add a delivery address"), detail: Text("As soon as possible · about 30 minutes"), systemImage: "plus", showsChevron: true)
 						}
+						.buttonStyle(.plain)
 					}
-					.buttonStyle(.plain)
-				case .pickup:
+				}
+			case .pickup:
+				GroupCard {
 					DetailRow(caption: "Pick up at", title: Text(verbatim: "Little Lemon, Chicago"), detail: Text("As soon as possible · about 20 minutes"), systemImage: "storefront.fill")
 				}
 			}
 		}
+		.voiceOverSection()
 	}
 
 	// MARK: - Tip
@@ -204,6 +215,7 @@ struct CartView: View {
 				}
 			}
 		}
+		.voiceOverSection()
 		.sensoryFeedback(.selection, trigger: order.tip)
 		.transition(.opacity.combined(with: .move(edge: .top)))
 	}
@@ -227,6 +239,7 @@ struct CartView: View {
 				}
 			}
 		}
+		.voiceOverSection()
 		.sensoryFeedback(.selection, trigger: order.paymentMethod)
 	}
 
@@ -248,6 +261,8 @@ struct CartView: View {
 				}
 				Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
 				MenuLine(title: String(localized: "Total"), price: Money.format(pricing.total), titleFont: .dishName)
+					// The section opens on the total, then what it's made of.
+					.accessibilitySortPriority(1)
 			}
 			.padding(Spacing.large)
 			.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
@@ -259,6 +274,7 @@ struct CartView: View {
 				.fixedSize(horizontal: false, vertical: true)
 				.padding(.horizontal, Spacing.xSmall)
 		}
+		.voiceOverSection()
 	}
 
 	private var subtotalTitle: String {
@@ -280,9 +296,14 @@ struct CartView: View {
 				} else if checkout.blocker == .needsAccount {
 					Button("Sign in") { isSigningIn = true }
 						.buttonStyle(.primary)
+						// What it's for comes first; Voice Control keeps the title.
+						.accessibilityLabel(Text("Order, sign in"))
+						.accessibilityInputLabels([Text("Sign in")])
 				} else if checkout.blocker == .needsAddress {
 					Button("Add an address") { chooseAddress() }
 						.buttonStyle(.primary)
+						.accessibilityLabel(Text("Order, add an address"))
+						.accessibilityInputLabels([Text("Add an address")])
 				} else if checkout.paymentMethod == .applePay {
 					PayWithApplePayButton(.plain, action: startPayment)
 						.payWithApplePayButtonStyle(.white)
@@ -323,6 +344,7 @@ struct SectionCaption: View {
 			.eyebrowStyle()
 			.fixedSize(horizontal: false, vertical: true)
 			.padding(.horizontal, Spacing.xSmall)
+			.spokenAsWritten(text)
 			.accessibilityAddTraits(.isHeader)
 	}
 }
@@ -503,6 +525,8 @@ private struct TipChip: View {
 		}
 		.buttonStyle(.plain)
 		.accessibilityLabel(choice == .none ? Text("No tip") : Text("\(title) tip, \(Money.format(amount))"))
+		// Voice Control also takes the name on the button.
+		.accessibilityInputLabels([Text(verbatim: title), choice == .none ? Text("No tip") : Text("\(title) tip, \(Money.format(amount))")])
 		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 

@@ -4,11 +4,13 @@ import SwiftUI
 /// scrolled under the navigation bar, the bar shows it instead (see
 /// `barTitle(_:isShown:)`), so the screen always says where the person is.
 struct ScreenHeader: View {
-	let title: LocalizedStringKey
+	let title: LocalizedStringResource
 	var subtitle: LocalizedStringKey?
 	/// Set on a tab's first screen. Its bar has no back button, so the title
 	/// moves up into the bar's place instead of leaving an empty band above it.
 	var isTabRoot = false
+	/// Off when the title and the content it names form one section together.
+	var isSection = true
 	@Binding var isScrolledAway: Bool
 
 	var body: some View {
@@ -31,6 +33,8 @@ struct ScreenHeader: View {
 			}
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
+		// A section, so VoiceOver's Containers rotor can go back up to it.
+		.modifier(SectionIfNeeded(isSection: isSection))
 		.padding(.horizontal, Spacing.xSmall)
 		// In the scroll view's coordinates the content's top is 0 at rest, so
 		// the title has gone under the bar once its bottom is above 0, or
@@ -49,10 +53,22 @@ struct ScreenHeader: View {
 	}
 }
 
+private struct SectionIfNeeded: ViewModifier {
+	let isSection: Bool
+
+	func body(content: Content) -> some View {
+		if isSection {
+			content.voiceOverSection()
+		} else {
+			content
+		}
+	}
+}
+
 extension View {
 	/// The screen's title in the navigation bar, shown only once the serif
 	/// title at the top of the content has scrolled away.
-	func barTitle(_ title: LocalizedStringKey, isShown: Bool) -> some View {
+	func barTitle(_ title: LocalizedStringResource, isShown: Bool) -> some View {
 		navigationTitle(Text(title))
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {

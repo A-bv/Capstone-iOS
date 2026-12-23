@@ -10,6 +10,14 @@ extension PaymentMethod {
 		}
 	}
 
+	/// The title as VoiceOver says it, rather than four times "bullet".
+	var spokenTitle: String {
+		switch self {
+		case .applePay: title
+		case .card: String(localized: "Visa ending in 4242")
+		}
+	}
+
 	var subtitle: String {
 		switch self {
 		case .applePay: Self.hasTouchID ? String(localized: "Pay with Touch ID") : String(localized: "Pay with Face ID")
@@ -54,6 +62,7 @@ struct PaymentMethodRow: View {
 				Text(verbatim: method.title)
 					.font(.body17Semibold)
 					.foregroundStyle(Color.ink)
+					.accessibilityLabel(Text(verbatim: method.spokenTitle))
 				Text(verbatim: method.subtitle)
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)

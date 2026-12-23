@@ -12,7 +12,6 @@ struct SegmentedBar<ID: Hashable>: View {
 
 	let options: [Option]
 	@Binding var selection: ID
-	var accessibilityLabel: String
 	/// Glass where the bar floats over the content, as on the menu. Inside a
 	/// scrolling page it sits on a plain track instead: glass there is
 	/// redrawn on every frame of the scroll.
@@ -52,8 +51,6 @@ struct SegmentedBar<ID: Hashable>: View {
 			}
 		}
 		.modifier(FloatingGlass(isOn: isFloating))
-		.accessibilityElement(children: .contain)
-		.accessibilityLabel(accessibilityLabel)
 		.sensoryFeedback(.selection, trigger: selection)
 	}
 
@@ -115,8 +112,7 @@ private struct FloatingGlass: ViewModifier {
 	@Previewable @State var course = "starters"
 	SegmentedBar(
 		options: [.init(id: "starters", title: "Starters"), .init(id: "mains", title: "Mains"), .init(id: "desserts", title: "Desserts")],
-		selection: $course,
-		accessibilityLabel: "Courses"
+		selection: $course
 	)
 	.padding()
 }
