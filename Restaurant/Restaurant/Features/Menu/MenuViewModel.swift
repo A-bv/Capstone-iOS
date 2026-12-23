@@ -55,9 +55,12 @@ final class MenuViewModel {
 		}
 	}
 
+	/// What is searched for, without the space the keyboard adds after a word.
+	var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
 	private func matchesSearch(_ dish: MenuDish) -> Bool {
-		searchText.isEmpty
-			|| dish.title.range(of: searchText, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) != nil
+		query.isEmpty
+			|| dish.title.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) != nil
 	}
 
 	/// The matching dishes grouped by course, in menu order, the way a

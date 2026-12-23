@@ -62,6 +62,14 @@ struct MenuTests {
 		#expect(viewModel.sections.map(\.id) == ["mains"])
 	}
 
+	@Test func searchIgnoresTheSpaceTheKeyboardAddsAfterAWord() async {
+		let viewModel = await loadedViewModel([item("Bruschetta", "starters"), item("Pasta", "mains")])
+		viewModel.searchText = "Pasta "
+		#expect(viewModel.sections.map(\.id) == ["mains"])
+		viewModel.searchText = " "
+		#expect(viewModel.sections.count == 2)
+	}
+
 	// MARK: - Helpers
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {

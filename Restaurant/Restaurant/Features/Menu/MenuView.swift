@@ -224,7 +224,7 @@ struct MenuView: View {
 	}
 
 	private var showsCourseBar: Bool {
-		viewModel.searchText.isEmpty && viewModel.sections.count > 1
+		viewModel.query.isEmpty && viewModel.sections.count > 1
 	}
 
 	/// The course whose title has passed under the pinned bar most recently.
