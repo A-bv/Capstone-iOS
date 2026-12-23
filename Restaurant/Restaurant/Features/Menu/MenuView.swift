@@ -150,14 +150,26 @@ struct MenuView: View {
 			}
 			.padding(.top, Spacing.xxxLarge)
 		} else if viewModel.dishes.isEmpty {
-			ProgressView("Loading the menu…")
-				.font(.body17)
-				.tint(Color.brandText)
-				.frame(maxWidth: .infinity)
-				.padding(.top, 80)
+			ProgressView {
+				Text("Loading the menu…")
+					.font(.body17)
+					.foregroundStyle(Color.inkSecondary)
+			}
+			.tint(Color.brandText)
+			.frame(maxWidth: .infinity)
+			.padding(.top, 80)
 		} else if viewModel.sections.isEmpty {
-			ContentUnavailableView.search(text: viewModel.searchText)
-				.padding(.top, Spacing.xxLarge)
+			// The system's own search view, in the app's ink: its grey is too
+			// faint on the warm ground.
+			ContentUnavailableView {
+				Label("No results for “\(viewModel.query)”", systemImage: "magnifyingglass")
+					.foregroundStyle(Color.ink)
+			} description: {
+				Text("Check the spelling or try another dish.")
+					.font(.body17)
+					.foregroundStyle(Color.inkSecondary)
+			}
+			.padding(.top, Spacing.xxLarge)
 		} else {
 			ForEach(viewModel.sections) { section in
 				// The scroll target of the course: a row of its own, so the
@@ -217,7 +229,7 @@ struct MenuView: View {
 				DishCard(dish: dish, layout: .wide)
 			}
 		}
-		.animation(.snappy, value: dishes)
+		.animation(reduceMotion ? nil : .snappy, value: dishes)
 	}
 
 	// MARK: - Course bar

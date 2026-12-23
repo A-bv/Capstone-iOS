@@ -57,6 +57,7 @@ struct MenuHero: View {
 			Image("MenuHeaderImage")
 				.resizable()
 				.scaledToFill()
+				.accessibilityIgnoresInvertColors()
 				.frame(width: proxy.size.width, height: proxy.size.height + stretch)
 				.offset(y: parallaxOffset - stretch)
 				.overlay { HeroScrim(textStart: 0.58).offset(y: -stretch) }

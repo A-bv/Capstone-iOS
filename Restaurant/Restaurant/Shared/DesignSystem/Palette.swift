@@ -43,15 +43,19 @@ extension Color {
 	/// Opaque surfaces: panels when Reduce Transparency is on, text fields.
 	static let surface = Color(light: 0xFFFDF8, dark: 0x241F19)
 	/// One-point separators and outlines.
-	static let hairline = Color(light: 0x221F1B, lightAlpha: 0.10, dark: 0xFFFFFF, darkAlpha: 0.12)
+	static let hairline = Color(light: 0x221F1B, lightAlpha: 0.10, lightHighAlpha: 0.55, dark: 0xFFFFFF, darkAlpha: 0.12, darkHighAlpha: 0.45)
+	/// The fill of a primary button that can't be used yet.
+	static let disabledFill = Color(light: 0x221F1B, lightAlpha: 0.10, dark: 0xFFFFFF, darkAlpha: 0.12)
 }
 
 extension Color {
-	init(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) {
+	/// The high alphas are for Increase Contrast.
+	init(light: UInt32, lightAlpha: CGFloat = 1, lightHighAlpha: CGFloat? = nil, dark: UInt32, darkAlpha: CGFloat = 1, darkHighAlpha: CGFloat? = nil) {
 		self.init(uiColor: UIColor { traits in
-			traits.userInterfaceStyle == .dark
-				? UIColor(hex: dark, alpha: darkAlpha)
-				: UIColor(hex: light, alpha: lightAlpha)
+			let isHigh = traits.accessibilityContrast == .high
+			return traits.userInterfaceStyle == .dark
+				? UIColor(hex: dark, alpha: isHigh ? darkHighAlpha ?? darkAlpha : darkAlpha)
+				: UIColor(hex: light, alpha: isHigh ? lightHighAlpha ?? lightAlpha : lightAlpha)
 		})
 	}
 }

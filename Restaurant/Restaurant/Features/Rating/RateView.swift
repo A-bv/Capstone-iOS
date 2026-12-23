@@ -81,6 +81,7 @@ struct RateView: View {
 						Image("LemonMark")
 							.resizable()
 							.scaledToFit()
+							.accessibilityIgnoresInvertColors()
 							.frame(height: 40)
 							.saturation(rating >= value ? 1 : 0)
 							.opacity(rating >= value ? 1 : 0.35)

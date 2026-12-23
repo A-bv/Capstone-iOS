@@ -18,8 +18,11 @@ struct OrdersView: View {
 				if tracker.orders.isEmpty {
 					ContentUnavailableView {
 						Label("No orders yet", systemImage: "bag")
+							.foregroundStyle(Color.ink)
 					} description: {
 						Text("Your orders and their receipts show up here.")
+							.font(.body17)
+							.foregroundStyle(Color.inkSecondary)
 					} actions: {
 						Button("Browse the menu") { router.popToRoot() }
 							.buttonStyle(.primary)

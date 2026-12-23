@@ -451,6 +451,16 @@
         }
       }
     },
+    "Check the spelling or try another dish." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez l’orthographe ou essayez un autre plat."
+          }
+        }
+      }
+    },
     "Chicago, Illinois" : {
       "shouldTranslate" : false
     },
@@ -1629,6 +1639,16 @@
         }
       }
     },
+    "No results for “%@”" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun résultat pour « %@ »"
+          }
+        }
+      }
+    },
     "No tip" : {
       "localizations" : {
         "fr" : {
@@ -2387,6 +2407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boule de sorbet citron"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher"
           }
         }
       }

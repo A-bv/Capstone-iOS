@@ -150,7 +150,7 @@ private struct StepBar: View {
 					ForEach(0..<OrderActivityAttributes.stepCount, id: \.self) { step in
 						Text(verbatim: OrderActivityAttributes.ContentState.shortTitle(of: step, isDelivery: isDelivery))
 							.font(.eyebrow)
-							.foregroundStyle(step <= state.step ? Color.white : Color.white.opacity(0.55))
+							.foregroundStyle(step <= state.step ? Color.white : Color.white.opacity(0.75))
 							.lineLimit(1)
 							.minimumScaleFactor(0.8)
 							.frame(maxWidth: .infinity, alignment: .leading)

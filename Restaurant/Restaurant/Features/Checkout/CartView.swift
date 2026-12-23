@@ -71,8 +71,8 @@ struct CartView: View {
 		} message: {
 			Text(checkout.failureMessage ?? "")
 		}
-		.animation(.snappy, value: order.fulfillment)
-		.animation(.snappy, value: order.isEmpty)
+		.animation(reduceMotion ? nil : .snappy, value: order.fulfillment)
+		.animation(reduceMotion ? nil : .snappy, value: order.isEmpty)
 	}
 
 	// MARK: - Empty
@@ -460,7 +460,7 @@ private struct ExtraOptionRow: View {
 				}
 				Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
 					.font(.title2)
-					.foregroundStyle(isOn ? Color.brandText : Color.ink.opacity(0.25))
+					.foregroundStyle(isOn ? Color.brandText : Color.inkTertiary)
 					.contentTransition(.symbolEffect(.replace))
 			}
 			.padding(.horizontal, Spacing.medium)

@@ -79,6 +79,7 @@ struct OnboardingView: View {
 				Image("MenuHeaderImage")
 					.resizable()
 					.scaledToFill()
+					.accessibilityIgnoresInvertColors()
 					.frame(width: proxy.size.width, height: proxy.size.height + heroStretch)
 					.overlay { HeroScrim() }
 					.clipped()
@@ -113,10 +114,13 @@ struct OnboardingView: View {
 			// Signing in switches the app to the menu by itself.
 			SignInPanel(viewModel: viewModel, isButtonPinned: isKeyboardUp) {}
 
-			Button("Just browsing") { accounts.continueAsGuest() }
-				.font(.body17Semibold)
-				.foregroundStyle(Color.brandText)
-				.frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget)
+			Button { accounts.continueAsGuest() } label: {
+				Text("Just browsing")
+					.font(.body17Semibold)
+					.foregroundStyle(Color.brandText)
+					.frame(maxWidth: .infinity, minHeight: Metrics.minimumTapTarget)
+					.contentShape(Rectangle())
+			}
 
 			legalLine
 		}

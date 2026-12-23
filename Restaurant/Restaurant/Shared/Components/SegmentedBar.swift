@@ -21,6 +21,8 @@ struct SegmentedBar<ID: Hashable>: View {
 	@Namespace private var thumb
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	@Environment(\.colorSchemeContrast) private var contrast
+	@Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 
 	var body: some View {
 		// Equal widths at the usual text sizes; at accessibility sizes the bar
@@ -79,6 +81,11 @@ struct SegmentedBar<ID: Hashable>: View {
 						if isSelected {
 							Capsule()
 								.liftedFill(Color.surface)
+								.overlay {
+									if contrast == .increased || differentiateWithoutColor {
+										Capsule().strokeBorder(Color.brandText, lineWidth: 1.5)
+									}
+								}
 								.matchedGeometryEffect(id: "thumb", in: thumb)
 						}
 					}

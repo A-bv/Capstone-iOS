@@ -16,7 +16,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 			.padding(.horizontal, Spacing.xLarge)
 			.frame(maxWidth: .infinity, minHeight: 52)
 			.background {
-				Capsule().fill(isEnabled ? AnyShapeStyle(lemonFill) : AnyShapeStyle(Color.hairline))
+				Capsule().fill(isEnabled ? AnyShapeStyle(lemonFill) : AnyShapeStyle(Color.disabledFill))
 			}
 			.overlay {
 				Capsule().strokeBorder(Color.white.opacity(isEnabled ? 0.5 : 0), lineWidth: 1).blendMode(.overlay)

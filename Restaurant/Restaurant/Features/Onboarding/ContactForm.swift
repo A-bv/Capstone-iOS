@@ -71,7 +71,7 @@ extension View {
 			// After the keyboard and the button have taken their place.
 			try? await Task.sleep(for: .milliseconds(350))
 			guard !Task.isCancelled else { return }
-			withAnimation(.snappy) { scroll.scrollTo(target, anchor: .bottom) }
+			withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .snappy) { scroll.scrollTo(target, anchor: .bottom) }
 		}
 	}
 

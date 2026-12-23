@@ -29,6 +29,7 @@ struct DishPhoto: View {
 					Image(uiImage: image)
 						.resizable()
 						.scaledToFill()
+						.accessibilityIgnoresInvertColors()
 						.transition(.opacity)
 				case .missing:
 					PhotoPlaceholder()

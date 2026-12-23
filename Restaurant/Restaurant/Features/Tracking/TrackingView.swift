@@ -126,13 +126,13 @@ private struct StatusCard: View {
 		VStack(alignment: .leading, spacing: Spacing.xSmall) {
 			if order.isCancelled {
 				Text("Cancelled")
-					.eyebrowStyle(Color.white.opacity(0.75))
+					.eyebrowStyle(Color.white.opacity(0.9))
 				Text("This order was cancelled before the kitchen started on it.")
 					.font(.body17)
 					.foregroundStyle(Color.white.opacity(0.9))
 			} else if order.isFinished {
 				Text(order.fulfillment == .delivery ? "Delivered at" : "Picked up at")
-					.eyebrowStyle(Color.white.opacity(0.75))
+					.eyebrowStyle(Color.white.opacity(0.9))
 				time(order.date(of: .delivered) ?? order.estimatedArrival)
 				Text(isRated ? "Enjoy your meal, and thanks for your rating!" : "Enjoy your meal!")
 					.font(.body17)
@@ -218,6 +218,8 @@ private struct TimelineRow: View {
 	let isLast: Bool
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.colorSchemeContrast) private var contrast
+	@Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 	@SwiftUI.State private var isPulsing = false
 
 	var body: some View {
@@ -265,6 +267,11 @@ private struct TimelineRow: View {
 			Circle()
 				.fill(Color.lemon)
 				.frame(width: 14, height: 14)
+				.overlay {
+					if contrast == .increased || differentiateWithoutColor {
+						Circle().strokeBorder(Color.brandText, lineWidth: 1.5)
+					}
+				}
 				.background {
 					Circle()
 						.fill(Color.lemon.opacity(0.35))
@@ -280,7 +287,7 @@ private struct TimelineRow: View {
 				}
 		case .upcoming:
 			Circle()
-				.strokeBorder(Color.ink.opacity(0.2), lineWidth: 2)
+				.strokeBorder(Color.inkTertiary, lineWidth: 2)
 				.frame(width: 24, height: 24)
 		}
 	}

@@ -77,7 +77,7 @@ struct RadioMark: View {
 	var body: some View {
 		ZStack {
 			Circle()
-				.strokeBorder(isOn ? Color.brandText : Color.ink.opacity(0.25), lineWidth: 2)
+				.strokeBorder(isOn ? Color.brandText : Color.inkTertiary, lineWidth: 2)
 			Circle()
 				.fill(Color.brandText)
 				.padding(5)
