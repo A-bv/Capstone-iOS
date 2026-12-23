@@ -7,6 +7,7 @@ struct OnboardingView: View {
 	@Environment(AccountStore.self) private var accounts
 	@State private var viewModel = OnboardingViewModel()
 	@State private var legalPage: LegalPage?
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var isKeyboardUp = false
 	@State private var heroMinY: CGFloat = 0
 	/// The iPhone SE's screen is too short for the full hero and the form.
@@ -81,20 +82,18 @@ struct OnboardingView: View {
 		.padding(.bottom, CornerRadius.sheet + (isShortScreen ? Spacing.medium : Spacing.large))
 		// Short enough that the whole sign-in fits on one screen, down to the
 		// iPhone SE, with no scrolling.
-		.frame(maxWidth: .infinity, minHeight: isShortScreen ? 220 : 300, alignment: .bottomLeading)
+		.frame(maxWidth: .infinity, minHeight: verticalSizeClass == .compact ? 150 : isShortScreen ? 220 : 300, alignment: .bottomLeading)
 		// Pulled down, the photo grows upward with the pull, so the top of the
 		// screen never shows a band of the page's ground.
 		.background {
 			GeometryReader { proxy in
-				Image("MenuHeaderImage")
-					.resizable()
-					.scaledToFill()
-					.accessibilityIgnoresInvertColors()
+				HeroPhoto()
 					.frame(width: proxy.size.width, height: proxy.size.height + heroStretch)
 					.overlay { HeroScrim() }
 					.clipped()
 					.offset(y: -heroStretch)
 			}
+			.ignoresSafeArea(edges: .horizontal)
 			.accessibilityHidden(true)
 		}
 		.onGeometryChange(for: CGFloat.self) { proxy in
@@ -146,6 +145,7 @@ struct OnboardingView: View {
 				// Runs well past the form, so the sheet's lower edge and its
 				// shadow never show on a tall screen.
 				.padding(.bottom, -600)
+				.ignoresSafeArea(edges: .horizontal)
 		}
 	}
 

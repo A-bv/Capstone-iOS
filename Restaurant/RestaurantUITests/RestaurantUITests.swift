@@ -153,24 +153,7 @@ final class RestaurantUITests: XCTestCase {
 	/// can't check this (see `auditAccessibility`), so the test does.
 	func testLargestTextSizeKeepsTheOrderReachable() throws {
 		let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-		let browse = app.buttons["Just browsing"]
-		reveal(browse, in: app)
-		browse.tap()
-
-		let dish = app.buttons["Bruschetta, $10.00"]
-		reveal(dish, in: app)
-		dish.tap()
-		let add = addButton(app)
-		reveal(add, in: app)
-		add.tap()
-		app.tabBars.buttons["Order"].tap()
-
-		let pickup = element(app, labelled: "Pickup")
-		reveal(pickup, in: app)
-		pickup.tap()
-		let signIn = app.buttons["Order, sign in"]
-		reveal(signIn, in: app)
-		XCTAssertTrue(signIn.isHittable, "The way to payment is on screen, not cut off")
+		let signIn = orderAsAGuest(app)
 		assertTextFitsTheScreen(app)
 
 		// The sign-in sheet is sized to its content, so it must grow with it.
@@ -179,6 +162,23 @@ final class RestaurantUITests: XCTestCase {
 		reveal(email, in: app)
 		XCTAssertTrue(email.isHittable, "The email field is on screen, not under the sheet's edge")
 		assertTextFitsTheScreen(app)
+	}
+
+	/// With the iPhone on its side, where height is short, a guest can still
+	/// order, and turning it back keeps the page and the order.
+	func testOrderingWithTheIPhoneOnItsSide() throws {
+		XCUIDevice.shared.orientation = .landscapeLeft
+		addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+		let app = launch()
+		let signIn = orderAsAGuest(app)
+		XCTAssertGreaterThan(app.frame.width, app.frame.height, "The app turns with the iPhone")
+		assertTextFitsTheScreen(app)
+		try auditAccessibility(app)
+
+		XCUIDevice.shared.orientation = .portrait
+		XCTAssertTrue(signIn.waitForExistence(timeout: 5))
+		XCTAssertTrue(signIn.isHittable)
+		XCTAssertLessThan(app.frame.width, app.frame.height)
 	}
 
 	/// Fails on any text, button or field on screen that runs past its
@@ -199,11 +199,37 @@ final class RestaurantUITests: XCTestCase {
 
 	// MARK: - Steps
 
+	/// Adds a dish and chooses pickup, scrolling to each step, and returns the
+	/// button that leads to payment.
+	private func orderAsAGuest(_ app: XCUIApplication) -> XCUIElement {
+		let browse = app.buttons["Just browsing"]
+		reveal(browse, in: app)
+		browse.tap()
+
+		let dish = app.buttons["Bruschetta, $10.00"]
+		reveal(dish, in: app)
+		dish.tap()
+		let add = addButton(app)
+		reveal(add, in: app)
+		add.tap()
+		app.tabBars.buttons["Order"].tap()
+
+		let pickup = element(app, labelled: "Pickup")
+		reveal(pickup, in: app)
+		pickup.tap()
+		let signIn = app.buttons["Order, sign in"]
+		reveal(signIn, in: app)
+		return signIn
+	}
+
 	/// Scrolls up until the element is on screen and can be tapped.
 	private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
 		XCTAssertTrue(element.waitForExistence(timeout: 10), "\(element) exists")
-		for _ in 0..<8 where !element.isHittable {
-			app.swipeUp(velocity: .slow)
+		// Not `swipeUp`: with the iPhone on its side it starts on the tab bar.
+		let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+		let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+		for _ in 0..<12 where !element.isHittable {
+			start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.1)
 		}
 		XCTAssertTrue(element.isHittable, "\(element) can be reached")
 	}

@@ -12,11 +12,13 @@ struct OrderPill<Trailing: View>: View {
 	@ViewBuilder var trailing: Trailing
 
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 
 	var body: some View {
 		// Side by side, or the total above a full-width action at
-		// accessibility text sizes, so the action's title stays whole.
-		let isStacked = dynamicTypeSize.isAccessibilitySize
+		// accessibility text sizes, so the action's title stays whole. An
+		// iPhone on its side has the width for both, and no height to spare.
+		let isStacked = dynamicTypeSize.isAccessibilitySize && verticalSizeClass != .compact
 		let layout = isStacked
 			? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
 			: AnyLayout(HStackLayout(spacing: Spacing.medium))
@@ -83,7 +85,7 @@ extension View {
 				ground
 			}
 			.padding(.top, -fade)
-			.ignoresSafeArea(edges: .bottom)
+			.ignoresSafeArea(edges: [.bottom, .horizontal])
 			.allowsHitTesting(false)
 			.accessibilityHidden(true)
 		}
@@ -100,6 +102,24 @@ extension View {
 				.frame(height: 0)
 				.bottomBarBackdrop()
 		}
+	}
+}
+
+/// A screen's one or two main buttons, floating at its bottom: one above the
+/// other, or side by side on an iPhone on its side, where height is short.
+struct BottomButtons<Content: View>: View {
+	@ViewBuilder let content: Content
+
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
+
+	var body: some View {
+		let layout = verticalSizeClass == .compact
+			? AnyLayout(HStackLayout(spacing: Spacing.small))
+			: AnyLayout(VStackLayout(spacing: Spacing.small))
+		layout { content }
+			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.small)
+			.bottomBarBackdrop()
 	}
 }
 

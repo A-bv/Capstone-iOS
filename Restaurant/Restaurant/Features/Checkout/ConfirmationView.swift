@@ -9,6 +9,7 @@ struct ConfirmationView: View {
 	@Environment(OrderTracker.self) private var tracker
 	@Environment(Router.self) private var router
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var hasAppeared = false
 	@State private var visibleHeight: CGFloat = 0
 
@@ -67,35 +68,32 @@ struct ConfirmationView: View {
 		.scrollBounceBehavior(.basedOnSize)
 		.measuredHeight($visibleHeight)
 		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				VStack(spacing: Spacing.small) {
-					Button("Track your order") { router.showTracking(for: order.id) }
-						.buttonStyle(.primary)
-						.floatingBar()
-					Button("Back to the menu") { router.popToRoot() }
-						.buttonStyle(.surface)
-						.floatingBar()
-				}
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
+			BottomButtons {
+				Button("Track your order") { router.showTracking(for: order.id) }
+					.buttonStyle(.primary)
+					.floatingBar()
+				Button("Back to the menu") { router.popToRoot() }
+					.buttonStyle(.surface)
+					.floatingBar()
 			}
-			.bottomBarBackdrop()
 		}
 	}
 
 	/// A lemon check on an olive disc, which springs in.
+	/// Smaller on an iPhone on its side, so the arrival time shows.
 	private var badge: some View {
-		Image(systemName: "checkmark")
-			.font(.system(size: 44, weight: .bold))
+		let size: CGFloat = verticalSizeClass == .compact ? 52 : 100
+		return Image(systemName: "checkmark")
+			.font(.system(size: size * 0.44, weight: .bold))
 			.foregroundStyle(Color.lemon)
-			.frame(width: 100, height: 100)
+			.frame(width: size, height: size)
 			.background {
 				Circle().fill(
 					RadialGradient(
 						colors: [Color.sage, Color.brand, Color.brandDeep],
 						center: UnitPoint(x: 0.3, y: 0.25),
 						startRadius: 0,
-						endRadius: 92
+						endRadius: size * 0.92
 					)
 				)
 			}

@@ -8,6 +8,7 @@ struct MenuView: View {
 
 	@Environment(OrderTracker.self) private var tracker
 
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var topInset: CGFloat = 0
 	@State private var isHeroUnderBar = true
 	@State private var viewportHeight: CGFloat = 0
@@ -141,8 +142,9 @@ struct MenuView: View {
 	/// The photo takes what the screen has left once the search field, the
 	/// course bar and one row of dishes (382 points at the default text
 	/// size) are placed above the tab bar: taller on a tall iPhone, shorter
-	/// on a small one.
+	/// on a small one, and just enough for the title on an iPhone on its side.
 	private var heroHeight: CGFloat {
+		if verticalSizeClass == .compact { return 110 }
 		guard heroViewport > 0 else { return 240 }
 		// The measured height is the space between the bars already.
 		let free = heroViewport - 382 - Spacing.medium

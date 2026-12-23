@@ -12,6 +12,7 @@ struct DishDetailView: View {
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
@@ -21,9 +22,10 @@ struct DishDetailView: View {
 	private var options: [DishExtra] { DishExtra.options(forCategory: dish.category) }
 
 	/// A good part of the screen, so the meal shows: the details start in
-	/// view, and the last of them may take a short scroll.
+	/// view, and the last of them may take a short scroll. On an iPhone on its
+	/// side, a strip of it: the dish's name has to show too.
 	private var photoHeight: CGFloat {
-		min(380, max(200, viewportHeight * 0.4))
+		verticalSizeClass == .compact ? 90 : min(380, max(200, viewportHeight * 0.4))
 	}
 
 	var body: some View {
@@ -40,7 +42,7 @@ struct DishDetailView: View {
 		.overlay(alignment: .top) {
 			LinearGradient(colors: [.black.opacity(0.42), .clear], startPoint: .top, endPoint: .bottom)
 				.frame(height: topInset + 48)
-				.ignoresSafeArea(edges: .top)
+				.ignoresSafeArea(edges: [.top, .horizontal])
 				.opacity(isPhotoUnderBar ? 1 : 0)
 				.animation(.easeOut(duration: 0.2), value: isPhotoUnderBar)
 				.allowsHitTesting(false)
@@ -98,6 +100,7 @@ struct DishDetailView: View {
 		// stays visible. The clip grows upward with the pull, so the
 		// stretched photo fills the top and no band of the page shows there.
 		.clipShape(GrowingTopRectangle(extraTop: stretch))
+		.ignoresSafeArea(edges: .horizontal)
 		.padding(.top, -topInset)
 		// The name comes right after it: "Photo of Bruschetta" adds nothing.
 		.accessibilityHidden(true)
@@ -185,6 +188,7 @@ struct DishDetailView: View {
 				.fill(Color.groundTop)
 				.shadow(color: .black.opacity(0.14), radius: 20, y: -8)
 				.padding(.bottom, -600)
+				.ignoresSafeArea(edges: .horizontal)
 		}
 	}
 

@@ -55,7 +55,7 @@ extension View {
 					.padding(.vertical, Spacing.small)
 					// Opaque with no fade above it: the fields end right
 					// over the button, and their help line stays readable.
-					.background { Color.groundTop.ignoresSafeArea(edges: .bottom) }
+					.background { Color.groundTop.ignoresSafeArea(edges: [.bottom, .horizontal]) }
 			}
 		}
 		.onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { notification in

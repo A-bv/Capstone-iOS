@@ -15,14 +15,21 @@ struct MenuHero: View {
 
 	@State private var minY: CGFloat = 0
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.verticalSizeClass) private var verticalSizeClass
+
+	private var isOnItsSide: Bool { verticalSizeClass == .compact }
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
-			Spacer(minLength: topInset + 40)
-			Text("Mediterranean · Chicago")
-				.eyebrowStyle(.white.opacity(0.85))
-				// Decoration: VoiceOver's top section is the title and its line.
-				.accessibilityHidden(true)
+			// On an iPhone on its side the photo is a strip: the title comes
+			// right under the bar, without the line above it.
+			Spacer(minLength: topInset + (isOnItsSide ? 0 : 40))
+			if !isOnItsSide {
+				Text("Mediterranean · Chicago")
+					.eyebrowStyle(.white.opacity(0.85))
+					// Decoration: VoiceOver's top section is the title and its line.
+					.accessibilityHidden(true)
+			}
 			// A plain title: the menu is the same for everyone, so it doesn't
 			// greet by name or by the time of day.
 			Text("Our menu")
@@ -41,10 +48,15 @@ struct MenuHero: View {
 		.padding(.horizontal, Spacing.xLarge)
 		.padding(.bottom, Spacing.xxLarge + Spacing.small)
 		.frame(maxWidth: .infinity, minHeight: height + topInset, alignment: .bottomLeading)
-		.background { photo }
-		// The clip grows upward with the pull, so the stretched photo fills
-		// the gap above the header and the page's ground never shows there.
-		.clipShape(HeroClip(extraTop: stretch))
+		.background {
+			photo
+				// The clip grows upward with the pull, so the stretched
+				// photo fills the gap above the header and the page's
+				// ground never shows there.
+				.clipShape(HeroClip(extraTop: stretch))
+				// To the screen's sides, past the island when it's on its side.
+				.ignoresSafeArea(edges: .horizontal)
+		}
 		.padding(.top, -topInset)
 		.onGeometryChange(for: CGFloat.self) { proxy in
 			proxy.frame(in: .scrollView).minY
@@ -57,10 +69,7 @@ struct MenuHero: View {
 
 	private var photo: some View {
 		GeometryReader { proxy in
-			Image("MenuHeaderImage")
-				.resizable()
-				.scaledToFill()
-				.accessibilityIgnoresInvertColors()
+			HeroPhoto()
 				.frame(width: proxy.size.width, height: proxy.size.height + stretch)
 				.offset(y: parallaxOffset - stretch)
 				.overlay { HeroScrim(textStart: 0.58).offset(y: -stretch) }

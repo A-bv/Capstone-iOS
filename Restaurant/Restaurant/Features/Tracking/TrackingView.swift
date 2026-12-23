@@ -41,26 +41,21 @@ struct TrackingView: View {
 			.padding(.bottom, Spacing.xxLarge)
 		}
 		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				VStack(spacing: Spacing.small) {
-					if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
-						Button("Rate your order") { router.push(.rate(order.id)) }
-							.buttonStyle(.primary)
-							.floatingBar()
-					}
-					Button {
-						isShowingHelp = true
-					} label: {
-						Label("Get help with this order", systemImage: "questionmark.bubble")
-							.frame(maxWidth: .infinity)
-					}
-					.buttonStyle(.surface)
-					.floatingBar()
+			BottomButtons {
+				if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
+					Button("Rate your order") { router.push(.rate(order.id)) }
+						.buttonStyle(.primary)
+						.floatingBar()
 				}
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
+				Button {
+					isShowingHelp = true
+				} label: {
+					Label("Get help with this order", systemImage: "questionmark.bubble")
+						.frame(maxWidth: .infinity)
+				}
+				.buttonStyle(.surface)
+				.floatingBar()
 			}
-			.bottomBarBackdrop()
 		}
 		.sheet(isPresented: $isShowingReceipt) {
 			ReceiptSheet(order: order)
