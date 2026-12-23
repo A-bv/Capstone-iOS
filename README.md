@@ -26,9 +26,9 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 - Pay with Apple Pay or a demo card. Payment is simulated.
 - Save delivery addresses, each with instructions for the courier.
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
-- Rate an order once it's delivered or picked up, by touch or with VoiceOver, and order it again from the profile.
+- Rate an order once it's delivered or picked up, and order it again from the profile.
 - Sign in with Apple or with an email, or browse as a guest and sign in at payment.
-- Use the app in English or French, in light or dark mode, at any text size.
+- Use the app in English or French, in light or dark mode, at any text size, and with VoiceOver.
 
 <p align="center">
   <img src="Screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
@@ -147,10 +147,10 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 86 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
+- **Swift Testing:** 102 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
 - **XCTest:** 18 tests from the first version, for decoding, loading and the retry.
-- **UI tests:** 6 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Each flow runs an accessibility audit, and one runs the order at the largest text size.
-- **Continuous integration:** GitHub Actions runs all of it on every push and pull request that changes the app, and retries a failed test up to three times, flagging any test that needed a retry with the reason its first try failed.
+- **UI tests:** 7 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Six flows run an accessibility audit, and the seventh runs the order at the largest text size.
+- **Continuous integration:** GitHub Actions runs all of it on every push and pull request that changes the app, and runs a failed test up to three times, flagging any test that needed a retry with the reason its first try failed.
 - **Performance:** UI tests measure the menu and the order scrolling on a real iPhone. Cards and controls inside scrolling pages use opaque surfaces and a lift without blur, which doubled the frame rate on an iPhone 15 Pro, from 42 to 85 fps.
 
 ## What's real and what isn't

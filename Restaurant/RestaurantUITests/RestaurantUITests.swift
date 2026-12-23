@@ -26,7 +26,7 @@ final class RestaurantUITests: XCTestCase {
 		// Signing up opens the menu, with the tab bar under it.
 		let profile = app.tabBars.buttons["Profile"]
 		XCTAssertTrue(profile.waitForExistence(timeout: 10))
-		try auditAccessibility(app)
+		try auditAccessibility(app, hasTextOutOfReach: true)
 
 		// The profile shows the account we just created.
 		profile.tap()
@@ -47,6 +47,7 @@ final class RestaurantUITests: XCTestCase {
 		// A guest signs in before paying.
 		app.buttons["Order, sign in"].tap()
 		XCTAssertTrue(app.staticTexts["Sign in to order"].waitForExistence(timeout: 5))
+		try auditAccessibility(app, hasTextOutOfReach: true)
 		fillContact(app)
 		app.buttons["Continue"].tap()
 
@@ -62,6 +63,8 @@ final class RestaurantUITests: XCTestCase {
 		let rate = app.buttons["Rate your order"]
 		XCTAssertTrue(rate.waitForExistence(timeout: 10), "The order reaches the counter in a few seconds")
 		try auditAccessibility(app)
+		try auditSheet(openedBy: app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "View the receipt")).firstMatch, in: app)
+		try auditSheet(openedBy: app.buttons["Get help with this order"], in: app)
 		rate.tap()
 
 		let fifthLemon = app.buttons["5 out of 5 lemons"]
@@ -74,6 +77,26 @@ final class RestaurantUITests: XCTestCase {
 
 		XCTAssertTrue(app.staticTexts["Enjoy your meal, and thanks for your rating!"].waitForExistence(timeout: 5))
 		XCTAssertFalse(app.buttons["Rate your order"].exists)
+	}
+
+	/// The empty order and every screen of the profile pass the audit.
+	func testProfileScreensPassTheAudit() throws {
+		let app = launch()
+		signUp(app)
+		let orderTab = app.tabBars.buttons["Order"]
+		XCTAssertTrue(orderTab.waitForExistence(timeout: 10))
+		orderTab.tap()
+		XCTAssertTrue(app.staticTexts["Your order is empty"].waitForExistence(timeout: 5))
+		try auditAccessibility(app)
+
+		app.tabBars.buttons["Profile"].tap()
+		for row in ["jane@example.com", "Payment methods", "Order history", "About Little Lemon"] {
+			let button = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", row)).firstMatch
+			XCTAssertTrue(button.waitForExistence(timeout: 5), row)
+			button.tap()
+			try auditAccessibility(app)
+			app.navigationBars.buttons.firstMatch.tap()
+		}
 	}
 
 	/// Delivery can't be paid until there's an address, which is added from
@@ -234,12 +257,24 @@ final class RestaurantUITests: XCTestCase {
 		return XCTWaiter.wait(for: [focused], timeout: timeout) == .completed
 	}
 
+	/// Opens a sheet of the tracking screen, audits it and closes it.
+	private func auditSheet(openedBy button: XCUIElement, in app: XCUIApplication) throws {
+		reveal(button, in: app)
+		button.tap()
+		let done = app.buttons["Done"]
+		XCTAssertTrue(done.waitForExistence(timeout: 5))
+		try auditAccessibility(app, hasTextOutOfReach: true)
+		done.tap()
+		XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+	}
+
 	private func addBruschettaAndOpenTheCart(_ app: XCUIApplication) throws {
 		let dish = app.buttons["Bruschetta, $10.00"]
 		XCTAssertTrue(dish.waitForExistence(timeout: 10))
 		dish.tap()
 		let add = addButton(app)
 		XCTAssertTrue(add.waitForExistence(timeout: 5))
+		try auditAccessibility(app)
 		add.tap()
 		app.tabBars.buttons["Order"].tap()
 		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
@@ -264,11 +299,12 @@ final class RestaurantUITests: XCTestCase {
 		app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
 	}
 
-	/// Runs a full accessibility audit, ignoring four known false positives.
+	/// Runs a full accessibility audit, ignoring four known false positives
+	/// and, with `hasTextOutOfReach`, text kept from VoiceOver on purpose.
 	/// Every other finding, on every element, still fails the test.
 	/// - The human-readable heuristic (`sufficientElementDescription`) flags an
-	///   email address because it has no spaces and an "@", yet the email is
-	///   legitimate, correctly labelled content.
+	///   email address, and a price alone such as "$10.00", because they hold
+	///   no word, yet VoiceOver reads both well.
 	/// - The Dynamic Type and clipped-text checks read UIKit's
 	///   `adjustsFontForContentSizeCategory`, which SwiftUI leaves off for a
 	///   custom font even when it's tied to a text style, as every font here
@@ -291,7 +327,7 @@ final class RestaurantUITests: XCTestCase {
 	///   element that can't be hit, or that overlaps the pill or the fade
 	///   above it, is ignored; the
 	///   same text is audited where it's visible.
-	private func auditAccessibility(_ app: XCUIApplication) throws {
+	private func auditAccessibility(_ app: XCUIApplication, hasTextOutOfReach: Bool = false) throws {
 		// Let pushes and springs finish: text caught mid-fade measures faint.
 		_ = XCTWaiter.wait(for: [XCTestExpectation(description: "Animations settle")], timeout: 1)
 		// Each bar's frame, raised by the fade the app draws above it
@@ -302,6 +338,8 @@ final class RestaurantUITests: XCTestCase {
 		let tabBars = app.tabBars.allElementsBoundByIndex.filter(\.exists).map {
 			CGRect(x: 0, y: $0.frame.minY, width: app.frame.width, height: app.frame.maxY - $0.frame.minY)
 		}
+		// A bar's own text and buttons are on screen, and still measured.
+		let barContents = actionBars.map { $0.insetBy(dx: -1, dy: -1) }
 		let floatingBars = (actionBars + tabBars).map {
 			$0.insetBy(dx: 0, dy: -40).offsetBy(dx: 0, dy: 8)
 		}
@@ -310,8 +348,14 @@ final class RestaurantUITests: XCTestCase {
 		// the element queries and screenshots of every contrast finding ran
 		// past it.
 		try app.performAccessibilityAudit { issue in
+			// Text VoiceOver is kept from on purpose: the small
+			// "Mediterranean · Chicago" over the menu's photo, and the screen
+			// behind a sheet that covers half of it. The audit gives no
+			// element for either.
+			if issue.auditType == .elementDetection { return hasTextOutOfReach && issue.element == nil }
 			if issue.auditType == .sufficientElementDescription {
-				return issue.element?.label.contains("@") ?? false
+				guard let label = issue.element?.label else { return false }
+				return label.contains("@") || label.wholeMatch(of: /\$[\d.,]+/) != nil
 			}
 			if [.dynamicType, .textClipped].contains(issue.auditType) {
 				// Only text can carry this false positive; anything else still fails.
@@ -327,7 +371,8 @@ final class RestaurantUITests: XCTestCase {
 			// on screen twice ("2 dishes" under two courses), so the one it
 			// means may be any of them.
 			let isOutOfSight = { (candidate: XCUIElement) in
-				!candidate.isHittable || floatingBars.contains { $0.intersects(candidate.frame) }
+				!candidate.isHittable || (floatingBars.contains { $0.intersects(candidate.frame) }
+					&& !barContents.contains { $0.contains(candidate.frame) })
 			}
 			if isOutOfSight(element) { return true }
 			let sameLabel = app.descendants(matching: element.elementType)
