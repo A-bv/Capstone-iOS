@@ -93,6 +93,19 @@ final class OrderTracker {
 		activityPresenter?.end(orders[index])
 	}
 
+	/// Stops the clock while the person decides whether to cancel.
+	func hold(_ id: PlacedOrder.ID) {
+		guard canCancel(id) else { return }
+		timers[id]?.cancel()
+		timers[id] = nil
+	}
+
+	/// Starts it again if the order still waits for the kitchen.
+	func resume(_ id: PlacedOrder.ID) {
+		guard canCancel(id) else { return }
+		scheduleNextStep(for: id)
+	}
+
 	/// Forgets every order, when the account is deleted.
 	func removeAll() {
 		timers.values.forEach { $0.cancel() }

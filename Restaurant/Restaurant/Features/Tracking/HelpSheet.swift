@@ -62,5 +62,8 @@ struct HelpSheet: View {
 			}
 		}
 		.presentationDetents([.medium, .large])
+		// No rush to decide: the kitchen waits while the sheet is open.
+		.onAppear { tracker.hold(order.id) }
+		.onDisappear { tracker.resume(order.id) }
 	}
 }

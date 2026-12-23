@@ -231,6 +231,18 @@ struct CheckoutTests {
 		#expect(tracker.activeOrder == nil)
 	}
 
+	@Test func theKitchenWaitsWhileSomeoneDecidesWhetherToCancel() async throws {
+		let tracker = OrderTracker(defaults: defaults, stepDuration: .milliseconds(50))
+		let order = place(on: tracker)
+		tracker.hold(order.id)
+		try await Task.sleep(for: .milliseconds(200))
+		#expect(tracker.canCancel(order.id))
+
+		tracker.resume(order.id)
+		for _ in 0..<100 where tracker.canCancel(order.id) { try await Task.sleep(for: .milliseconds(50)) }
+		#expect(!tracker.canCancel(order.id), "Once closed, the order moves on")
+	}
+
 	@Test func anOrderCanBeCancelledOnlyBeforeTheKitchenStarts() {
 		let tracker = makeTracker()
 		let order = place(on: tracker)
