@@ -10,6 +10,7 @@ struct DishAddBar: View {
 	let onAdded: () -> Void
 
 	@Environment(OrderStore.self) private var order
+	@Environment(Router.self) private var router
 	@State private var quantity = 1
 	@State private var addedCount = 0
 
@@ -38,6 +39,9 @@ struct DishAddBar: View {
 
 			Button {
 				order.add(dish, quantity: quantity, extras: extras)
+				// The last order's confirmation has no way back: this one
+				// starts on the cart.
+				if case .confirmation = router[.order].last { router[.order] = [] }
 				addedCount += 1
 				onAdded()
 			} label: {
