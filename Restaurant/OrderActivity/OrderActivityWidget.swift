@@ -35,7 +35,7 @@ struct OrderActivityWidget: Widget {
 							.font(.eyebrow)
 							.textCase(.uppercase)
 							.foregroundStyle(.white.opacity(0.7))
-						Text(context.state.estimatedArrival, format: .dateTime.hour().minute())
+						Text(context.state.shownTime(isDelivery: context.attributes.isDelivery), format: .dateTime.hour().minute())
 							.font(.dishName)
 							.foregroundStyle(Color.lemon)
 					}
@@ -53,10 +53,11 @@ struct OrderActivityWidget: Widget {
 					.frame(height: 18)
 					.accessibilityLabel(Text(verbatim: "Little Lemon"))
 			} compactTrailing: {
-				Text(context.state.estimatedArrival, format: .dateTime.hour().minute())
+				Text(context.state.shownTime(isDelivery: context.attributes.isDelivery), format: .dateTime.hour().minute())
 					.font(.system(.subheadline, design: .rounded, weight: .semibold))
 					.foregroundStyle(Color.lemon)
 					.monospacedDigit()
+					.accessibilityLabel(context.state.spokenTime(isDelivery: context.attributes.isDelivery))
 			} minimal: {
 				Image("LemonMark")
 					.resizable()
@@ -94,8 +95,8 @@ private struct LockScreenView: View {
 						Text(state.step == 3 ? (order.isDelivery ? "Delivered" : "Picked up") : (order.isDelivery ? "Arriving" : "Ready"))
 							.font(.eyebrow)
 							.textCase(.uppercase)
-							.foregroundStyle(.white.opacity(0.7))
-						Text(state.step == 3 ? state.stepDate : state.estimatedArrival, format: .dateTime.hour().minute())
+							.foregroundStyle(.white.opacity(0.8))
+						Text(state.shownTime(isDelivery: order.isDelivery), format: .dateTime.hour().minute())
 							.font(.sectionTitle)
 							.foregroundStyle(Color.lemon)
 					}
@@ -178,6 +179,20 @@ extension OrderActivityAttributes.ContentState {
 		case 2: return isDelivery ? String(localized: "\(dishes) left the kitchen at \(time).") : String(localized: "Waiting for you at the counter since \(time).")
 		default: return String(localized: "Enjoy your meal!")
 		}
+	}
+
+	/// When the step was reached once the order is there or at the counter,
+	/// else the estimate.
+	func shownTime(isDelivery: Bool) -> Date {
+		step == 3 || (step == 2 && !isDelivery) ? stepDate : estimatedArrival
+	}
+
+	/// The time alone in the Dynamic Island, in words for VoiceOver.
+	func spokenTime(isDelivery: Bool) -> Text {
+		let time = estimatedArrival.formatted(.dateTime.hour().minute())
+		if isDelivery { return Text("Arriving around \(time)") }
+		if step == 2 { return Text(verbatim: sentence(dishes: "", isDelivery: false)) }
+		return Text("Ready to collect around \(time)")
 	}
 
 	static func shortTitle(of step: Int, isDelivery: Bool) -> String {

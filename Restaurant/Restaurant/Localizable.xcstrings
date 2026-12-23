@@ -2251,6 +2251,16 @@
         }
       }
     },
+    "Ready since" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prête depuis"
+          }
+        }
+      }
+    },
     "Ready to collect" : {
       "localizations" : {
         "fr" : {

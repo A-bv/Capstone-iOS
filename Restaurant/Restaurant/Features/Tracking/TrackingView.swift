@@ -138,9 +138,11 @@ private struct StatusCard: View {
 					.font(.body17)
 					.foregroundStyle(Color.white.opacity(0.9))
 			} else {
-				Text(order.fulfillment == .delivery ? "Arriving around" : "Ready around")
-					.eyebrowStyle(Color.white.opacity(0.75))
-				time(order.estimatedArrival)
+				// Waiting at the counter: when it got there, not the estimate.
+				let readyAt = order.readySince
+				Text(readyAt != nil ? "Ready since" : order.fulfillment == .delivery ? "Arriving around" : "Ready around")
+					.eyebrowStyle(Color.white.opacity(0.9))
+				time(readyAt ?? order.estimatedArrival)
 				Text(sentence)
 					.font(.body17)
 					.foregroundStyle(Color.white.opacity(0.9))

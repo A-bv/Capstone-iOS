@@ -66,6 +66,11 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 		placedAt.addingTimeInterval(fulfillment == .delivery ? Estimate.delivery : Estimate.pickup)
 	}
 
+	/// When a pickup got to the counter, while it waits there.
+	var readySince: Date? {
+		fulfillment == .pickup && status == .onTheWay ? date(of: .onTheWay) : nil
+	}
+
 	var isFinished: Bool { status == .delivered || isCancelled }
 
 	/// "Bruschetta and Pasta", for the Live Activity and the receipts list.

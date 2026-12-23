@@ -263,7 +263,7 @@ struct MenuView: View {
 	private func activeOrderPill(_ active: PlacedOrder) -> some View {
 		OrderPill(
 			caption: Text(verbatim: active.status.title(for: active.fulfillment)),
-			amount: String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))"),
+			amount: active.readySince?.formatted(.dateTime.hour().minute()) ?? String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))"),
 			actionWidth: 140
 		) {
 			NavigationLink(value: Route.tracking(active.id)) {
