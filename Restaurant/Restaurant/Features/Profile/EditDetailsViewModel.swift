@@ -26,7 +26,7 @@ final class EditDetailsViewModel {
 	}
 
 	private var edited: Account {
-		Account(name: name.trimmed, email: email.trimmed, phone: phone.trimmed)
+		Account(name: name.trimmed, email: email.trimmed, phone: phone.trimmed, appleUserID: saved?.appleUserID)
 	}
 
 	var isDirty: Bool { edited != saved }

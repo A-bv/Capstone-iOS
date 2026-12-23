@@ -62,6 +62,18 @@ struct ProfileTests {
 		#expect(form.canSave, "A phone can be removed")
 	}
 
+	@Test func anAppleAccountKeepsItsAppleIDWhenEdited() {
+		let accounts = AccountStore(defaults: defaults)
+		var apple = jane
+		apple.appleUserID = "apple-1"
+		let form = EditDetailsViewModel(account: apple)
+		#expect(!form.isDirty, "Nothing to save on opening")
+
+		form.name = "Jane Doe"
+		form.save(to: accounts)
+		#expect(accounts.account?.appleUserID == "apple-1")
+	}
+
 	// MARK: - Orders
 
 	@Test func orderingAgainAddsEveryDishOnTopOfTheCart() {
