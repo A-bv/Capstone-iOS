@@ -213,7 +213,7 @@ final class RestaurantUITests: XCTestCase {
 		let add = addButton(app)
 		reveal(add, in: app)
 		add.tap()
-		app.tabBars.buttons["Order"].tap()
+		openTheCart(app)
 
 		let pickup = element(app, labelled: "Pickup")
 		reveal(pickup, in: app)
@@ -303,9 +303,15 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(add.waitForExistence(timeout: 5))
 		try auditAccessibility(app)
 		add.tap()
-		app.tabBars.buttons["Order"].tap()
+		openTheCart(app)
 		XCTAssertTrue(app.staticTexts["Your order"].waitForExistence(timeout: 5))
 		try auditAccessibility(app)
+	}
+
+	/// From a dish's page that is closing: the tab bar can't be tapped before.
+	private func openTheCart(_ app: XCUIApplication) {
+		XCTAssertTrue(addButton(app).waitForNonExistence(timeout: 5))
+		app.tabBars.buttons["Order"].tap()
 	}
 
 	/// The dish page's Add button, which reads its price: "Add to order, $10.00".
