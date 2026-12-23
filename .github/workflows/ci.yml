@@ -17,8 +17,8 @@ concurrency:
 jobs:
   test:
     name: Build and test
-    # Liquid Glass, the scroll edge effect and MapKit's reverse geocoding need
-    # the iOS 26 SDK, which ships with Xcode 26.
+    # Liquid Glass and the scroll edge effect need the iOS 26 SDK, which ships
+    # with Xcode 26.
     runs-on: macos-26
     timeout-minutes: 45
     steps:
