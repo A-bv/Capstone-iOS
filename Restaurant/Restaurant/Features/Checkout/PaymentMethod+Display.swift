@@ -10,6 +10,14 @@ extension PaymentMethod {
 		}
 	}
 
+	/// The title as said to Voice Control: "Tap Visa".
+	var shortTitle: String {
+		switch self {
+		case .applePay: title
+		case .card: "Visa"
+		}
+	}
+
 	/// The title as VoiceOver says it, rather than four times "bullet".
 	var spokenTitle: String {
 		switch self {
@@ -75,6 +83,7 @@ struct PaymentMethodRow: View {
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())
 		.accessibilityElement(children: .combine)
+		.accessibilityInputLabels([Text(verbatim: method.shortTitle), Text(verbatim: method.title)])
 		.accessibilityAddTraits(isOnlyChoice ? [] : isSelected ? [.isSelected, .isButton] : .isButton)
 	}
 }

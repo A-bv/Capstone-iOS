@@ -31,6 +31,8 @@ struct DishCard: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityLabel(label(quantity: quantity))
+			// Voice Control takes the dish's name, without the price.
+			.accessibilityInputLabels([Text(verbatim: dish.title), label(quantity: quantity)])
 		}
 		.frame(maxWidth: .infinity, minHeight: layout == .wide ? 228 : 216)
 		.overlay(alignment: .topTrailing) {

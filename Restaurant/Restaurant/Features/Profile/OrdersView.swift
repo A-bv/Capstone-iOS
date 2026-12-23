@@ -84,6 +84,7 @@ private struct OrderCard: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityElement(children: .combine)
+			.accessibilityInputLabels([Text(verbatim: order.dishSummary)])
 
 			Button(action: onReorder) {
 				Label("Order again", systemImage: "arrow.clockwise")

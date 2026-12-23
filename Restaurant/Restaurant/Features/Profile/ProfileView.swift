@@ -132,6 +132,7 @@ struct ProfileView: View {
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())
 		.accessibilityElement(children: .combine)
+		.accessibilityInputLabels([Text(verbatim: accounts.account?.name ?? ""), Text("Personal details")])
 	}
 
 	/// The email, and how many addresses are saved once there are any.

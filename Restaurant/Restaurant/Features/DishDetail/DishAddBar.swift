@@ -64,6 +64,8 @@ struct DishAddBar: View {
 			}
 			.buttonStyle(.primary)
 			.accessibilityLabel(Text("Add to order, \(Money.format(total))"))
+			// Voice Control takes the word on the button, without the price.
+			.accessibilityInputLabels([Text("Add"), Text("Add to order, \(Money.format(total))")])
 			.floatingBar()
 		}
 		.padding(Spacing.small)

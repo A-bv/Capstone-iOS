@@ -59,6 +59,8 @@ struct RowLabel: View {
 		}
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())
+		// Voice Control takes the row's title, without the line under it.
+		.accessibilityInputLabels([Text(title)])
 	}
 }
 

@@ -117,6 +117,7 @@ struct LabeledField<Field: View>: View {
 				// than after it. A value would hide what was typed. The help
 				// isn't repeated here: it's read right after the field.
 				.accessibilityLabel(spokenTitle)
+				.accessibilityInputLabels([Text(title)])
 				.foregroundStyle(Color.ink)
 				// Verbatim: as a localized key, SwiftUI would turn an email
 				// address into a blue link.

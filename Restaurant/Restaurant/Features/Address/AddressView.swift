@@ -121,6 +121,7 @@ struct AddressRow: View {
 				Button(action: onSelect) {
 					Text(verbatim: [address.summary, address.locality, address.instructions].filter { !$0.isEmpty }.joined(separator: ", "))
 				}
+				.accessibilityInputLabels([Text(verbatim: address.summary)])
 				.accessibilityAddTraits(isSelected && showsRadio ? .isSelected : [])
 				Button("Delete \(address.summary)") { isConfirmingDelete = true }
 			}

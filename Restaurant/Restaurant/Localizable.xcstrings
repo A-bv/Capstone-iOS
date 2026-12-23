@@ -178,6 +178,16 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
     "Add %@ to your order" : {
       "localizations" : {
         "fr" : {
@@ -2147,6 +2157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Panna cotta veut dire crème cuite. Elle vient du Piémont, dans le nord de l’Italie."
+          }
+        }
+      }
+    },
+    "Pay" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer"
           }
         }
       }

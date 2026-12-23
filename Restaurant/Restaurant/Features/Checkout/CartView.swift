@@ -151,6 +151,7 @@ struct CartView: View {
 				.foregroundStyle(Color.ink)
 				.focused($isNoteFocused)
 				.accessibilityLabel(order.kitchenNote.isEmpty ? Text("Note for the kitchen: allergies, no onions…") : Text("Note for the kitchen"))
+				.accessibilityInputLabels([Text("Note for the kitchen")])
 				.frame(maxWidth: .infinity, alignment: .leading)
 				.fieldPlaceholder("Note for the kitchen: allergies, no onions…", isShown: order.kitchenNote.isEmpty)
 				.font(.body17)
@@ -318,6 +319,7 @@ struct CartView: View {
 				} else {
 					Button("Pay \(Money.format(order.pricing.total))", action: startPayment)
 						.buttonStyle(.primary)
+						.accessibilityInputLabels([Text("Pay"), Text("Pay \(Money.format(order.pricing.total))")])
 				}
 			}
 		}
@@ -383,6 +385,7 @@ private struct DetailRow: View {
 		.padding(Spacing.medium)
 		.contentShape(Rectangle())
 		.accessibilityElement(children: .combine)
+		.accessibilityInputLabels([title])
 	}
 }
 
@@ -500,6 +503,7 @@ private struct ExtraOptionRow: View {
 		}
 		.buttonStyle(.plain)
 		.accessibilityElement(children: .combine)
+		.accessibilityInputLabels([Text(verbatim: extra.name)])
 		.accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
 	}
 }
