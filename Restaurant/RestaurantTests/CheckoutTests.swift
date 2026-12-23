@@ -259,6 +259,15 @@ struct CheckoutTests {
 		#expect(cancelled.news(since: confirmed) == String(localized: "Order cancelled"))
 	}
 
+	@Test func progressSaysTheStepTheOrderIsAt() {
+		var order = PlacedOrder(number: 1, lines: [], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card, placedAt: .now)
+		for step in 1...4 {
+			let state = step == 4 ? String(localized: "Completed") : String(localized: "In progress")
+			#expect(order.progress == "\(String(localized: "Step \(step) of \(4)")), \(order.status.title(for: .pickup)), \(state)")
+			order.advance(at: .now)
+		}
+	}
+
 	@Test func anOrderCanBeCancelledOnlyBeforeTheKitchenStarts() {
 		let tracker = makeTracker()
 		let order = place(on: tracker)

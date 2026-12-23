@@ -89,6 +89,17 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 		isCancelled = true
 	}
 
+	/// How far along the order is, in one sentence: "Step 3 of 4, On the way,
+	/// In progress".
+	var progress: String {
+		if isCancelled { return String(localized: "Order cancelled") }
+		return [
+			String(localized: "Step \(status.rawValue + 1) of \(OrderStatus.allCases.count)"),
+			status.title(for: fulfillment),
+			isFinished ? String(localized: "Completed") : String(localized: "In progress"),
+		].joined(separator: ", ")
+	}
+
 	/// What to tell someone who last knew the order as `before`, if anything.
 	func news(since before: PlacedOrder) -> String? {
 		if isCancelled != before.isCancelled { return String(localized: "Order cancelled") }

@@ -215,6 +215,17 @@ private struct Timeline: View {
 				)
 			}
 		}
+		// VoiceOver's section opens on where the order is, not on its first
+		// step, then goes through the four. Over the dots, hidden on their own.
+		.overlay(alignment: .leading) {
+			Color.clear
+				.frame(width: 24)
+				.accessibilityElement()
+				.accessibilityLabel(Text(verbatim: order.progress))
+				.accessibilityAddTraits(.isStaticText)
+				.accessibilitySortPriority(1)
+				.allowsHitTesting(false)
+		}
 		.padding(Spacing.large)
 		.background(Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))
 		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
