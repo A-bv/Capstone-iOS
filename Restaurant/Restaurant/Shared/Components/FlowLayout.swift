@@ -18,12 +18,18 @@ struct FlowLayout: Layout {
 		for row in rows(for: subviews, width: bounds.width) {
 			var x = bounds.minX
 			for index in row.indices {
-				let size = subviews[index].sizeThatFits(.unspecified)
+				let size = size(of: subviews[index], within: bounds.width)
 				subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
 				x += size.width + spacing
 			}
 			y += row.height + spacing
 		}
+	}
+
+	/// A chip's own size, or the row's width if it's wider: its text wraps.
+	private func size(of subview: LayoutSubview, within width: CGFloat) -> CGSize {
+		let ideal = subview.sizeThatFits(.unspecified)
+		return ideal.width > width ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
 	}
 
 	private struct Row {
@@ -36,7 +42,7 @@ struct FlowLayout: Layout {
 		var rows: [Row] = []
 		var current = Row()
 		for index in subviews.indices {
-			let size = subviews[index].sizeThatFits(.unspecified)
+			let size = size(of: subviews[index], within: width)
 			let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
 			if needed > width, !current.indices.isEmpty {
 				rows.append(current)

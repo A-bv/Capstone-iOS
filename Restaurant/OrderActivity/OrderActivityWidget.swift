@@ -76,8 +76,13 @@ private struct LockScreenView: View {
 	let order: OrderActivityAttributes
 	let state: OrderActivityAttributes.ContentState
 
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	/// iOS cuts the activity at 160 points: larger text leaves out the step
+	/// names, which the headline already gives.
+	private var isRoomy: Bool { dynamicTypeSize <= .large }
+
 	var body: some View {
-		VStack(alignment: .leading, spacing: 12) {
+		VStack(alignment: .leading, spacing: isRoomy ? 12 : 6) {
 			HStack(alignment: .center) {
 				HStack(spacing: 6) {
 					Image("LemonMark")
@@ -114,10 +119,11 @@ private struct LockScreenView: View {
 			}
 
 			if !state.isCancelled {
-				StepBar(state: state, isDelivery: order.isDelivery, showsLabels: true)
+				StepBar(state: state, isDelivery: order.isDelivery, showsLabels: isRoomy)
 			}
 		}
 		.padding(16)
+		.dynamicTypeSize(...DynamicTypeSize.xxLarge)
 	}
 }
 

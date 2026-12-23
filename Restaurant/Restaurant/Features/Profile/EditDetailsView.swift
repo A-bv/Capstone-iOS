@@ -142,13 +142,21 @@ struct EditDetailsView: View {
 	}
 
 	private var legalLinks: some View {
-		HStack(spacing: Spacing.xSmall) {
-			NavigationLink("Privacy Policy", value: Route.legal(.privacy))
-			Text(verbatim: "·").accessibilityHidden(true)
-			NavigationLink("Terms of Sale", value: Route.legal(.terms))
+		AdaptiveRow(spacing: Spacing.xSmall, stackedSpacing: 0) { isStacked in
+			legalLink("Privacy Policy", .privacy)
+			if !isStacked { Text(verbatim: "·").accessibilityHidden(true) }
+			legalLink("Terms of Sale", .terms)
 		}
 		.font(.secondaryBold)
 		.foregroundStyle(Color.brandText)
 		.frame(maxWidth: .infinity)
+	}
+
+	private func legalLink(_ title: LocalizedStringKey, _ page: LegalPage) -> some View {
+		NavigationLink(value: Route.legal(page)) {
+			Text(title)
+				.frame(minHeight: Metrics.minimumTapTarget)
+				.contentShape(Rectangle())
+		}
 	}
 }

@@ -4,6 +4,7 @@ import SwiftUI
 /// history, the restaurant, and logging out. A guest sees a way to sign in
 /// instead of the account.
 struct ProfileView: View {
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
 	@Environment(AddressBook.self) private var addresses
@@ -107,17 +108,19 @@ struct ProfileView: View {
 
 	private var identity: some View {
 		HStack(spacing: Spacing.medium) {
-			Avatar(initials: accounts.account?.initials, size: 52)
-			VStack(alignment: .leading, spacing: 2) {
-				Text(verbatim: accounts.account?.name ?? "")
-					.font(.body17Semibold)
-					.foregroundStyle(Color.ink)
-					.lineLimit(2)
-				detailsSummary
-					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
+			AdaptiveRow(stacksFrom: .accessibility4, spacing: Spacing.medium, stackedSpacing: Spacing.small) { _ in
+				Avatar(initials: accounts.account?.initials, size: 52)
+				VStack(alignment: .leading, spacing: 2) {
+					Text(verbatim: accounts.account?.name ?? "")
+						.font(.body17Semibold)
+						.foregroundStyle(Color.ink)
+						.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+					detailsSummary
+						.font(.secondary)
+						.foregroundStyle(Color.inkSecondary)
+				}
+				.frame(maxWidth: .infinity, alignment: .leading)
 			}
-			.frame(maxWidth: .infinity, alignment: .leading)
 			DisclosureChevron()
 		}
 		.padding(Spacing.medium)

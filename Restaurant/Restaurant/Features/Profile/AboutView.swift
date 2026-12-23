@@ -25,16 +25,17 @@ struct AboutView: View {
 					SectionCaption("Hours")
 					VStack(spacing: Spacing.medium) {
 						ForEach(hours, id: \.time) { entry in
-							HStack {
+							AdaptiveRow { isStacked in
 								Text(entry.days)
 									.font(.body17)
 									.foregroundStyle(Color.ink)
-								Spacer()
+								if !isStacked { Spacer() }
 								Text(verbatim: entry.time)
 									.font(.body17Semibold)
 									.monospacedDigit()
 									.foregroundStyle(Color.ink)
 							}
+							.frame(maxWidth: .infinity, alignment: .leading)
 							.accessibilityElement(children: .combine)
 						}
 					}

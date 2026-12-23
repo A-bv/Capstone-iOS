@@ -53,11 +53,13 @@ private struct OrderCard: View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			NavigationLink(value: Route.tracking(order.id)) {
 				VStack(alignment: .leading, spacing: Spacing.xSmall) {
-					HStack {
+					AdaptiveRow(stackedSpacing: Spacing.xSmall) { isStacked in
 						Text(order.placedAt, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
 							.font(.secondary)
 							.foregroundStyle(Color.inkSecondary)
-						Spacer()
+							// In full: the short "Mar." of Tuesday is heard as March in French.
+							.accessibilityLabel(Text(order.placedAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute()))
+						if !isStacked { Spacer() }
 						StatusChip(order: order)
 					}
 					Text(verbatim: order.dishSummary)
@@ -83,6 +85,8 @@ private struct OrderCard: View {
 				Label("Order again", systemImage: "arrow.clockwise")
 			}
 			.buttonStyle(.surface)
+			// Beyond, its one long word in French breaks in the middle.
+			.dynamicTypeSize(...DynamicTypeSize.accessibility3)
 			.accessibilityLabel(Text("Order \(order.dishSummary) again"))
 		}
 		.padding(Spacing.large)

@@ -39,18 +39,20 @@ struct RowLabel: View {
 
 	var body: some View {
 		HStack(spacing: Spacing.medium) {
-			IconTile(systemName: systemImage, tint: tint, symbolColor: symbolColor)
-			VStack(alignment: .leading, spacing: 2) {
-				Text(title)
-					.font(.body17Semibold)
-					.foregroundStyle(Color.ink)
-				if let subtitle {
-					Text(subtitle)
-						.font(.secondary)
-						.foregroundStyle(Color.inkSecondary)
+			AdaptiveRow(stacksFrom: .accessibility4, spacing: Spacing.medium, stackedSpacing: Spacing.small) { _ in
+				IconTile(systemName: systemImage, tint: tint, symbolColor: symbolColor)
+				VStack(alignment: .leading, spacing: 2) {
+					Text(title)
+						.font(.body17Semibold)
+						.foregroundStyle(Color.ink)
+					if let subtitle {
+						Text(subtitle)
+							.font(.secondary)
+							.foregroundStyle(Color.inkSecondary)
+					}
 				}
+				.frame(maxWidth: .infinity, alignment: .leading)
 			}
-			.frame(maxWidth: .infinity, alignment: .leading)
 			if showsChevron {
 				DisclosureChevron()
 			}
@@ -117,18 +119,19 @@ struct MenuLine<Leading: View, Trailing: View>: View {
 		// either side is centred on them, and stays its own VoiceOver element.
 		HStack(spacing: Spacing.medium) {
 			leading
-			HStack(alignment: .lastTextBaseline, spacing: Spacing.medium) {
+			AdaptiveRow(alignment: .lastTextBaseline, spacing: Spacing.medium) { isStacked in
 				Text(title)
 					.font(titleFont)
 					.foregroundStyle(Color.ink)
 					.layoutPriority(1)
-				DottedLeader()
+				if !isStacked { DottedLeader() }
 				Text(price)
 					.font(.body17Bold)
 					.monospacedDigit()
 					.foregroundStyle(Color.ink)
 					.layoutPriority(1)
 			}
+			.frame(maxWidth: .infinity, alignment: .leading)
 			.accessibilityElement(children: .combine)
 			trailing
 		}

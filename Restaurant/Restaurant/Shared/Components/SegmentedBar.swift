@@ -27,8 +27,15 @@ struct SegmentedBar<ID: Hashable>: View {
 		// scrolls sideways, so no title is shrunk or cut.
 		Group {
 			if dynamicTypeSize.isAccessibilitySize {
-				ScrollView(.horizontal, showsIndicators: false) {
-					row(equalWidths: false)
+				ScrollViewReader { proxy in
+					ScrollView(.horizontal, showsIndicators: false) {
+						row(equalWidths: false)
+					}
+					// The chosen title stays in view.
+					.onAppear { proxy.scrollTo(selection, anchor: .center) }
+					.onChange(of: selection) { _, id in
+						withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id, anchor: .center) }
+					}
 				}
 				// Lets UI tests tell a title scrolled aside from one cut off.
 				.accessibilityIdentifier("sidewaysBar")

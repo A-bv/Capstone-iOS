@@ -12,6 +12,10 @@ struct CartView: View {
 	@Environment(AddressBook.self) private var addresses
 	@Environment(Router.self) private var router
 
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+
 	@State private var isTitleInBar = false
 	@State private var isSigningIn = false
 	@State private var isAddingAddress = false
@@ -184,7 +188,11 @@ struct CartView: View {
 	private var tipSection: some View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Tip for your courier")
-			HStack(spacing: Spacing.small) {
+			// Two by two at accessibility text sizes, so no amount breaks.
+			LazyVGrid(
+				columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.small), count: dynamicTypeSize.isAccessibilitySize ? 2 : 4),
+				spacing: Spacing.small
+			) {
 				ForEach(TipChoice.allCases) { choice in
 					TipChip(
 						choice: choice,
@@ -485,6 +493,9 @@ private struct TipChip: View {
 						.monospacedDigit()
 				}
 			}
+			.lineLimit(1)
+			.minimumScaleFactor(0.7)
+			.padding(.horizontal, Spacing.xSmall)
 			.foregroundStyle(isSelected ? Color.white : Color.ink)
 			.frame(maxWidth: .infinity, minHeight: 60)
 			.background(isSelected ? Color.brand : Color.surface, in: RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous))

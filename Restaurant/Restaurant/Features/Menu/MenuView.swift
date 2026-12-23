@@ -95,13 +95,16 @@ struct MenuView: View {
 		.modifier(TopEdgeEffect(isHidden: isHeroUnderBar))
 		.toolbar { toolbar }
 		.safeAreaInset(edge: .bottom) {
-			if let active = tracker.activeOrder {
+			// Out of the way while searching: with the keyboard up it covers
+			// the results.
+			if let active = tracker.activeOrder, !isSearching {
 				activeOrderPill(active)
 					.bottomBarBackdrop()
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}
 		.animation(reduceMotion ? nil : .snappy, value: tracker.activeOrder?.id)
+		.animation(reduceMotion ? nil : .snappy, value: isSearching)
 		.onAppear { viewModel.getMenuData() }
 		.onDisappear { viewModel.cancelLoading() }
 	}
@@ -299,6 +302,9 @@ struct Avatar: View {
 				Text(verbatim: initials)
 					.font(size > 60 ? .sectionTitle : .secondaryBold)
 					.foregroundStyle(Color.lemon)
+					.lineLimit(1)
+					.minimumScaleFactor(0.3)
+					.padding(.horizontal, Spacing.small)
 			} else {
 				Image(systemName: "person.fill")
 					.font(.system(size: size * 0.45, weight: .semibold))

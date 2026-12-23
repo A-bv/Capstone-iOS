@@ -233,11 +233,11 @@ private struct TimelineRow: View {
 			}
 			.frame(width: 24)
 
-			HStack(alignment: .firstTextBaseline) {
+			AdaptiveRow(alignment: .firstTextBaseline) { isStacked in
 				Text(verbatim: title)
 					.font(state == .upcoming ? .body17 : .body17Semibold)
 					.foregroundStyle(state == .upcoming ? Color.inkSecondary : Color.ink)
-				Spacer()
+				if !isStacked { Spacer() }
 				if let time, state != .upcoming {
 					Text(time, format: .dateTime.hour().minute())
 						.font(.secondary)
@@ -245,6 +245,7 @@ private struct TimelineRow: View {
 						.foregroundStyle(Color.inkSecondary)
 				}
 			}
+			.frame(maxWidth: .infinity, alignment: .leading)
 			.padding(.bottom, isLast ? 0 : Spacing.large)
 		}
 		.accessibilityElement(children: .combine)

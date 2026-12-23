@@ -129,6 +129,7 @@ struct RateView: View {
 						if isOn { highlights.remove(highlight) } else { highlights.insert(highlight) }
 					} label: {
 						Text(verbatim: highlight.title)
+							.multilineTextAlignment(.leading)
 							.font(.body17Semibold)
 							.foregroundStyle(isOn ? Color.white : Color.ink)
 							.padding(.horizontal, Spacing.large)
