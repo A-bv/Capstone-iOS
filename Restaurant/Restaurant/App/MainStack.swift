@@ -9,6 +9,7 @@ struct MainStack: View {
 	@Environment(Router.self) private var router
 	@Environment(OrderStore.self) private var order
 	@Environment(OrderTracker.self) private var tracker
+	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 	@State private var menu: MenuViewModel
 
 	init(menu: MenuViewModel) {
@@ -51,6 +52,22 @@ struct MainStack: View {
 				.tag(AppTab.profile)
 		}
 		.sensoryFeedback(.selection, trigger: router.tab)
+		.background {
+			if isVoiceOverOn { VoiceOverTabBar(router: router, order: order) }
+		}
+		// A screen that opens says its title. So does the page of a tab just
+		// opened, once it shows; a page gone back to is only announced, so
+		// VoiceOver keeps its place in it.
+		.onChange(of: Place(tab: router.tab, path: router.path)) { old, new in
+			if new.tab != old.tab {
+				Task {
+					try? await Task.sleep(for: .milliseconds(700))
+					router.goToTitle()
+				}
+			} else if new.path.count < old.path.count {
+				VoiceOver.announce(String(localized: "You are on the page \(router.pageTitle)."), after: .seconds(1))
+			}
+		}
 		// The steps move on by themselves, whatever screen VoiceOver is on.
 		.onChange(of: tracker.orders) { old, new in
 			for order in new {
@@ -61,6 +78,11 @@ struct MainStack: View {
 		.fullScreenCover(item: $router.presentedDish) { dish in
 			NavigationStack { DishDetailView(dish: dish) }
 		}
+	}
+
+	private struct Place: Equatable {
+		let tab: AppTab
+		let path: [Route]
 	}
 
 	private func stack(_ tab: AppTab, @ViewBuilder root: () -> some View) -> some View {

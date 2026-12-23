@@ -14,6 +14,7 @@ struct ReceiptSheet: View {
 							.font(.sectionTitle)
 							.foregroundStyle(Color.ink)
 							.accessibilityAddTraits(.isHeader)
+							.screenTitle()
 						Text("Order #\(order.number.formatted(.number.grouping(.never))) · \(order.placedAt.formatted(date: .abbreviated, time: .shortened))")
 							.font(.secondary)
 							.foregroundStyle(Color.inkSecondary)

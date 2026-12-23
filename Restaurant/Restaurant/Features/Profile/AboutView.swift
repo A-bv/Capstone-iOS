@@ -90,7 +90,7 @@ struct AboutView: View {
 			.padding(.bottom, Spacing.xxLarge)
 		}
 		.background(GoldenHourBackground())
-		.barTitle("Little Lemon", isShown: isTitleInBar)
+		.barTitle(Route.about.title, isShown: isTitleInBar)
 	}
 
 	private var version: String {

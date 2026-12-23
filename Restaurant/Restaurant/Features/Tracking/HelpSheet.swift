@@ -21,6 +21,7 @@ struct HelpSheet: View {
 						.font(.sectionTitle)
 						.foregroundStyle(Color.ink)
 						.accessibilityAddTraits(.isHeader)
+						.screenTitle()
 
 					GroupCard {
 						Link(destination: phone) {

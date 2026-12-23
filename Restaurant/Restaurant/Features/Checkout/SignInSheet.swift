@@ -21,6 +21,7 @@ struct SignInSheet: View {
 								.font(.sectionTitle)
 								.foregroundStyle(Color.ink)
 								.accessibilityAddTraits(.isHeader)
+								.screenTitle()
 							Text("Your account and your orders stay on this iPhone.")
 								.font(.body17)
 								.foregroundStyle(Color.inkSecondary)

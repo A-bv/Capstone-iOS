@@ -11,7 +11,7 @@ struct PaymentMethodsView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Payment methods", subtitle: methods.count == 1 ? "Used at checkout." : "The one chosen is used at checkout.", isSection: false, isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: Route.paymentMethods.title, subtitle: methods.count == 1 ? "Used at checkout." : "The one chosen is used at checkout.", isSection: false, isScrolledAway: $isTitleInBar)
 
 				GroupCard {
 					ForEach(Array(methods.enumerated()), id: \.element) { index, method in
@@ -39,7 +39,7 @@ struct PaymentMethodsView: View {
 			.padding(.bottom, Spacing.xxLarge)
 		}
 		.background(GoldenHourBackground())
-		.barTitle("Payment methods", isShown: isTitleInBar)
+		.barTitle(Route.paymentMethods.title, isShown: isTitleInBar)
 		.sensoryFeedback(.selection, trigger: order.paymentMethod)
 	}
 

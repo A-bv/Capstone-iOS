@@ -2,10 +2,18 @@ import Foundation
 import Observation
 
 /// The three tabs at the bottom of the app.
-enum AppTab: Hashable {
+enum AppTab: Hashable, CaseIterable {
 	case menu
 	case order
 	case profile
+
+	var title: LocalizedStringResource {
+		switch self {
+		case .menu: "Menu"
+		case .order: "Order"
+		case .profile: "Profile"
+		}
+	}
 }
 
 /// Every screen a tab can push. Screens push values, and the tab's
@@ -21,6 +29,22 @@ enum Route: Hashable {
 	case orders
 	case about
 	case legal(LegalPage)
+
+	/// The title at the top of the screen, which VoiceOver also says from the
+	/// tabs.
+	var title: LocalizedStringResource {
+		switch self {
+		case .address: "Delivery address"
+		case .confirmation: "Order confirmed"
+		case .tracking: "Your order"
+		case .rate: "How was dinner?"
+		case .editDetails: "Personal details"
+		case .paymentMethods: "Payment methods"
+		case .orders: "Order history"
+		case .about: "Little Lemon"
+		case .legal(let page): page.title
+		}
+	}
 }
 
 /// The selected tab and each tab's navigation path, shared so a screen deep
@@ -43,6 +67,18 @@ final class Router {
 	subscript(tab: AppTab) -> [Route] {
 		get { paths[tab] ?? [] }
 		set { paths[tab] = newValue }
+	}
+
+	/// The title of the page on screen in the selected tab.
+	var pageTitle: String {
+		String(localized: path.last?.title ?? tab.title)
+	}
+
+	/// Counts the times VoiceOver asked to go back to the page's title.
+	private(set) var titleRequests = 0
+
+	func goToTitle() {
+		titleRequests += 1
 	}
 
 	/// Pushes a screen in the selected tab.

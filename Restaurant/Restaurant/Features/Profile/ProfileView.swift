@@ -17,7 +17,7 @@ struct ProfileView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.large) {
-				ScreenHeader(title: "Profile", isTabRoot: true, isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: AppTab.profile.title, isTabRoot: true, isScrolledAway: $isTitleInBar)
 
 				if accounts.isSignedIn {
 					accountSection
@@ -50,7 +50,7 @@ struct ProfileView: View {
 		.scrollBounceBehavior(.basedOnSize)
 		.tabBarFade()
 		.background(GoldenHourBackground())
-		.barTitle("Profile", isShown: isTitleInBar)
+		.barTitle(AppTab.profile.title, isShown: isTitleInBar)
 		.sheet(isPresented: $isSigningIn) {
 			SignInSheet {}
 		}

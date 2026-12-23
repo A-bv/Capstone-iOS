@@ -25,6 +25,7 @@ struct ScreenHeader: View {
 				.foregroundStyle(Color.ink)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
+				.screenTitle(isPushed: !isTabRoot)
 			if let subtitle {
 				Text(subtitle)
 					.font(.body17)

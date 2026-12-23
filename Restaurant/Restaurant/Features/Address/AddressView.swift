@@ -12,7 +12,7 @@ struct AddressView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Delivery address", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: Route.address.title, isScrolledAway: $isTitleInBar)
 
 				GroupCard {
 					Button { isAddingAddress = true } label: {
@@ -47,7 +47,7 @@ struct AddressView: View {
 		}
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
-		.barTitle("Delivery address", isShown: isTitleInBar)
+		.barTitle(Route.address.title, isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
 			VStack(spacing: 0) {
 				Button("Deliver here") {

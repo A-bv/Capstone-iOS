@@ -2890,6 +2890,16 @@
         }
       }
     },
+    "Tab %lld of %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onglet %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "Tap a lemon to rate" : {
       "localizations" : {
         "fr" : {
@@ -3312,6 +3322,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chantilly"
+          }
+        }
+      }
+    },
+    "You are on the page %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes sur la page %@."
           }
         }
       }
@@ -3802,6 +3822,16 @@
         }
       }
     },
+    "not selected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non sélectionné"
+          }
+        }
+      }
+    },
     "nuts" : {
       "localizations" : {
         "fr" : {
@@ -3958,6 +3988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sel de mer"
+          }
+        }
+      }
+    },
+    "selected" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sélectionné"
           }
         }
       }

@@ -25,7 +25,7 @@ struct EditDetailsView: View {
 				// One section: what follows has no title of its own, so it goes
 				// with the screen's.
 				VStack(alignment: .leading, spacing: Spacing.xLarge) {
-					ScreenHeader(title: "Personal details", isSection: false, isScrolledAway: $isTitleInBar)
+					ScreenHeader(title: Route.editDetails.title, isSection: false, isScrolledAway: $isTitleInBar)
 					fields
 				}
 				.voiceOverSection()
@@ -41,7 +41,7 @@ struct EditDetailsView: View {
 		}
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
-		.barTitle("Personal details", isShown: isTitleInBar)
+		.barTitle(Route.editDetails.title, isShown: isTitleInBar)
 		.safeAreaInset(edge: .bottom) {
 			VStack(spacing: 0) {
 				Button(viewModel.justSaved ? "Saved" : "Save changes") {

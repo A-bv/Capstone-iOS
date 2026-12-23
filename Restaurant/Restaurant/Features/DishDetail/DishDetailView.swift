@@ -215,6 +215,7 @@ struct DishDetailView: View {
 			.foregroundStyle(Color.ink)
 			.fixedSize(horizontal: false, vertical: true)
 			.accessibilityAddTraits(.isHeader)
+			.screenTitle()
 			// Before the course above it, so the section opens on the dish's name.
 			.accessibilitySortPriority(1)
 	}

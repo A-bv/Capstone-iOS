@@ -51,7 +51,65 @@ private struct VoiceOverReplacement<Replacement: View>: ViewModifier {
 	}
 }
 
+extension View {
+	/// The title of a screen that opens: VoiceOver starts on it, so it says
+	/// where it is. It would otherwise start on the back button. A tab's first
+	/// screen isn't new each time: `Router.goToTitle` takes VoiceOver there.
+	func screenTitle(isPushed: Bool = true) -> some View {
+		modifier(ScreenTitle(isPushed: isPushed))
+	}
+}
+
+private struct ScreenTitle: ViewModifier {
+	let isPushed: Bool
+
+	@AccessibilityFocusState private var isFocused: Bool
+	@State private var hasAppeared = false
+	@State private var isOnScreen = false
+	/// None in a preview.
+	@Environment(Router.self) private var router: Router?
+
+	func body(content: Content) -> some View {
+		content
+			.accessibilityFocused($isFocused)
+			.onAppear { isOnScreen = true }
+			.onDisappear { isOnScreen = false }
+			// From the tab bar, to the top of the page.
+			.onChange(of: router?.titleRequests) {
+				guard isOnScreen else { return }
+				Task {
+					// VoiceOver doesn't go to a title that is scrolled away.
+					VoiceOver.scrollPageToTop()
+					isFocused = false
+					try? await Task.sleep(for: .milliseconds(100))
+					isFocused = true
+				}
+			}
+			.task {
+				guard isPushed, !hasAppeared else { return }
+				hasAppeared = true
+				// Once the screen has slid in: VoiceOver can't go to it before.
+				try? await Task.sleep(for: .milliseconds(700))
+				guard !Task.isCancelled else { return }
+				isFocused = true
+			}
+	}
+}
+
 enum VoiceOver {
+	/// Scrolls the page on screen to its top, at once.
+	@MainActor static func scrollPageToTop() {
+		let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+		scenes.compactMap(\.keyWindow).forEach(scrollPageToTop(in:))
+	}
+
+	@MainActor static func scrollPageToTop(in view: UIView) {
+		if let page = view as? UIScrollView, page.contentSize.height > page.bounds.height {
+			page.contentOffset.y = -page.adjustedContentInset.top
+		}
+		view.subviews.forEach(scrollPageToTop(in:))
+	}
+
 	/// Says what just changed when nothing under the person's finger shows
 	/// it. After a moment, so a screen that opens or closes at the same time
 	/// doesn't talk over it.

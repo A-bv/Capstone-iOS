@@ -57,10 +57,11 @@ struct RateView: View {
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
 			}
-			Text("How was dinner?")
+			Text(Route.rate(orderID).title)
 				.font(.sectionTitle)
 				.foregroundStyle(Color.ink)
 				.accessibilityAddTraits(.isHeader)
+				.screenTitle()
 		}
 		.padding(.horizontal, Spacing.xSmall)
 	}

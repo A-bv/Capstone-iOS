@@ -75,6 +75,7 @@ struct OnboardingView: View {
 				.shadow(color: .black.opacity(0.45), radius: 10)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
+				.screenTitle()
 		}
 		.padding(.horizontal, Spacing.xLarge)
 		.padding(.bottom, CornerRadius.sheet + (isShortScreen ? Spacing.medium : Spacing.large))

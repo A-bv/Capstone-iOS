@@ -34,6 +34,7 @@ struct AddressForm: View {
 								.font(.sectionTitle)
 								.foregroundStyle(Color.ink)
 								.accessibilityAddTraits(.isHeader)
+								.screenTitle()
 
 							LabeledField(title: "Number and street", isRequired: true, error: showsError(.street, AddressValidator.isValidStreet(address.street)) ? "Enter a number and a street, like 742 Lemon Grove Ave." : nil, example: "742 Lemon Grove Ave", isEmpty: address.street.isEmpty) {
 								TextField("Number and street", text: $address.street, prompt: Text(verbatim: ""))

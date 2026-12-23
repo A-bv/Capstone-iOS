@@ -32,6 +32,7 @@ struct MenuHero: View {
 				.shadow(color: .black.opacity(0.45), radius: 10)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
+				.screenTitle(isPushed: false)
 			Text("Family recipes, served with a modern twist.")
 				.font(.secondary)
 				.foregroundStyle(.white.opacity(0.92))

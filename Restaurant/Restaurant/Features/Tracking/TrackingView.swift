@@ -23,13 +23,13 @@ struct TrackingView: View {
 			}
 		}
 		.background(GoldenHourBackground())
-		.barTitle("Your order", isShown: isTitleInBar)
+		.barTitle(Route.tracking(orderID).title, isShown: isTitleInBar)
 	}
 
 	private func content(for order: PlacedOrder) -> some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
-				ScreenHeader(title: "Your order", subtitle: "Order #\(order.number.formatted(.number.grouping(.never)))", isScrolledAway: $isTitleInBar)
+				ScreenHeader(title: Route.tracking(orderID).title, subtitle: "Order #\(order.number.formatted(.number.grouping(.never)))", isScrolledAway: $isTitleInBar)
 				StatusCard(order: order, isRated: feedback.hasFeedback(for: order.id))
 					.voiceOverSection()
 				Timeline(order: order)
