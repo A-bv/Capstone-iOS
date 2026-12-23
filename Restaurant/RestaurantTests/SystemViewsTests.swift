@@ -14,6 +14,7 @@ struct SystemViewsTests {
 		let window = try show(TabView {
 			Text(verbatim: "One").tabItem { Label("Menu", systemImage: "fork.knife") }
 			Text(verbatim: "Two").tabItem { Label("Order", systemImage: "bag") }
+			Text(verbatim: "Three").tabItem { Label("Profile", systemImage: "person") }
 		}
 		.background { VoiceOverTabBar(router: router, order: OrderStore()) })
 		defer { window.isHidden = true }
@@ -30,6 +31,11 @@ struct SystemViewsTests {
 			#expect(!element.accessibilityFrame.isEmpty)
 			#expect(window.bounds.contains(element.accessibilityFrame))
 		}
+
+		// Each tab is where iOS draws it, and not on another one.
+		#expect(tabs.systemButtons.count == 3, "iOS no longer draws one button per tab")
+		let frames = AppTab.allCases.map(tabs.frame(of:))
+		#expect(zip(frames, frames.dropFirst()).allSatisfy { $0.midX < $1.minX && $0.maxX < $1.midX })
 
 		// VoiceOver turned off: the system's bar is back.
 		find(TabBarReplacer.self, in: window)?.removeFromSuperview()

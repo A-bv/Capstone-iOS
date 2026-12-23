@@ -51,9 +51,16 @@ final class TabBarReplacer: UIView {
 		guard let bar = window.flatMap(Self.tabBar(in:)) else { return }
 		systemBar = bar
 		bar.accessibilityElementsHidden = true
-		tabs.frame = bar.frame
-		tabs.autoresizingMask = [.flexibleWidth, .flexibleTopMargin]
+		tabs.systemBar = bar
 		bar.superview?.insertSubview(tabs, aboveSubview: bar)
+		// Tied to the bar, which changes height when the iPhone is turned.
+		tabs.translatesAutoresizingMaskIntoConstraints = false
+		NSLayoutConstraint.activate([
+			tabs.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
+			tabs.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
+			tabs.topAnchor.constraint(equalTo: bar.topAnchor),
+			tabs.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
+		])
 	}
 
 	private static func tabBar(in view: UIView) -> UITabBar? {
@@ -63,6 +70,7 @@ final class TabBarReplacer: UIView {
 }
 
 final class VoiceOverTabs: UIView {
+	fileprivate weak var systemBar: UITabBar?
 	private let router: Router
 	private let order: OrderStore
 	/// The tab VoiceOver is on or last left, and when it left it.
@@ -109,12 +117,33 @@ final class VoiceOverTabs: UIView {
 		].joined(separator: " ")
 	}
 
-	/// The tabs share the bar's width. Its lower part is the home indicator's.
-	fileprivate func frame(of tab: AppTab) -> CGRect {
+	/// Where the system draws the tab, so a finger finds it there: in the
+	/// middle of the bar when the iPhone is on its side. If the bar's buttons
+	/// can't be told apart, the tabs share its width, down to the home
+	/// indicator.
+	func frame(of tab: AppTab) -> CGRect {
+		let buttons = systemButtons
+		if buttons.count == AppTab.allCases.count, let index = AppTab.allCases.firstIndex(of: tab) {
+			return UIAccessibility.convertToScreenCoordinates(buttons[index], in: self)
+		}
 		var area = bounds.inset(by: UIEdgeInsets(top: 0, left: 0, bottom: safeAreaInsets.bottom, right: 0))
 		area.size.width /= CGFloat(AppTab.allCases.count)
 		area.origin.x += area.width * CGFloat(AppTab.allCases.firstIndex(of: tab) ?? 0)
 		return UIAccessibility.convertToScreenCoordinates(area, in: self)
+	}
+
+	/// The frames of the bar's buttons, from left to right. iOS may draw a
+	/// button twice, one over the other: it counts once.
+	var systemButtons: [CGRect] {
+		func controls(in view: UIView) -> [UIView] {
+			view is UIControl ? [view] : view.subviews.flatMap(controls(in:))
+		}
+		var frames: [CGRect] = []
+		for control in systemBar.map(controls(in:)) ?? [] {
+			let frame = convert(control.bounds, from: control)
+			if !frame.isEmpty, !frames.contains(where: { $0.intersects(frame.insetBy(dx: frame.width / 4, dy: 0)) }) { frames.append(frame) }
+		}
+		return frames.sorted { $0.minX < $1.minX }
 	}
 
 	/// The first tab gives way to the entrance until VoiceOver is past it.
