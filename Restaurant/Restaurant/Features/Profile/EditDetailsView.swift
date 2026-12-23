@@ -34,7 +34,6 @@ struct EditDetailsView: View {
 				deleteSection
 					.voiceOverSection()
 				legalLinks
-					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
@@ -171,5 +170,7 @@ struct EditDetailsView: View {
 				.frame(minHeight: Metrics.minimumTapTarget)
 				.contentShape(Rectangle())
 		}
+		// Two pages, two sections.
+		.voiceOverSection()
 	}
 }
