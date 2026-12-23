@@ -23,8 +23,7 @@ struct AdjustableControl: UIViewRepresentable {
 	let name: String
 	let number: Int
 	let range: ClosedRange<Int>
-	/// The number adjusting starts from when there is none yet, so the first
-	/// swipe changes it either way.
+	/// The number adjusting starts from when there is none yet.
 	var start: Int?
 	/// What the number is, read before it while adjusting: "Quantity".
 	let unit: String
@@ -54,7 +53,7 @@ extension AdjustableControl {
 			name: String(localized: "Rating"),
 			number: rating,
 			range: 1...5,
-			start: rating == 0 ? 3 : nil,
+			start: rating == 0 ? 5 : nil,
 			unit: String(localized: "Rating"),
 			describe: describe,
 			summary: {

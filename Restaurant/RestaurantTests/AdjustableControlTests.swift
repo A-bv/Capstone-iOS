@@ -37,11 +37,12 @@ struct AdjustableControlTests {
 		swipeRight(element)
 		swipeLeft(element)
 		swipeLeft(element)
-		#expect(ratings == [3, 4, 3, 2], "Rating starts from the middle")
+		swipeRight(element)
+		#expect(ratings == [5, 4, 3, 4], "Rating starts from the best")
 
 		_ = element.current?.accessibilityActivate()
 		#expect(!element.isAdjusting)
-		#expect(element.number == 2, "A second double tap keeps the rating")
+		#expect(element.number == 4, "A second double tap keeps the rating")
 	}
 
 	@Test func aVerticalSwipeIsNotTakenAsAChange() {
@@ -154,7 +155,7 @@ struct AdjustableControlTests {
 		let instructions = String(localized: "Swipe left or right to adjust.")
 		_ = element.accessibilityActivate()
 		#expect(element.current?.accessibilityLabel?.hasPrefix(instructions) == true)
-		swipeRight(element)
+		swipeLeft(element)
 		#expect(element.current?.accessibilityLabel?.contains(instructions) == false)
 	}
 }
