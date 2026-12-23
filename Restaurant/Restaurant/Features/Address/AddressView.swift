@@ -31,6 +31,8 @@ struct AddressView: View {
 									selection = address.id
 								} onDelete: {
 									withAnimation(.snappy) { book.remove(address.id) }
+									// Otherwise a deleted address would stay the chosen one.
+									if selection == address.id { selection = nil }
 								}
 							}
 						}
