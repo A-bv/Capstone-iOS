@@ -138,30 +138,19 @@ private struct StatusCard: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Spacing.xSmall) {
-			if order.isCancelled {
-				Text("Cancelled")
-					.eyebrowStyle(Color.white.opacity(0.9))
-				Text("This order was cancelled before the kitchen started on it.")
-					.font(.body17)
-					.foregroundStyle(Color.white.opacity(0.9))
-			} else if order.isFinished {
-				Text(order.fulfillment == .delivery ? "Delivered at" : "Picked up at")
-					.eyebrowStyle(Color.white.opacity(0.9))
-				time(order.date(of: .delivered) ?? order.estimatedArrival)
-				Text(isRated ? "Enjoy your meal, and thanks for your rating!" : "Enjoy your meal!")
-					.font(.body17)
-					.foregroundStyle(Color.white.opacity(0.9))
-			} else {
-				// Waiting at the counter: when it got there, not the estimate.
-				let readyAt = order.readySince
-				Text(readyAt != nil ? "Ready since" : order.fulfillment == .delivery ? "Arriving around" : "Ready around")
-					.eyebrowStyle(Color.white.opacity(0.9))
-				time(readyAt ?? order.estimatedArrival)
-				Text(sentence)
-					.font(.body17)
-					.foregroundStyle(Color.white.opacity(0.9))
-					.fixedSize(horizontal: false, vertical: true)
+			Text(verbatim: caption)
+				.eyebrowStyle(Color.white.opacity(0.9))
+			if let shownTime {
+				Text(shownTime, format: .dateTime.hour().minute())
+					.font(.display)
+					.limitedToFirstAccessibilitySize()
+					.foregroundStyle(Color.lemon)
+					.contentTransition(.numericText())
 			}
+			Text(verbatim: sentence)
+				.font(.body17)
+				.foregroundStyle(Color.white.opacity(0.9))
+				.fixedSize(horizontal: false, vertical: true)
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
 		.padding(Spacing.xLarge)
@@ -170,25 +159,40 @@ private struct StatusCard: View {
 				.fill(LinearGradient(colors: [Color.brand, Color.brandDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
 		}
 		.cardShadow()
-		.accessibilityElement(children: .combine)
+		// One sentence, so the time isn't lost between the two texts.
+		.accessibilityElement()
+		.accessibilityLabel(Text(verbatim: spoken))
+		.accessibilityAddTraits(.isStaticText)
 		.animation(.snappy, value: order.status)
 	}
 
-	private func time(_ date: Date) -> some View {
-		Text(date, format: .dateTime.hour().minute())
-			.font(.display)
-			.limitedToFirstAccessibilitySize()
-			.foregroundStyle(Color.lemon)
-			.contentTransition(.numericText())
+	private var spoken: String {
+		let arrival = shownTime.map { "\(caption) \($0.formatted(.dateTime.hour().minute()))" } ?? caption
+		return "\(arrival). \(sentence)"
+	}
+
+	private var caption: String {
+		if order.isCancelled { return String(localized: "Cancelled") }
+		let isDelivery = order.fulfillment == .delivery
+		if order.isFinished { return isDelivery ? String(localized: "Delivered at") : String(localized: "Picked up at") }
+		if order.readySince != nil { return String(localized: "Ready since") }
+		return isDelivery ? String(localized: "Arriving around") : String(localized: "Ready around")
+	}
+
+	/// Once there or at the counter, when it got there; before, the estimate.
+	private var shownTime: Date? {
+		if order.isCancelled { return nil }
+		return order.date(of: .delivered) ?? order.readySince ?? order.estimatedArrival
 	}
 
 	private var sentence: String {
-		switch (order.status, order.fulfillment) {
+		if order.isCancelled { return String(localized: "This order was cancelled before the kitchen started on it.") }
+		return switch (order.status, order.fulfillment) {
 		case (.confirmed, _): String(localized: "The kitchen has your order.")
 		case (.preparing, _): String(localized: "Your dishes are being prepared.")
 		case (.onTheWay, .delivery): String(localized: "Your order is on its way.")
 		case (.onTheWay, .pickup): String(localized: "Your order is waiting at the counter.")
-		case (.delivered, _): ""
+		case (.delivered, _): isRated ? String(localized: "Enjoy your meal, and thanks for your rating!") : String(localized: "Enjoy your meal!")
 		}
 	}
 }

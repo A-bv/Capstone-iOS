@@ -56,7 +56,7 @@ final class RestaurantUITests: XCTestCase {
 		XCTAssertTrue(pay.waitForExistence(timeout: 5))
 		pay.tap()
 
-		XCTAssertTrue(app.staticTexts["Order confirmed"].waitForExistence(timeout: 5))
+		XCTAssertTrue(element(app, labelledLike: "Order confirmed, Ready to collect around").waitForExistence(timeout: 5))
 		try auditAccessibility(app)
 		app.buttons["Track your order"].tap()
 

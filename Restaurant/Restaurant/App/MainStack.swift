@@ -72,7 +72,7 @@ struct MainStack: View {
 		.onChange(of: tracker.orders) { old, new in
 			for order in new {
 				guard let before = old.first(where: { $0.id == order.id }), let news = order.news(since: before) else { continue }
-				VoiceOver.announce(news)
+				VoiceOver.announce(news, waitsForSpeech: true)
 			}
 		}
 		.fullScreenCover(item: $router.presentedDish) { dish in

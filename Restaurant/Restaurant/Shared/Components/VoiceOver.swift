@@ -112,13 +112,14 @@ enum VoiceOver {
 
 	/// Says what just changed when nothing under the person's finger shows
 	/// it. After a moment, so a screen that opens or closes at the same time
-	/// doesn't talk over it.
-	@MainActor static func announce(_ text: String, after delay: Duration = .milliseconds(500)) {
+	/// doesn't talk over it. `waitsForSpeech` is for news that comes by itself:
+	/// it lets VoiceOver finish what it's reading.
+	@MainActor static func announce(_ text: String, after delay: Duration = .milliseconds(500), waitsForSpeech: Bool = false) {
 		guard UIAccessibility.isVoiceOverRunning else { return }
 		Task { @MainActor in
 			try? await Task.sleep(for: delay)
 			var announcement = AttributedString(text)
-			announcement.accessibilitySpeechAnnouncementPriority = .high
+			announcement.accessibilitySpeechAnnouncementPriority = waitsForSpeech ? .low : .high
 			AccessibilityNotification.Announcement(announcement).post()
 		}
 	}

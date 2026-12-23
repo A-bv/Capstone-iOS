@@ -44,11 +44,14 @@ struct ConfirmationView: View {
 						.font(.display)
 						.limitedToFirstAccessibilitySize()
 						.foregroundStyle(Color.ink)
+						// VoiceOver opens the screen here: it says when, too.
+						.accessibilityLabel(Text(Route.confirmation(orderID).title) + Text(verbatim: ", ") + arrival(for: order))
 						.accessibilityAddTraits(.isHeader)
 						.screenTitle()
 					arrival(for: order)
 						.font(.body17)
 						.foregroundStyle(Color.inkSecondary)
+						.accessibilityHidden(true)
 				}
 				.multilineTextAlignment(.center)
 				.voiceOverSection()
