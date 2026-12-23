@@ -2001,6 +2001,16 @@
         }
       }
     },
+    "Pay with Touch ID" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer avec Touch ID"
+          }
+        }
+      }
+    },
     "Paying" : {
       "localizations" : {
         "fr" : {

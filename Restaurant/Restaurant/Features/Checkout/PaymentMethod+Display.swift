@@ -1,3 +1,4 @@
+import LocalAuthentication
 import SwiftUI
 
 extension PaymentMethod {
@@ -11,10 +12,17 @@ extension PaymentMethod {
 
 	var subtitle: String {
 		switch self {
-		case .applePay: String(localized: "Pay with Face ID")
+		case .applePay: Self.hasTouchID ? String(localized: "Pay with Touch ID") : String(localized: "Pay with Face ID")
 		case .card: String(localized: "Demo card · expires 08/28")
 		}
 	}
+
+	/// Whether this iPhone confirms with a finger rather than a face.
+	private static let hasTouchID: Bool = {
+		let context = LAContext()
+		_ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+		return context.biometryType == .touchID
+	}()
 
 	var systemImage: String {
 		switch self {
