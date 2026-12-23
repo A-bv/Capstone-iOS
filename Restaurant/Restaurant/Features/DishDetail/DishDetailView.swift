@@ -181,7 +181,8 @@ struct DishDetailView: View {
 		}
 		.padding(.horizontal, Spacing.xLarge)
 		.padding(.top, Spacing.large)
-		.padding(.bottom, Spacing.large)
+		// Clear of the fade above the Add bar: the last lines stay readable.
+		.padding(.bottom, Spacing.xxxLarge)
 		.frame(maxWidth: .infinity, alignment: .leading)
 		// Runs on past the page's end, under the Add bar, so the panel has no
 		// lower edge: the bar's backdrop fades the page out instead.
