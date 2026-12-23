@@ -8,29 +8,46 @@ struct AdjustableControlTests {
 	private func element(_ control: AdjustableControl) -> AdjustableElement {
 		let element = AdjustableElement()
 		element.control = control
-		element.number = control.number
+		element.update(to: control.number)
 		return element
 	}
 
-	@Test func swipingChangesTheRatingOnlyAfterADoubleTap() {
+	/// VoiceOver goes to the next element, as a swipe to the right does; at
+	/// the last one, it stays there.
+	private func swipeRight(_ element: AdjustableElement) {
+		swipe(element, by: 1)
+	}
+
+	private func swipeLeft(_ element: AdjustableElement) {
+		swipe(element, by: -1)
+	}
+
+	private func swipe(_ element: AdjustableElement, by step: Int) {
+		guard let index = element.stops.firstIndex(where: { $0 === element.current }), element.stops.indices.contains(index + step) else { return }
+		element.stops[index + step].accessibilityElementDidBecomeFocused()
+	}
+
+	@Test func swipingSidewaysChangesTheRatingOnlyAfterADoubleTap() {
 		var ratings: [Int] = []
 		let element = element(.rating(0) { ratings.append($0) })
-
-		element.accessibilityIncrement()
 		#expect(element.accessibilityTraits == .button)
-		#expect(ratings.isEmpty)
+		#expect(element.current == nil)
 
 		_ = element.accessibilityActivate()
-		#expect(element.accessibilityTraits == .adjustable)
-		element.accessibilityIncrement()
-		element.accessibilityDecrement()
-		element.accessibilityDecrement()
+		swipeRight(element)
+		swipeLeft(element)
+		swipeLeft(element)
 		#expect(ratings == [3, 4, 3, 2], "Rating starts from the middle")
 
-		_ = element.accessibilityActivate()
-		element.accessibilityIncrement()
-		#expect(element.accessibilityTraits == .button)
+		_ = element.current?.accessibilityActivate()
+		#expect(!element.isAdjusting)
 		#expect(element.number == 2, "A second double tap keeps the rating")
+	}
+
+	@Test func aVerticalSwipeIsNotTakenAsAChange() {
+		let element = element(.rating(2) { _ in })
+		_ = element.accessibilityActivate()
+		#expect(element.current?.accessibilityTraits == .button)
 	}
 
 	@Test func comingBackStartsFromTheRatingGiven() {
@@ -40,11 +57,11 @@ struct AdjustableControlTests {
 	}
 
 	@Test func theRatingStaysBetweenOneAndFive() {
-		let element = element(.rating(0) { _ in })
+		let element = element(.rating(4) { _ in })
 		_ = element.accessibilityActivate()
-		for _ in 0..<7 { element.accessibilityIncrement() }
+		for _ in 0..<7 { swipeRight(element) }
 		#expect(element.number == 5)
-		for _ in 0..<7 { element.accessibilityDecrement() }
+		for _ in 0..<7 { swipeLeft(element) }
 		#expect(element.number == 1)
 	}
 
@@ -55,23 +72,64 @@ struct AdjustableControlTests {
 
 		_ = element.accessibilityActivate()
 		#expect(quantities.isEmpty, "The double tap alone changes nothing")
-		element.accessibilityIncrement()
-		for _ in 0..<4 { element.accessibilityDecrement() }
+		swipeRight(element)
+		for _ in 0..<4 { swipeLeft(element) }
 		#expect(quantities == [3, 2, 1])
+
+		for _ in 0..<9 { swipeRight(element) }
+		#expect(element.number == 10, "Every swipe finds a next number")
 	}
 
-	@Test func thePriceIsReadOnEachSwipeAndOnceConfirmed() {
+	@Test func theButtonSaysTheQuantityBeforeAndAfter() {
 		let element = element(.quantity(of: "Bruschetta", 2, unitPrice: 10, minimum: 1) { _ in })
-		let confirm = String(localized: "Double-tap to confirm.")
-		#expect(element.accessibilityValue == "2, \(Money.format(20))")
+		let adjust = String(localized: "Adjust the quantity")
+		let two = "2, \(Money.format(20))"
+		let three = "3, \(Money.format(30))"
+		#expect(element.accessibilityValue == String(localized: "Selected quantity: \(two)") + ". \(adjust)")
 
 		_ = element.accessibilityActivate()
-		element.accessibilityIncrement()
-		#expect(element.accessibilityValue == "3, \(Money.format(30)). \(confirm)")
+		swipeRight(element)
+		_ = element.current?.accessibilityActivate()
+		#expect(element.accessibilityTraits == .button)
+		#expect(element.accessibilityValue == String(localized: "Selected quantity: \(three)") + ". \(adjust)")
+	}
+
+	@Test func eachNumberReadsItsPriceBeforeAndOnceReached() {
+		let element = element(.quantity(of: "Bruschetta", 2, unitPrice: 10, minimum: 1) { _ in })
+		_ = element.accessibilityActivate()
+		let stop = element.stops.first { $0.number == 3 }
+		let value = "3, \(Money.format(30)). " + String(localized: "Double-tap to confirm.")
+		#expect(stop?.accessibilityValue == value)
+		swipeRight(element)
+		#expect(element.current === stop)
+		#expect(stop?.accessibilityValue == value)
+	}
+
+	@Test func takingADishOutWaitsForTheDoubleTap() {
+		var quantities: [Int] = []
+		let element = element(.quantity(of: "Bruschetta", 1, unitPrice: 10, minimum: 0) { quantities.append($0) })
 
 		_ = element.accessibilityActivate()
-		let value = "3, \(Money.format(30))"
-		#expect(element.accessibilityValue == String(localized: "You selected \(value)"))
+		swipeLeft(element)
+		#expect(element.number == 0)
+		swipeRight(element)
+		#expect(element.number == 1)
+		#expect(quantities.isEmpty, "Changing one's mind leaves the dish alone")
+
+		swipeLeft(element)
+		_ = element.current?.accessibilityActivate()
+		#expect(quantities == [0])
+	}
+
+	@Test func goingBackKeepsTheDishAboutToBeRemoved() {
+		var quantities: [Int] = []
+		let element = element(.quantity(of: "Bruschetta", 1, unitPrice: 10, minimum: 0) { quantities.append($0) })
+		_ = element.accessibilityActivate()
+		swipeLeft(element)
+		#expect(element.current?.accessibilityPerformEscape() == true)
+		#expect(quantities.isEmpty)
+		#expect(element.number == 1)
+		#expect(!element.isAdjusting)
 	}
 
 	@Test func nothingElseCanBeReachedWhileAdjusting() {
@@ -80,8 +138,9 @@ struct AdjustableControlTests {
 		window.addSubview(element)
 
 		_ = element.accessibilityActivate()
-		#expect(window.accessibilityElements as? [AdjustableElement] == [element])
-		_ = element.accessibilityActivate()
+		#expect(window.accessibilityElements as? [AdjustingStop] == element.stops)
+		#expect(element.stops.map(\.number) == [1, 2, 3, 4, 5])
+		_ = element.current?.accessibilityActivate()
 		#expect(window.accessibilityElements == nil)
 
 		_ = element.accessibilityActivate()
@@ -90,12 +149,12 @@ struct AdjustableControlTests {
 		#expect(!element.isAdjusting)
 	}
 
-	@Test func theInstructionsAreReadUntilTheFirstChange() {
-		let control = AdjustableControl.rating(0) { _ in }
-		let element = element(control)
+	@Test func howToAdjustIsReadUntilTheFirstChange() {
+		let element = element(.rating(0) { _ in })
+		let instructions = String(localized: "Swipe left or right to adjust.")
 		_ = element.accessibilityActivate()
-		#expect(element.accessibilityValue?.contains(control.instructions) == true)
-		element.accessibilityIncrement()
-		#expect(element.accessibilityValue?.contains(control.instructions) == false)
+		#expect(element.current?.accessibilityLabel?.hasPrefix(instructions) == true)
+		swipeRight(element)
+		#expect(element.current?.accessibilityLabel?.contains(instructions) == false)
 	}
 }

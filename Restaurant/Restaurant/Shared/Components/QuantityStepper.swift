@@ -2,7 +2,9 @@ import SwiftUI
 
 /// Minus, count, plus. Olive means "in your order": the stepper replaces a
 /// dish's + button once the dish is added. VoiceOver reads it as one
-/// element ("Bruschetta, 2, $20.00"), changed in two steps (see `AdjustableControl`).
+/// element ("Bruschetta, 2, $20.00"), changed in two steps (see
+/// `AdjustableControl`); Voice Control, Switch Control and the keyboard get
+/// the two buttons.
 struct QuantityStepper: View {
 	enum Look {
 		/// Olive capsule over a dish photo.
@@ -25,6 +27,8 @@ struct QuantityStepper: View {
 	var body: some View {
 		HStack(spacing: 0) {
 			stepButton("minus", action: onDecrement)
+				.accessibilityLabel(Text("Remove one \(name)"))
+				.accessibilityInputLabels([Text("Minus"), Text("Remove one \(name)")])
 				.disabled(quantity <= minimum)
 				.opacity(quantity <= minimum ? 0.4 : 1)
 
@@ -36,12 +40,13 @@ struct QuantityStepper: View {
 				.contentTransition(.numericText(value: Double(quantity)))
 
 			stepButton("plus", action: onIncrement)
+				.accessibilityLabel(Text("Add one \(name)"))
+				.accessibilityInputLabels([Text("Plus"), Text("Add one \(name)")])
 		}
 		.padding(.horizontal, 2)
 		.background(background, in: Capsule())
 		.animation(.snappy, value: quantity)
-		.accessibilityHidden(true)
-		.overlay {
+		.replacedForVoiceOver {
 			AdjustableControl.quantity(of: name, quantity, unitPrice: unitPrice, minimum: minimum) { newQuantity in
 				newQuantity > quantity ? onIncrement() : onDecrement()
 			}

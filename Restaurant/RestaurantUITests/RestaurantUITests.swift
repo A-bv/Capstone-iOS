@@ -64,12 +64,11 @@ final class RestaurantUITests: XCTestCase {
 		try auditAccessibility(app)
 		rate.tap()
 
-		// The fifth lemon, at the right end of the rating.
-		let rating = element(app, labelled: "Rating")
-		XCTAssertTrue(rating.waitForExistence(timeout: 5))
+		let fifthLemon = app.buttons["5 out of 5 lemons"]
+		XCTAssertTrue(fifthLemon.waitForExistence(timeout: 5))
 		XCTAssertFalse(app.buttons["Send feedback"].isEnabled, "Feedback needs a rating")
-		rating.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-		XCTAssertEqual(rating.value as? String, "5 out of 5 lemons")
+		fifthLemon.tap()
+		XCTAssertTrue(fifthLemon.isSelected)
 		try auditAccessibility(app)
 		app.buttons["Send feedback"].tap()
 

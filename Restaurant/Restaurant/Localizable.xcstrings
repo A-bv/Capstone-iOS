@@ -218,6 +218,16 @@
         }
       }
     },
+    "Add one %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter 1 %@"
+          }
+        }
+      }
+    },
     "Add to order, %@" : {
       "localizations" : {
         "fr" : {
@@ -264,6 +274,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adresse enregistrée : %@"
+          }
+        }
+      }
+    },
+    "Adjust the quantity" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuster la quantité"
+          }
+        }
+      }
+    },
+    "Adjust the rating" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuster la note"
           }
         }
       }
@@ -934,32 +964,12 @@
         }
       }
     },
-    "Double-tap to change the quantity." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez deux fois pour changer la quantité."
-          }
-        }
-      }
-    },
     "Double-tap to confirm." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez deux fois pour confirmer."
-          }
-        }
-      }
-    },
-    "Double-tap to rate." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez deux fois pour noter."
           }
         }
       }
@@ -1689,6 +1699,16 @@
         }
       }
     },
+    "Minus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins"
+          }
+        }
+      }
+    },
     "Monday to Thursday" : {
       "localizations" : {
         "fr" : {
@@ -2311,6 +2331,16 @@
         }
       }
     },
+    "Plus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus"
+          }
+        }
+      }
+    },
     "Portions" : {
       "localizations" : {
         "fr" : {
@@ -2367,6 +2397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Quantity" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité"
           }
         }
       }
@@ -2447,6 +2487,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reçu"
+          }
+        }
+      }
+    },
+    "Remove from the order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer de la commande"
+          }
+        }
+      }
+    },
+    "Remove one %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer 1 %@"
+          }
+        }
+      }
+    },
+    "Removed: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retiré : %@"
           }
         }
       }
@@ -2557,6 +2627,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechercher dans le menu"
+          }
+        }
+      }
+    },
+    "Selected quantity: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité sélectionnée : %@"
+          }
+        }
+      }
+    },
+    "Selected rating" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note sélectionnée"
           }
         }
       }
@@ -2790,22 +2880,12 @@
         }
       }
     },
-    "Swipe up or down to change the quantity." : {
+    "Swipe left or right to adjust." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayez vers le haut ou le bas pour changer la quantité."
-          }
-        }
-      }
-    },
-    "Swipe up or down to change the rating." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Balayez vers le haut ou le bas pour changer la note."
+            "value" : "Balayez vers la gauche ou la droite pour ajuster."
           }
         }
       }
@@ -3232,16 +3312,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chantilly"
-          }
-        }
-      }
-    },
-    "You selected %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous avez sélectionné %@"
           }
         }
       }

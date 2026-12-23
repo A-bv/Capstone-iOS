@@ -421,7 +421,6 @@ private struct CartLineRow: View {
 							.contentTransition(.numericText())
 					}
 					.frame(maxWidth: .infinity, alignment: .leading)
-					.accessibilityElement(children: .combine)
 				}
 				QuantityStepper(
 					name: line.dish.title,
@@ -433,6 +432,13 @@ private struct CartLineRow: View {
 				)
 			}
 			.padding(Spacing.small)
+			// One element for the whole row with VoiceOver: the name and price
+			// beside the stepper would only be read twice.
+			.replacedForVoiceOver {
+				AdjustableControl.quantity(of: line.dish.title, line.quantity, unitPrice: line.unitPrice, minimum: 0) { quantity in
+					quantity > line.quantity ? order.increment(line.id) : order.decrement(line.id)
+				}
+			}
 
 			if !options.isEmpty {
 				VStack(spacing: 0) {

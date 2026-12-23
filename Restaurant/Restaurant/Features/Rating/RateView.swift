@@ -95,10 +95,13 @@ struct RateView: View {
 							.contentShape(Rectangle())
 					}
 					.buttonStyle(.plain)
+					.accessibilityLabel(Text("\(value) out of 5 lemons"))
+					.accessibilityAddTraits(rating == value ? .isSelected : [])
 				}
 			}
-			.accessibilityHidden(true)
-			.overlay { AdjustableControl.rating(rating) { rating = $0 } }
+			// One element with VoiceOver, five buttons for Voice Control,
+			// Switch Control and the keyboard.
+			.replacedForVoiceOver { AdjustableControl.rating(rating) { rating = $0 } }
 
 			Text(caption)
 				.font(.body17Semibold)
