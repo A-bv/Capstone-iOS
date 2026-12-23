@@ -154,6 +154,7 @@ final class RestaurantUITests: XCTestCase {
 	func testLargestTextSizeKeepsTheOrderReachable() throws {
 		let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
 		let signIn = orderAsAGuest(app)
+		XCTAssertGreaterThan(signIn.frame.height, 53, "The button grows with its text")
 		assertTextFitsTheScreen(app)
 
 		// The sign-in sheet is sized to its content, so it must grow with it.

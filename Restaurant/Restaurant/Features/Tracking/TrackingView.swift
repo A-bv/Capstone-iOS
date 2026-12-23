@@ -13,6 +13,7 @@ struct TrackingView: View {
 	@State private var isTitleInBar = false
 	@State private var isShowingReceipt = false
 	@State private var isShowingHelp = false
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	var body: some View {
 		Group {
@@ -39,24 +40,9 @@ struct TrackingView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
+			.endingWithBar { buttons(for: order) }
 		}
-		.safeAreaInset(edge: .bottom) {
-			BottomButtons {
-				if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
-					Button("Rate your order") { router.push(.rate(order.id)) }
-						.buttonStyle(.primary)
-						.floatingBar()
-				}
-				Button {
-					isShowingHelp = true
-				} label: {
-					Label("Get help with this order", systemImage: "questionmark.bubble")
-						.frame(maxWidth: .infinity)
-				}
-				.buttonStyle(.surface)
-				.floatingBar()
-			}
-		}
+		.bottomBar { buttons(for: order) }
 		.sheet(isPresented: $isShowingReceipt) {
 			ReceiptSheet(order: order)
 		}
@@ -65,6 +51,32 @@ struct TrackingView: View {
 		}
 		.sensoryFeedback(.success, trigger: order.status) { _, status in status == .delivered }
 		.sensoryFeedback(.impact(weight: .light), trigger: order.status) { _, status in status != .delivered }
+	}
+
+	private func buttons(for order: PlacedOrder) -> some View {
+		BottomButtons {
+			if order.status == .delivered, !order.isCancelled, !feedback.hasFeedback(for: order.id) {
+				Button("Rate your order") { router.push(.rate(order.id)) }
+					.buttonStyle(.primary)
+					.floatingBar()
+			}
+			Button {
+				isShowingHelp = true
+			} label: {
+				Group {
+					// At the largest text sizes, the symbol would leave too
+					// little room for the words.
+					if dynamicTypeSize.putsBarsInPage {
+						Text("Get help with this order")
+					} else {
+						Label("Get help with this order", systemImage: "questionmark.bubble")
+					}
+				}
+				.frame(maxWidth: .infinity)
+			}
+			.buttonStyle(.surface)
+			.floatingBar()
+		}
 	}
 
 	private func details(for order: PlacedOrder) -> some View {
@@ -138,7 +150,7 @@ private struct StatusCard: View {
 			if let shownTime {
 				Text(shownTime, format: .dateTime.hour().minute())
 					.font(.display)
-					.limitedToFirstAccessibilitySize()
+					.limitedToWholeWords()
 					.foregroundStyle(Color.lemon)
 					.contentTransition(.numericText())
 			}

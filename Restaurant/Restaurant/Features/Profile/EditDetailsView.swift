@@ -26,7 +26,10 @@ struct EditDetailsView: View {
 				// with the screen's.
 				VStack(alignment: .leading, spacing: Spacing.xLarge) {
 					ScreenHeader(title: Route.editDetails.title, isSection: false, isScrolledAway: $isTitleInBar)
+					// At the largest text sizes, the button follows the fields
+					// it saves, not the rest of the page.
 					fields
+						.endingWithBar { saveButton.padding(.top, Spacing.xLarge) }
 				}
 				.voiceOverSection()
 				addressesSection
@@ -41,20 +44,8 @@ struct EditDetailsView: View {
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.barTitle(Route.editDetails.title, isShown: isTitleInBar)
-		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				Button(viewModel.justSaved ? "Saved" : "Save changes") {
-					focus = nil
-					viewModel.save(to: accounts)
-					VoiceOver.announce(String(localized: "Saved"))
-				}
-				.buttonStyle(.primary)
-				.unavailable(!viewModel.canSave, because: viewModel.isDirty ? "Inactive until every field is valid" : "Inactive: nothing has changed")
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
-			}
-			.floatingBar()
-			.bottomBarBackdrop()
+		.bottomBar {
+			BottomButtons { saveButton }
 		}
 		.onChange(of: focus) { previous, _ in
 			if previous == .name { viewModel.hasLeftName = true }
@@ -79,6 +70,17 @@ struct EditDetailsView: View {
 		} message: {
 			Text("Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone.")
 		}
+	}
+
+	private var saveButton: some View {
+		Button(viewModel.justSaved ? "Saved" : "Save changes") {
+			focus = nil
+			viewModel.save(to: accounts)
+			VoiceOver.announce(String(localized: "Saved"))
+		}
+		.buttonStyle(.primary)
+		.unavailable(!viewModel.canSave, because: viewModel.isDirty ? "Inactive until every field is valid" : "Inactive: nothing has changed")
+		.floatingBar()
 	}
 
 	private var fields: some View {
@@ -155,19 +157,20 @@ struct EditDetailsView: View {
 
 	private var legalLinks: some View {
 		AdaptiveRow(spacing: Spacing.xSmall, stackedSpacing: 0) { isStacked in
-			legalLink("Privacy Policy", .privacy)
+			legalLink("Privacy Policy", .privacy, isStacked: isStacked)
 			if !isStacked { Text(verbatim: "·").accessibilityHidden(true) }
-			legalLink("Terms of Sale", .terms)
+			legalLink("Terms of Sale", .terms, isStacked: isStacked)
 		}
 		.font(.secondaryBold)
 		.foregroundStyle(Color.brandText)
 		.frame(maxWidth: .infinity)
 	}
 
-	private func legalLink(_ title: LocalizedStringKey, _ page: LegalPage) -> some View {
+	private func legalLink(_ title: LocalizedStringKey, _ page: LegalPage, isStacked: Bool) -> some View {
 		NavigationLink(value: Route.legal(page)) {
 			Text(title)
-				.frame(minHeight: Metrics.minimumTapTarget)
+				.multilineTextAlignment(.center)
+				.frame(maxWidth: isStacked ? .infinity : nil, minHeight: Metrics.minimumTapTarget)
 				.contentShape(Rectangle())
 		}
 		// Two pages, two sections.

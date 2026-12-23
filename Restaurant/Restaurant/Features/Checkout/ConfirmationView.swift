@@ -43,7 +43,7 @@ struct ConfirmationView: View {
 						.spokenAsWritten("Thank you!")
 					Text(Route.confirmation(orderID).title)
 						.font(.display)
-						.limitedToFirstAccessibilitySize()
+						.limitedToWholeWords()
 						.foregroundStyle(Color.ink)
 						// VoiceOver opens the screen here: it says when, too.
 						.accessibilityLabel(Text(Route.confirmation(orderID).title) + Text(verbatim: ", ") + arrival(for: order))
@@ -62,20 +62,23 @@ struct ConfirmationView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.vertical, Spacing.xLarge)
+			.endingWithBar { buttons(for: order) }
 			// Centered between the top and the buttons, not stuck to the top.
 			.filling(visibleHeight)
 		}
 		.scrollBounceBehavior(.basedOnSize)
 		.measuredHeight($visibleHeight)
-		.safeAreaInset(edge: .bottom) {
-			BottomButtons {
-				Button("Track your order") { router.showTracking(for: order.id) }
-					.buttonStyle(.primary)
-					.floatingBar()
-				Button("Back to the menu") { router.popToRoot() }
-					.buttonStyle(.surface)
-					.floatingBar()
-			}
+		.bottomBar { buttons(for: order) }
+	}
+
+	private func buttons(for order: PlacedOrder) -> some View {
+		BottomButtons {
+			Button("Track your order") { router.showTracking(for: order.id) }
+				.buttonStyle(.primary)
+				.floatingBar()
+			Button("Back to the menu") { router.popToRoot() }
+				.buttonStyle(.surface)
+				.floatingBar()
 		}
 	}
 

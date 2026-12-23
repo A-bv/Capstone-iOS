@@ -11,6 +11,7 @@ struct DishAddBar: View {
 
 	@Environment(OrderStore.self) private var order
 	@Environment(Router.self) private var router
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@State private var quantity = 1
 	@State private var addedCount = 0
 
@@ -22,7 +23,13 @@ struct DishAddBar: View {
 	private var total: Decimal { unitPrice * Decimal(quantity) }
 
 	var body: some View {
-		HStack(spacing: Spacing.small) {
+		// At the largest text sizes, the stepper above the button.
+		let isStacked = dynamicTypeSize.putsBarsInPage
+		let layout = isStacked
+			? AnyLayout(VStackLayout(spacing: Spacing.small))
+			: AnyLayout(HStackLayout(spacing: Spacing.small))
+
+		layout {
 			QuantityStepper(
 				name: dish.title,
 				quantity: quantity,
@@ -60,7 +67,9 @@ struct DishAddBar: View {
 			.floatingBar()
 		}
 		.padding(Spacing.small)
-		.glass(.pill)
+		.glass(.pill, in: isStacked
+			? AnyShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+			: AnyShape(Capsule()))
 		.cardShadow()
 		.padding(.horizontal, Spacing.large)
 		.padding(.bottom, Spacing.small)

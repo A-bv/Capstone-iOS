@@ -28,24 +28,25 @@ struct RateView: View {
 					.voiceOverSection()
 			}
 			.padding(.horizontal, Spacing.large)
+			.padding(.bottom, Spacing.large)
+			.endingWithBar { sendBar }
 		}
 		.scrollBounceBehavior(.basedOnSize)
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.navigationBarTitleDisplayMode(.inline)
-		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				Button("Send feedback", action: send)
-					.buttonStyle(.primary)
-					.unavailable(rating == 0, because: "Inactive until you choose a rating")
-					.padding(.horizontal, Spacing.large)
-					.padding(.bottom, Spacing.small)
-			}
-			.floatingBar()
-			.bottomBarBackdrop()
-		}
+		.bottomBar { sendBar }
 		.sensoryFeedback(.selection, trigger: rating)
 		.sensoryFeedback(.success, trigger: sentCount)
+	}
+
+	private var sendBar: some View {
+		BottomButtons {
+			Button("Send feedback", action: send)
+				.buttonStyle(.primary)
+				.unavailable(rating == 0, because: "Inactive until you choose a rating")
+				.floatingBar()
+		}
 	}
 
 	private var order: PlacedOrder? { tracker.order(orderID) }

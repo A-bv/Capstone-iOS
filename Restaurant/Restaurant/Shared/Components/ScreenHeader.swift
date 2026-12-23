@@ -21,7 +21,7 @@ struct ScreenHeader: View {
 				.font(isTabRoot ? .display : .sectionTitle)
 				// Only the 52 pt tab title would break its words; a pushed
 				// screen's title keeps growing with the text under it.
-				.dynamicTypeSize(...(isTabRoot ? DynamicTypeSize.accessibility1 : .accessibility5))
+				.dynamicTypeSize(...(isTabRoot ? DynamicTypeSize.accessibility3 : .accessibility5))
 				.foregroundStyle(Color.ink)
 				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)

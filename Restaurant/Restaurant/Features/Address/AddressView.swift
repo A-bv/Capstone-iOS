@@ -44,24 +44,12 @@ struct AddressView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
+			.endingWithBar { deliverBar }
 		}
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.barTitle(Route.address.title, isShown: isTitleInBar)
-		.safeAreaInset(edge: .bottom) {
-			VStack(spacing: 0) {
-				Button("Deliver here") {
-					if let currentSelection { book.select(currentSelection) }
-					dismiss()
-				}
-				.buttonStyle(.primary)
-				.unavailable(currentSelection == nil, because: "Inactive until you choose an address")
-				.padding(.horizontal, Spacing.large)
-				.padding(.bottom, Spacing.small)
-			}
-			.floatingBar()
-			.bottomBarBackdrop()
-		}
+		.bottomBar { deliverBar }
 		.sheet(isPresented: $isAddingAddress) {
 			AddressForm { address in
 				withAnimation(.snappy) { book.add(address) }
@@ -69,6 +57,18 @@ struct AddressView: View {
 			}
 		}
 		.sensoryFeedback(.selection, trigger: selection)
+	}
+
+	private var deliverBar: some View {
+		BottomButtons {
+			Button("Deliver here") {
+				if let currentSelection { book.select(currentSelection) }
+				dismiss()
+			}
+			.buttonStyle(.primary)
+			.unavailable(currentSelection == nil, because: "Inactive until you choose an address")
+			.floatingBar()
+		}
 	}
 
 	/// The chosen row, or the address the book delivers to now.

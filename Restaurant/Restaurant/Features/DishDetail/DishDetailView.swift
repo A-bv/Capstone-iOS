@@ -35,6 +35,7 @@ struct DishDetailView: View {
 				details
 					.padding(.top, -CornerRadius.sheet)
 			}
+			.endingWithBar { addBar }
 		}
 		.background(Color.groundTop)
 		// Shades the top of the screen while the photo is under the bar, so
@@ -79,12 +80,13 @@ struct DishDetailView: View {
 				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
 			}
 		}
-		.safeAreaInset(edge: .bottom, spacing: 0) {
-			DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
-				.bottomBarBackdrop(.groundTop)
-				// Read last, as it's at the bottom: VoiceOver put it before the dish.
-				.accessibilitySortPriority(-1)
-		}
+		.bottomBar(ground: .groundTop, spacing: 0) { addBar }
+	}
+
+	private var addBar: some View {
+		DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
+			// Read last, as it's at the bottom: VoiceOver put it before the dish.
+			.accessibilitySortPriority(-1)
 	}
 
 	// MARK: - Photo
@@ -215,7 +217,7 @@ struct DishDetailView: View {
 	private var title: some View {
 		Text(verbatim: dish.title)
 			.font(.display)
-			.limitedToFirstAccessibilitySize()
+			.limitedToWholeWords()
 			.foregroundStyle(Color.ink)
 			.fixedSize(horizontal: false, vertical: true)
 			.accessibilityAddTraits(.isHeader)

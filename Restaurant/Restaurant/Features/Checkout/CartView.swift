@@ -48,6 +48,9 @@ struct CartView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
+			.endingWithBar {
+				if !order.isEmpty { payBar }
+			}
 			// An empty order centers its message below the title.
 			.filling(order.isEmpty ? visibleHeight : 0, alignment: .top)
 		}
@@ -55,8 +58,8 @@ struct CartView: View {
 		.scrollDismissesKeyboard(.interactively)
 		.background(GoldenHourBackground())
 		.barTitle("Your order", isShown: isTitleInBar)
-		.safeAreaInset(edge: .bottom) {
-			if !order.isEmpty { payBar.bottomBarBackdrop() }
+		.bottomBar {
+			if !order.isEmpty { payBar }
 		}
 		.sheet(isPresented: $isSigningIn) {
 			SignInSheet {}
@@ -307,7 +310,7 @@ struct CartView: View {
 				} else if checkout.paymentMethod == .applePay {
 					PayWithApplePayButton(.plain, action: startPayment)
 						.payWithApplePayButtonStyle(.white)
-						.frame(height: 52)
+						.frame(height: dynamicTypeSize.putsBarsInPage ? 80 : 52)
 						.clipShape(Capsule())
 						// PassKit's button is a UIKit view: faded in when
 						// pickup replaces "Add an address", it stayed invisible.

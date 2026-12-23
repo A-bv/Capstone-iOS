@@ -34,7 +34,7 @@ struct MenuHero: View {
 			// greet by name or by the time of day.
 			Text("Our menu")
 				.font(.display)
-				.limitedToFirstAccessibilitySize()
+				.limitedToWholeWords()
 				.foregroundStyle(.white)
 				.shadow(color: .black.opacity(0.45), radius: 10)
 				.fixedSize(horizontal: false, vertical: true)

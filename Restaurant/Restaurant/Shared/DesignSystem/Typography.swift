@@ -49,12 +49,11 @@ private final class BoldText {
 }
 
 extension View {
-	/// Stops a large title or a bottom bar from growing past the first
-	/// accessibility text size: beyond it, a 52 pt title breaks its words and a
-	/// bar covers the screen of a small iPhone. Running text still grows to the
-	/// largest size.
-	func limitedToFirstAccessibilitySize() -> some View {
-		dynamicTypeSize(...DynamicTypeSize.accessibility1)
+	/// Stops a 52 pt title at half as large again: beyond, its longest words,
+	/// such as "Commande", break in the middle on a small iPhone. All other
+	/// text grows to the largest size.
+	func limitedToWholeWords() -> some View {
+		dynamicTypeSize(...DynamicTypeSize.accessibility3)
 	}
 
 	/// A capitalized label above a group, such as "YOUR ITEMS".

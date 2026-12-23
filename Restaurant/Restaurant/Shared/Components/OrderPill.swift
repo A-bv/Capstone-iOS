@@ -18,7 +18,7 @@ struct OrderPill<Trailing: View>: View {
 		// Side by side, or the total above a full-width action at
 		// accessibility text sizes, so the action's title stays whole. An
 		// iPhone on its side has the width for both, and no height to spare.
-		let isStacked = dynamicTypeSize.isAccessibilitySize && verticalSizeClass != .compact
+		let isStacked = dynamicTypeSize.putsBarsInPage || (dynamicTypeSize.isAccessibilitySize && verticalSizeClass != .compact)
 		let layout = isStacked
 			? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
 			: AnyLayout(HStackLayout(spacing: Spacing.medium))
@@ -60,66 +60,6 @@ struct OrderPill<Trailing: View>: View {
 		.cardShadow()
 		.padding(.horizontal, Spacing.large)
 		.padding(.bottom, Spacing.small)
-	}
-}
-
-extension View {
-	/// Marks a bar that floats over the content at the bottom of a screen,
-	/// so UI tests can tell text hidden under it from text on screen. Its
-	/// controls stay separate VoiceOver elements.
-	func floatingBar() -> some View {
-		voiceOverSection()
-			.accessibilityIdentifier("floatingBar")
-			.limitedToFirstAccessibilitySize()
-	}
-
-	/// The page's ground behind a bottom bar: opaque behind the bar itself,
-	/// however tall, and fading out just above it, so content scrolling
-	/// under the bar fades away instead of showing between its buttons.
-	func bottomBarBackdrop(_ ground: Color = .groundBottom) -> some View {
-		let fade: CGFloat = 32
-		return background(alignment: .bottom) {
-			VStack(spacing: 0) {
-				LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
-					.frame(height: fade)
-				ground
-			}
-			.padding(.top, -fade)
-			.ignoresSafeArea(edges: [.bottom, .horizontal])
-			.allowsHitTesting(false)
-			.accessibilityHidden(true)
-		}
-	}
-}
-
-extension View {
-	/// For a scrolling tab root: what scrolls behind the tab bar fades into
-	/// the page, so no half-hidden title or button shows around it.
-	func tabBarFade() -> some View {
-		overlay(alignment: .bottom) {
-			Color.clear
-				.frame(maxWidth: .infinity)
-				.frame(height: 0)
-				.bottomBarBackdrop()
-		}
-	}
-}
-
-/// A screen's one or two main buttons, floating at its bottom: one above the
-/// other, or side by side on an iPhone on its side, where height is short.
-struct BottomButtons<Content: View>: View {
-	@ViewBuilder let content: Content
-
-	@Environment(\.verticalSizeClass) private var verticalSizeClass
-
-	var body: some View {
-		let layout = verticalSizeClass == .compact
-			? AnyLayout(HStackLayout(spacing: Spacing.small))
-			: AnyLayout(VStackLayout(spacing: Spacing.small))
-		layout { content }
-			.padding(.horizontal, Spacing.large)
-			.padding(.bottom, Spacing.small)
-			.bottomBarBackdrop()
 	}
 }
 

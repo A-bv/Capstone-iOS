@@ -71,7 +71,7 @@ struct OnboardingView: View {
 			}
 			Text("Family recipes, delivered.")
 				.font(isShortScreen ? .sectionTitle : .display)
-				.limitedToFirstAccessibilitySize()
+				.limitedToWholeWords()
 				.foregroundStyle(.white)
 				.shadow(color: .black.opacity(0.45), radius: 10)
 				.fixedSize(horizontal: false, vertical: true)

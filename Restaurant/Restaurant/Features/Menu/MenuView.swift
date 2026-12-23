@@ -44,6 +44,11 @@ struct MenuView: View {
 						.padding(.horizontal, Spacing.large)
 						.padding(.top, -28)
 
+					if dynamicTypeSize.putsBarsInPage, let active = shownOrder {
+						activeOrderPill(active)
+							.padding(.top, Spacing.medium)
+					}
+
 					if showsCourseBar {
 						// Where the bar sits in the flow. Once that passes
 						// the top, the bar is moved down by as much, so it
@@ -124,12 +129,9 @@ struct MenuView: View {
 		.toolbarColorScheme(isHeroUnderBar ? .dark : nil, for: .navigationBar)
 		.modifier(TopEdgeEffect(isHidden: isHeroUnderBar))
 		.toolbar { toolbar }
-		.safeAreaInset(edge: .bottom) {
-			// Out of the way while searching: with the keyboard up it covers
-			// the results.
-			if let active = tracker.activeOrder, !isSearching {
+		.bottomBar {
+			if let active = shownOrder {
 				activeOrderPill(active)
-					.bottomBarBackdrop()
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}
@@ -312,7 +314,12 @@ struct MenuView: View {
 
 	// MARK: - Order pill
 
-	/// The order on its way, with the way to follow it.
+	/// The order on its way. Out of the way while searching: with the keyboard
+	/// up it covers the results.
+	private var shownOrder: PlacedOrder? { isSearching ? nil : tracker.activeOrder }
+
+	/// The order on its way, with the way to follow it. At the largest text
+	/// sizes it's under the search field: the end of the menu is far.
 	private func activeOrderPill(_ active: PlacedOrder) -> some View {
 		OrderPill(
 			caption: Text(verbatim: active.status.title(for: active.fulfillment)),

@@ -59,6 +59,7 @@ struct SurfaceButtonStyle: ButtonStyle {
 		configuration.label
 			.font(.body17Bold)
 			.foregroundStyle(role == .destructive ? Color.destructive : Color.ink)
+			.multilineTextAlignment(.center)
 			.padding(.horizontal, Spacing.xLarge)
 			.frame(maxWidth: .infinity, minHeight: 52)
 			.background(Color.surface, in: Capsule())
