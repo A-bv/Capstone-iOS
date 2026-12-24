@@ -60,7 +60,7 @@ struct DishFacts: Equatable {
 	var tags: [Tag]
 	/// The restaurant's own photo in the app, for a dish the feed has no
 	/// usable photo of: the feed's fish and dessert photos are blank.
-	var photo: String? = nil
+	var photo: String?
 
 	/// The facts for a dish of the feed, or nil for a dish this catalog
 	/// doesn't know, which then shows only what the feed sends.

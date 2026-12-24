@@ -96,8 +96,8 @@ final class StubURLProtocol: URLProtocol {
 		replies.withLock { $0[url] = Reply(status: status, data: data) }
 	}
 
-	override class func canInit(with request: URLRequest) -> Bool { true }
-	override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+	override static func canInit(with request: URLRequest) -> Bool { true }
+	override static func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
 	override func startLoading() {
 		guard let client, let url = request.url else { return }

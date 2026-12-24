@@ -1,0 +1,32 @@
+# SwiftLint, run by the "SwiftLint" job in .github/workflows/ci.yml.
+# The default rules; every change to them is explained.
+
+excluded:
+  - DerivedData
+
+disabled_rules:
+  - void_function_in_ternary # takes a ternary that gives a color or a text for a call
+
+line_length:
+  warning: 300 # a SwiftUI modifier or a sentence to translate stays on one line
+  error: 400
+  ignores_comments: true
+
+identifier_name:
+  min_length: 1 # x and y for a point, r, g and b for a color
+
+trailing_comma:
+  mandatory_comma: true # one line per change when a list grows
+
+file_length:
+  warning: 600 # room for one test file per subject
+
+type_body_length:
+  warning: 400
+  error: 600
+
+function_body_length:
+  warning: 60 # a screen's views in one place
+
+function_parameter_count:
+  warning: 6

@@ -163,8 +163,8 @@ struct CheckoutTests {
 
 	@Test func anOrderSavedBeforeNotesWereKeptStillLoads() throws {
 		let placed = place(on: makeTracker())
-		let saved = try #require(defaults.data(forKey: "orderHistory"))
-		#expect(!String(decoding: saved, as: UTF8.self).contains("kitchenNote"), "Without a note, the order is saved as before")
+		let saved = try #require(String(data: defaults.data(forKey: "orderHistory") ?? Data(), encoding: .utf8))
+		#expect(!saved.contains("kitchenNote"), "Without a note, the order is saved as before")
 		#expect(makeTracker().order(placed.id)?.kitchenNote == nil)
 	}
 

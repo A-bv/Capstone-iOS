@@ -14,7 +14,22 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Nothing here writes to the repository.
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/realm/swiftlint:0.57.0
+    steps:
+      - uses: actions/checkout@v7
+      # Errors fail the job; warnings show next to the line.
+      - name: Lint
+        run: swiftlint lint --reporter github-actions-logging
+
   test:
     name: Build and test
     # Liquid Glass and the scroll edge effect need the iOS 26 SDK, which ships
