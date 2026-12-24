@@ -183,6 +183,21 @@ struct MenuTests {
 		#expect(server.state == .failed(String(localized: "The menu isn't available right now. Please try again later.")))
 	}
 
+	@Test func theMenuSavedByAnEarlierVersionTakesTheNewName() throws {
+		let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		defer { try? FileManager.default.removeItem(at: folder) }
+		for suffix in ["", "-shm", "-wal"] {
+			try Data(suffix.utf8).write(to: folder.appending(path: "ExampleDatabase.sqlite\(suffix)"))
+		}
+
+		PersistenceController.moveFormerStore(in: folder)
+		PersistenceController.moveFormerStore(in: folder)
+
+		#expect(try FileManager.default.contentsOfDirectory(atPath: folder.path()).sorted() == ["MenuCache.sqlite", "MenuCache.sqlite-shm", "MenuCache.sqlite-wal"])
+		#expect(try Data(contentsOf: folder.appending(path: "MenuCache.sqlite-wal")) == Data("-wal".utf8))
+	}
+
 	// MARK: - Server errors
 
 	@Test(arguments: [404, 500])

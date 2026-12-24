@@ -14,9 +14,9 @@ struct PersistenceController {
 	// nonisolated(unsafe): an NSManagedObjectModel is immutable once built and
 	// safe to read from any thread, but it isn't marked Sendable by Core Data.
 	private nonisolated(unsafe) static let model: NSManagedObjectModel = {
-		guard let url = Bundle(for: Dish.self).url(forResource: "ExampleDatabase", withExtension: "momd"),
+		guard let url = Bundle(for: Dish.self).url(forResource: "MenuCache", withExtension: "momd"),
 			  let model = NSManagedObjectModel(contentsOf: url) else {
-			fatalError("Missing Core Data model 'ExampleDatabase'")
+			fatalError("Missing Core Data model 'MenuCache'")
 		}
 		return model
 	}()
@@ -24,9 +24,11 @@ struct PersistenceController {
 	/// - Parameter inMemory: when true, backs the store with /dev/null so tests
 	///   and previews get a fresh, disposable store instead of the on-disk cache.
 	init(inMemory: Bool = false) {
-		let container = NSPersistentContainer(name: "ExampleDatabase", managedObjectModel: Self.model)
+		let container = NSPersistentContainer(name: "MenuCache", managedObjectModel: Self.model)
 		if inMemory {
 			container.persistentStoreDescriptions.first?.url = URL(fileURLWithPath: "/dev/null")
+		} else {
+			Self.moveFormerStore(in: NSPersistentContainer.defaultDirectoryURL())
 		}
 
 		container.loadPersistentStores { description, error in
@@ -53,5 +55,17 @@ struct PersistenceController {
 
 		container.viewContext.automaticallyMergesChangesFromParent = true
 		self.container = container
+	}
+
+	/// Earlier versions kept the menu under another name. Its files take the
+	/// new one, so the menu still opens offline after an update.
+	static func moveFormerStore(in directory: URL) {
+		let files = FileManager.default
+		for suffix in ["-wal", "-shm", ""] {
+			let former = directory.appending(path: "ExampleDatabase.sqlite\(suffix)")
+			try? files.moveItem(at: former, to: directory.appending(path: "MenuCache.sqlite\(suffix)"))
+			// Still there only if the new file already was.
+			try? files.removeItem(at: former)
+		}
 	}
 }
