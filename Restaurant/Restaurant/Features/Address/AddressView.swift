@@ -116,14 +116,18 @@ struct AddressRow: View {
 		}
 		.buttonStyle(.plain)
 		// Two buttons for VoiceOver: an action would be read after the row.
+		// Side by side over the row, where the keyboard's highlight shows.
 		.accessibilityRepresentation {
-			VStack {
+			HStack(spacing: 0) {
 				Button(action: onSelect) {
 					Text(verbatim: [address.summary, address.locality, address.instructions].filter { !$0.isEmpty }.joined(separator: ", "))
 				}
+				.frame(maxWidth: .infinity, maxHeight: .infinity)
 				.accessibilityInputLabels([Text(verbatim: address.summary)])
 				.accessibilityAddTraits(isSelected && showsRadio ? .isSelected : [])
 				Button("Delete \(address.summary)") { isConfirmingDelete = true }
+					.frame(width: Metrics.minimumTapTarget)
+					.frame(maxHeight: .infinity)
 			}
 		}
 		.contextMenu {

@@ -3,9 +3,10 @@ import SwiftUI
 extension View {
 	/// A section of the screen for VoiceOver: its Containers rotor goes from
 	/// one to the next, and a sideways swipe goes through what's inside. Keep
-	/// sections side by side: the rotor skips a section in another.
+	/// sections side by side: the rotor skips a section in another. Only while
+	/// VoiceOver is on: iOS keeps the keyboard out of a section's text fields.
 	func voiceOverSection() -> some View {
-		accessibilityElement(children: .contain)
+		modifier(VoiceOverSection())
 	}
 
 	/// A button that can't be used yet. VoiceOver reads why right after its
@@ -22,6 +23,18 @@ extension View {
 			.accessibilityLabel(Text(text))
 			// Still text: without the trait, it reads as a control.
 			.accessibilityAddTraits(.isStaticText)
+	}
+}
+
+private struct VoiceOverSection: ViewModifier {
+	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+
+	func body(content: Content) -> some View {
+		if isVoiceOverOn {
+			content.accessibilityElement(children: .contain)
+		} else {
+			content
+		}
 	}
 }
 
