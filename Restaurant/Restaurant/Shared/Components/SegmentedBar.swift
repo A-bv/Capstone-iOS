@@ -78,9 +78,12 @@ struct SegmentedBar<ID: Hashable>: View {
 						if isSelected {
 							Capsule()
 								.liftedFill(Color.surface)
+								// The thumb alone is too close to the bar's color.
 								.overlay {
 									if contrast == .increased || differentiateWithoutColor {
 										Capsule().strokeBorder(Color.brandText, lineWidth: 1.5)
+									} else {
+										Capsule().strokeBorder(Color.inkTertiary, lineWidth: 1)
 									}
 								}
 								.matchedGeometryEffect(id: "thumb", in: thumb)

@@ -85,13 +85,7 @@ struct RateView: View {
 					Button {
 						withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { rating = value }
 					} label: {
-						Image("LemonMark")
-							.resizable()
-							.scaledToFit()
-							.accessibilityIgnoresInvertColors()
-							.frame(height: 40)
-							.saturation(rating >= value ? 1 : 0)
-							.opacity(rating >= value ? 1 : 0.35)
+						RatingLemon(isOn: rating >= value)
 							.scaleEffect(rating == value ? 1.18 : 1)
 							.frame(maxWidth: .infinity, minHeight: 56)
 							.contentShape(Rectangle())
@@ -196,5 +190,44 @@ struct RateView: View {
 		sentCount += 1
 		VoiceOver.announce(String(localized: "Enjoy your meal, and thanks for your rating!"), after: .seconds(1))
 		dismiss()
+	}
+}
+
+/// A lemon of the rating: yellow once given, else pale with an outline dark
+/// enough to be seen on the card.
+private struct RatingLemon: View {
+	let isOn: Bool
+
+	/// The image has no outline of its own: its shape is drawn in eight
+	/// directions around the card's color.
+	private static let outline = (0..<8).map { step in
+		let angle = Double(step) * .pi / 4
+		return CGSize(width: cos(angle), height: sin(angle))
+	}
+
+	var body: some View {
+		ZStack {
+			if !isOn {
+				ForEach(Self.outline.indices, id: \.self) { index in
+					shape(Color.inkTertiary).offset(Self.outline[index])
+				}
+				shape(Color.surface)
+			}
+			Image("LemonMark")
+				.resizable()
+				.scaledToFit()
+				.accessibilityIgnoresInvertColors()
+				.saturation(isOn ? 1 : 0)
+				.opacity(isOn ? 1 : 0.35)
+		}
+		.frame(height: 40)
+	}
+
+	private func shape(_ color: Color) -> some View {
+		Image("LemonMark")
+			.renderingMode(.template)
+			.resizable()
+			.scaledToFit()
+			.foregroundStyle(color)
 	}
 }
