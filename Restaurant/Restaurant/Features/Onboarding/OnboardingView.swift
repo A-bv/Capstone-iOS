@@ -10,6 +10,7 @@ struct OnboardingView: View {
 	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var isKeyboardUp = false
 	@State private var heroMinY: CGFloat = 0
+	@State private var heroTextHeight: CGFloat = 0
 	/// The iPhone SE's screen is too short for the full hero and the form.
 	@State private var isShortScreen = false
 	/// The screen's height above the home indicator: the photo takes what the
@@ -64,22 +65,25 @@ struct OnboardingView: View {
 	private var hero: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
 			Spacer(minLength: isShortScreen ? 72 : 96)
-			if !isShortScreen {
-				Text("Mediterranean · Chicago")
-					.eyebrowStyle(.white.opacity(0.85))
-					.accessibilityHidden(true)
+			VStack(alignment: .leading, spacing: Spacing.small) {
+				if !isShortScreen {
+					Text("Mediterranean · Chicago")
+						.eyebrowStyle(.white.opacity(0.85))
+						.accessibilityHidden(true)
+				}
+				Text("Family recipes, delivered.")
+					.font(isShortScreen ? .sectionTitle : .display)
+					.limitedToWholeWords()
+					.foregroundStyle(.white)
+					.shadow(color: .black.opacity(0.45), radius: 10)
+					.fixedSize(horizontal: false, vertical: true)
+					.accessibilityAddTraits(.isHeader)
+					.screenTitle()
 			}
-			Text("Family recipes, delivered.")
-				.font(isShortScreen ? .sectionTitle : .display)
-				.limitedToWholeWords()
-				.foregroundStyle(.white)
-				.shadow(color: .black.opacity(0.45), radius: 10)
-				.fixedSize(horizontal: false, vertical: true)
-				.accessibilityAddTraits(.isHeader)
-				.screenTitle()
+			.padding(.bottom, CornerRadius.sheet + (isShortScreen ? Spacing.medium : Spacing.large))
+			.onGeometryChange(for: CGFloat.self, of: \.size.height) { heroTextHeight = $0 }
 		}
 		.padding(.horizontal, Spacing.xLarge)
-		.padding(.bottom, CornerRadius.sheet + (isShortScreen ? Spacing.medium : Spacing.large))
 		// Short enough that the whole sign-in fits on one screen, down to the
 		// iPhone SE, with no scrolling.
 		.frame(maxWidth: .infinity, minHeight: verticalSizeClass == .compact ? 150 : isShortScreen ? 220 : 300, alignment: .bottomLeading)
@@ -89,7 +93,7 @@ struct OnboardingView: View {
 			GeometryReader { proxy in
 				HeroPhoto()
 					.frame(width: proxy.size.width, height: proxy.size.height + heroStretch)
-					.overlay { HeroScrim() }
+					.overlay { HeroScrim(textHeight: heroTextHeight) }
 					.clipped()
 					.offset(y: -heroStretch)
 			}

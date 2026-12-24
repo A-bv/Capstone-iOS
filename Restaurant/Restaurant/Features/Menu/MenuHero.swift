@@ -14,6 +14,7 @@ struct MenuHero: View {
 	@Binding var isUnderBar: Bool
 
 	@State private var minY: CGFloat = 0
+	@State private var textHeight: CGFloat = 0
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -24,29 +25,32 @@ struct MenuHero: View {
 			// On an iPhone on its side the photo is a strip: the title comes
 			// right under the bar, without the line above it.
 			Spacer(minLength: topInset + (isOnItsSide ? 0 : 40))
-			if !isOnItsSide {
-				Text("Mediterranean · Chicago")
-					.eyebrowStyle(.white.opacity(0.85))
-					// Decoration: VoiceOver's top section is the title and its line.
-					.accessibilityHidden(true)
+			VStack(alignment: .leading, spacing: Spacing.small) {
+				if !isOnItsSide {
+					Text("Mediterranean · Chicago")
+						.eyebrowStyle(.white.opacity(0.85))
+						// Decoration: VoiceOver's top section is the title and its line.
+						.accessibilityHidden(true)
+				}
+				// A plain title: the menu is the same for everyone, so it doesn't
+				// greet by name or by the time of day.
+				Text("Our menu")
+					.font(.display)
+					.limitedToWholeWords()
+					.foregroundStyle(.white)
+					.shadow(color: .black.opacity(0.45), radius: 10)
+					.fixedSize(horizontal: false, vertical: true)
+					.accessibilityAddTraits(.isHeader)
+					.screenTitle(isPushed: false)
+				Text("Family recipes, served with a modern twist.")
+					.font(.secondary)
+					.foregroundStyle(.white.opacity(0.92))
+					.fixedSize(horizontal: false, vertical: true)
 			}
-			// A plain title: the menu is the same for everyone, so it doesn't
-			// greet by name or by the time of day.
-			Text("Our menu")
-				.font(.display)
-				.limitedToWholeWords()
-				.foregroundStyle(.white)
-				.shadow(color: .black.opacity(0.45), radius: 10)
-				.fixedSize(horizontal: false, vertical: true)
-				.accessibilityAddTraits(.isHeader)
-				.screenTitle(isPushed: false)
-			Text("Family recipes, served with a modern twist.")
-				.font(.secondary)
-				.foregroundStyle(.white.opacity(0.92))
-				.fixedSize(horizontal: false, vertical: true)
+			.padding(.bottom, Spacing.xxLarge + Spacing.small)
+			.onGeometryChange(for: CGFloat.self, of: \.size.height) { textHeight = $0 }
 		}
 		.padding(.horizontal, Spacing.xLarge)
-		.padding(.bottom, Spacing.xxLarge + Spacing.small)
 		.frame(maxWidth: .infinity, minHeight: height + topInset, alignment: .bottomLeading)
 		.background {
 			photo
@@ -72,7 +76,7 @@ struct MenuHero: View {
 			HeroPhoto()
 				.frame(width: proxy.size.width, height: proxy.size.height + stretch)
 				.offset(y: parallaxOffset - stretch)
-				.overlay { HeroScrim(textStart: 0.58).offset(y: -stretch) }
+				.overlay { HeroScrim(textHeight: textHeight, lowestStart: 0.58).offset(y: -stretch) }
 		}
 		.accessibilityHidden(true)
 	}
