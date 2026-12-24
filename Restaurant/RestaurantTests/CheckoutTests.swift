@@ -353,6 +353,16 @@ struct CheckoutTests {
 		#expect(presenter.events == ["start", "update", "update", "end"])
 	}
 
+	@Test func aForgottenOrderLeavesTheLockScreenAtOnce() {
+		let tracker = makeTracker()
+		let presenter = ActivitySpy()
+		tracker.activityPresenter = presenter
+		place(on: tracker)
+		tracker.removeAll()
+
+		#expect(presenter.events == ["start", "end at once"])
+	}
+
 	@Test func pickupNamesItsLastStepsDifferently() {
 		// Compared to the delivery names rather than to English text, so the
 		// test passes whatever the simulator's language.
@@ -458,5 +468,5 @@ private final class ActivitySpy: OrderActivityPresenting {
 	private(set) var events: [String] = []
 	func start(_ order: PlacedOrder) { events.append("start") }
 	func update(_ order: PlacedOrder) { events.append("update") }
-	func end(_ order: PlacedOrder) { events.append("end") }
+	func end(_ order: PlacedOrder, immediately: Bool) { events.append(immediately ? "end at once" : "end") }
 }

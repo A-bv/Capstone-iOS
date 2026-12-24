@@ -798,16 +798,6 @@
         }
       }
     },
-    "Deleting your account in Profile › Personal details erases all of it from the app." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer votre compte dans Profil › Informations personnelles efface tout de l’app."
-          }
-        }
-      }
-    },
     "Deliver here" : {
       "localizations" : {
         "fr" : {
@@ -1648,6 +1638,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se déconnecter ?"
+          }
+        }
+      }
+    },
+    "Logging out or deleting your account erases all of it from the app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter ou supprimer votre compte efface tout de l’app."
           }
         }
       }
@@ -3410,16 +3410,6 @@
         }
       }
     },
-    "Your details stay off this iPhone until you sign up again. Your order in progress is cleared." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos informations sont retirées de cet iPhone jusqu’à votre prochaine inscription. Votre commande en cours est vidée."
-          }
-        }
-      }
-    },
     "Your details, addresses and orders appear here once you sign in." : {
       "localizations" : {
         "fr" : {
@@ -3456,6 +3446,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre commande"
+          }
+        }
+      }
+    },
+    "Your order in progress is cleared." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre commande en cours est vidée."
           }
         }
       }

@@ -21,7 +21,7 @@ enum LegalPage: String, Hashable, Identifiable {
 			[
 				"Little Lemon keeps your email, phone number, name, delivery addresses, orders and reviews on this iPhone only.",
 				"Nothing is sent to a server, sold or used to track you. The menu is downloaded from a public feed, and dish photos are loaded from it.",
-				"Deleting your account in Profile › Personal details erases all of it from the app.",
+				"Logging out or deleting your account erases all of it from the app.",
 			]
 		case .terms:
 			[

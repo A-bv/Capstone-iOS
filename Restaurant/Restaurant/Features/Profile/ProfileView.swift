@@ -58,7 +58,9 @@ struct ProfileView: View {
 			Button(accounts.isSignedIn ? "Log out" : "Leave", role: .destructive) { app.logOut() }
 			Button("Stay", role: .cancel) {}
 		} message: {
-			Text("Your details stay off this iPhone until you sign up again. Your order in progress is cleared.")
+			Text(accounts.isSignedIn
+				? "Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone."
+				: "Your order in progress is cleared.")
 		}
 	}
 

@@ -139,16 +139,20 @@ struct OrderTests {
 		#expect(order.subtotal == Decimal(string: "32.50"))
 	}
 
-	@Test func clearEmptiesTheOrderButKeepsTheChoices() {
+	@Test func clearForgetsTheOrderAndItsChoices() {
 		let order = OrderStore()
 		order.add(pasta)
 		order.fulfillment = .pickup
+		order.tip = .none
+		order.paymentMethod = .card
 		order.kitchenNote = "No basil"
 		order.clear()
 
 		#expect(order.isEmpty)
 		#expect(order.kitchenNote.isEmpty)
-		#expect(order.fulfillment == .pickup)
+		#expect(order.fulfillment == .delivery)
+		#expect(order.tip == .fifteen)
+		#expect(order.paymentMethod == .applePay)
 	}
 
 	@Test func unreadablePriceCountsAsZero() {

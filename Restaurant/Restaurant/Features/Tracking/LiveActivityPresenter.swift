@@ -28,12 +28,10 @@ final class LiveActivityPresenter: OrderActivityPresenting {
 		Task { await Self.update(orderID: orderID, with: content) }
 	}
 
-	func end(_ order: PlacedOrder) {
+	func end(_ order: PlacedOrder, immediately: Bool) {
 		let orderID = order.id.uuidString
 		let content = content(for: order)
-		// A delivered order stays on the Lock Screen a little while; a
-		// cancelled one leaves at once.
-		let dismissal: ActivityUIDismissalPolicy = order.isCancelled ? .immediate : .after(.now.addingTimeInterval(15 * 60))
+		let dismissal: ActivityUIDismissalPolicy = immediately ? .immediate : .after(.now.addingTimeInterval(15 * 60))
 		Task { await Self.end(orderID: orderID, with: content, dismissal: dismissal) }
 	}
 

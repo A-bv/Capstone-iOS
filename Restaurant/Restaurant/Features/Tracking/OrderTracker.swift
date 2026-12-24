@@ -7,7 +7,9 @@ import Observation
 protocol OrderActivityPresenting: AnyObject {
 	func start(_ order: PlacedOrder)
 	func update(_ order: PlacedOrder)
-	func end(_ order: PlacedOrder)
+	/// - Parameter immediately: Removes it at once, instead of leaving it on
+	///   the Lock Screen a little while.
+	func end(_ order: PlacedOrder, immediately: Bool)
 }
 
 /// Places paid orders, moves them through their steps and keeps them as the
@@ -73,7 +75,7 @@ final class OrderTracker {
 		persist()
 		let order = orders[index]
 		if order.isFinished {
-			activityPresenter?.end(order)
+			activityPresenter?.end(order, immediately: false)
 		} else {
 			activityPresenter?.update(order)
 			scheduleNextStep(for: id)
@@ -91,7 +93,7 @@ final class OrderTracker {
 		timers[id]?.cancel()
 		timers[id] = nil
 		persist()
-		activityPresenter?.end(orders[index])
+		activityPresenter?.end(orders[index], immediately: true)
 	}
 
 	/// Stops the clock while the person decides whether to cancel.
@@ -107,11 +109,11 @@ final class OrderTracker {
 		scheduleNextStep(for: id)
 	}
 
-	/// Forgets every order, when the account is deleted.
+	/// Forgets every order, when the person logs out.
 	func removeAll() {
 		timers.values.forEach { $0.cancel() }
 		timers = [:]
-		orders.forEach { activityPresenter?.end($0) }
+		orders.forEach { activityPresenter?.end($0, immediately: true) }
 		orders = []
 		store.remove()
 	}

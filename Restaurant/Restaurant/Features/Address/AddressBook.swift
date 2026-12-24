@@ -111,7 +111,7 @@ final class AddressBook {
 		persist()
 	}
 
-	/// Forgets every address, when the account is deleted.
+	/// Forgets every address, when the person logs out.
 	func removeAll() {
 		addresses = []
 		selectedID = nil

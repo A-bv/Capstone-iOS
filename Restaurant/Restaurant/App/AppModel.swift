@@ -58,14 +58,20 @@ final class AppModel {
 	}
 
 	/// Erases everything the app keeps about the person: account, addresses,
-	/// orders and reviews. The menu cache stays, since it holds nothing personal.
-	func deleteAccount() {
+	/// orders and reviews. With no server to find them again, logging out and
+	/// deleting the account do the same: whoever signs in next must not see
+	/// them. The menu cache stays, since it holds nothing personal.
+	func logOut() {
 		tracker.removeAll()
 		addresses.removeAll()
 		feedback.removeAll()
 		order.clear()
 		router.popToRoot()
 		account.logOut()
+	}
+
+	func deleteAccount() {
+		logOut()
 	}
 
 	/// Logs out an account made with Sign in with Apple once the person has
@@ -76,11 +82,5 @@ final class AppModel {
 		if await !isAppleIDActive(userID), account.account?.appleUserID == userID {
 			logOut()
 		}
-	}
-
-	func logOut() {
-		order.clear()
-		router.popToRoot()
-		account.logOut()
 	}
 }

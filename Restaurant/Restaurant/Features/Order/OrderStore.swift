@@ -148,9 +148,12 @@ final class OrderStore {
 		if kitchenNote == note { kitchenNote = "" }
 	}
 
-	/// Empties the order, keeping the customer's usual choices.
+	/// Back to a new order, when the person logs out.
 	func clear() {
 		lines = []
 		kitchenNote = ""
+		fulfillment = .delivery
+		tip = .fifteen
+		paymentMethod = .applePay
 	}
 }

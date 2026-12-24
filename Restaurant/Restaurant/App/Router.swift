@@ -90,6 +90,7 @@ final class Router {
 	func popToRoot() {
 		paths = [:]
 		tab = .menu
+		presentedDish = nil
 	}
 
 	/// The order tab at its first screen: the order being put together.

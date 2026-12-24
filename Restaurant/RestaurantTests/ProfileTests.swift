@@ -121,9 +121,12 @@ struct ProfileTests {
 		#expect(email.account.isSignedIn, "Only accounts made with Apple are checked")
 	}
 
-	// MARK: - Deleting the account
+	// MARK: - Logging out and deleting the account
 
-	@Test func deletingTheAccountErasesEverythingPersonal() {
+	/// Both erase the same: whoever signs in next must see nothing of the
+	/// person before.
+	@Test(arguments: [AppModel.logOut, AppModel.deleteAccount])
+	func leavingErasesEverythingPersonal(leave: @MainActor (AppModel) -> () -> Void) {
 		let app = AppModel(
 			defaults: defaults,
 			menuService: EmptyMenuService(),
@@ -132,16 +135,26 @@ struct ProfileTests {
 		)
 		app.account.update(jane)
 		app.addresses.add(DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago"))
+		let placed = app.tracker.place(lines: [], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card)
+		app.feedback.submit(Feedback(orderID: placed.id, rating: 5, highlights: [], note: "", date: .now))
+		app.order.kitchenNote = "Nut allergy"
 		app.router.tab = .profile
 		app.router.push(.about)
+		app.router.presentedDish = MenuDish(id: "Pasta", title: "Pasta", price: "10", description: "", imageURL: nil, category: "mains")
 
-		app.deleteAccount()
+		leave(app)()
 
 		#expect(!app.account.isSignedIn)
 		#expect(app.addresses.addresses.isEmpty)
 		#expect(app.tracker.orders.isEmpty)
+		#expect(app.feedback.entries.isEmpty)
+		#expect(app.order.kitchenNote.isEmpty)
 		#expect(app.router.path.isEmpty)
-		#expect(AddressBook(defaults: defaults).addresses.isEmpty, "Nothing comes back after a relaunch")
+		#expect(app.router.presentedDish == nil)
+		// Nothing comes back after a relaunch.
+		#expect(AddressBook(defaults: defaults).addresses.isEmpty)
+		#expect(OrderTracker(defaults: defaults, autoAdvance: false).orders.isEmpty)
+		#expect(FeedbackStore(defaults: defaults).entries.isEmpty)
 	}
 }
 
