@@ -11,11 +11,11 @@
 The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. Native SwiftUI with no third-party dependencies, in English and French. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
 
 <p align="center">
-  <a href="Screenshots/menu.png"><img src="Screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first of four starters and the tab bar"></a>
-  <a href="Screenshots/dish.png"><img src="Screenshots/dish.png" width="160" alt="A dish, full screen: its photo, the name and price, a line that makes you want it, its calories, diet and allergens, the sauces and extras to tick, and the Add bar with the price"></a>
-  <a href="Screenshots/cart.png"><img src="Screenshots/cart.png" width="160" alt="The order: a row to add more dishes, the items with their extras to tick and steppers, a note for the kitchen, then delivery or pickup, and the total with the Apple Pay button above the tab bar"></a>
-  <a href="Screenshots/tracking.png"><img src="Screenshots/tracking.png" width="160" alt="Tracking: the pickup time on an olive card, a four-step timeline with each step's time, and buttons to rate the order and get help"></a>
-  <a href="Screenshots/profile.png"><img src="Screenshots/profile.png" width="160" alt="The profile: the account with its name and email, payment methods, order history, the restaurant, the log out button and the tab bar"></a>
+  <a href="docs/screenshots/menu.png"><img src="docs/screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first of four starters and the tab bar"></a>
+  <a href="docs/screenshots/dish.png"><img src="docs/screenshots/dish.png" width="160" alt="A dish, full screen: its photo, the name and price, a line that makes you want it, its calories, diet and allergens, the sauces and extras to tick, and the Add bar with the price"></a>
+  <a href="docs/screenshots/cart.png"><img src="docs/screenshots/cart.png" width="160" alt="The order: a row to add more dishes, the items with their extras to tick and steppers, a note for the kitchen, then delivery or pickup, and the total with the Apple Pay button above the tab bar"></a>
+  <a href="docs/screenshots/tracking.png"><img src="docs/screenshots/tracking.png" width="160" alt="Tracking: the pickup time on an olive card, a four-step timeline with each step's time, and buttons to rate the order and get help"></a>
+  <a href="docs/screenshots/profile.png"><img src="docs/screenshots/profile.png" width="160" alt="The profile: the account with its name and email, payment methods, order history, the restaurant, the log out button and the tab bar"></a>
 </p>
 
 ## Features
@@ -31,12 +31,12 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 - Use the app in English or French, in light or dark mode, at any text size, and with VoiceOver.
 
 <p align="center">
-  <img src="Screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
+  <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
 </p>
 
 ## Design
 
-The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion.
+The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion. The first version started from two Figma wireframes: [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig).
 
 <details>
 <summary>Palette, type and materials</summary>
