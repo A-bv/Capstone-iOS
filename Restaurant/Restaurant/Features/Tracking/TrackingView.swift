@@ -6,7 +6,7 @@ import SwiftUI
 struct TrackingView: View {
 	let orderID: PlacedOrder.ID
 
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(FeedbackStore.self) private var feedback
 	@Environment(Router.self) private var router
 

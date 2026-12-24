@@ -6,7 +6,7 @@ import SwiftUI
 struct MenuView: View {
 	@Bindable var viewModel: MenuViewModel
 
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 
 	@Environment(\.verticalSizeClass) private var verticalSizeClass
 	@State private var topInset: CGFloat = 0

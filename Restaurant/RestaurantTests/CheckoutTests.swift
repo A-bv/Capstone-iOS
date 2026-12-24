@@ -266,7 +266,7 @@ struct CheckoutTests {
 	}
 
 	@Test func theKitchenWaitsWhileSomeoneDecidesWhetherToCancel() async throws {
-		let tracker = OrderTracker(defaults: defaults, stepDuration: .milliseconds(50))
+		let tracker = TrackingStore(defaults: defaults, stepDuration: .milliseconds(50))
 		let order = place(on: tracker)
 		tracker.hold(order.id)
 		try await Task.sleep(for: .milliseconds(200))
@@ -327,7 +327,7 @@ struct CheckoutTests {
 		save(orderPlacedAt: placedAt)
 		let presenter = ActivitySpy()
 
-		let order = try #require(OrderTracker(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
+		let order = try #require(TrackingStore(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
 		#expect(order.status == .onTheWay)
 		#expect(order.date(of: .preparing) == placedAt.addingTimeInterval(25))
 		#expect(order.date(of: .onTheWay) == placedAt.addingTimeInterval(50))
@@ -340,14 +340,14 @@ struct CheckoutTests {
 		save(orderPlacedAt: placedAt)
 		let presenter = ActivitySpy()
 
-		let order = try #require(OrderTracker(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
+		let order = try #require(TrackingStore(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
 		#expect(order.status == .delivered)
 		#expect(order.date(of: .delivered) == placedAt.addingTimeInterval(75))
 		#expect(presenter.events == ["end"])
 	}
 
 	@Test func comingBackToTheAppLeavesAHeldOrderAlone() {
-		let tracker = OrderTracker(defaults: defaults, stepDuration: .seconds(25))
+		let tracker = TrackingStore(defaults: defaults, stepDuration: .seconds(25))
 		let held = place(on: tracker)
 		let other = place(on: tracker)
 		tracker.hold(held.id)
@@ -370,13 +370,13 @@ struct CheckoutTests {
 		tracker.hold(id)
 		tracker.resume(id)
 
-		let relaunched = OrderTracker(defaults: defaults, stepDuration: .seconds(25))
+		let relaunched = TrackingStore(defaults: defaults, stepDuration: .seconds(25))
 		#expect(relaunched.order(id)?.status == .confirmed)
 	}
 
 	@Test func anOrderMovesOnWhenTheClockIsSetBack() async throws {
 		save(orderPlacedAt: .now.addingTimeInterval(3600))
-		let tracker = OrderTracker(defaults: defaults, stepDuration: .milliseconds(50))
+		let tracker = TrackingStore(defaults: defaults, stepDuration: .milliseconds(50))
 		for _ in 0..<100 where tracker.activeOrder != nil { try await Task.sleep(for: .milliseconds(50)) }
 		#expect(tracker.activeOrder == nil)
 	}
@@ -435,7 +435,7 @@ struct CheckoutTests {
 		let order: OrderStore
 		let addresses: AddressStore
 		let accounts: AccountStore
-		let tracker: OrderTracker
+		let tracker: TrackingStore
 		let router: Router
 	}
 
@@ -469,12 +469,12 @@ struct CheckoutTests {
 		DefaultsStorage(key: "orderHistory", defaults: defaults).save([order])
 	}
 
-	private func makeTracker() -> OrderTracker {
-		OrderTracker(defaults: defaults, autoAdvance: false)
+	private func makeTracker() -> TrackingStore {
+		TrackingStore(defaults: defaults, autoAdvance: false)
 	}
 
 	@discardableResult
-	private func place(on tracker: OrderTracker) -> PlacedOrder {
+	private func place(on tracker: TrackingStore) -> PlacedOrder {
 		let lines = [OrderLine(dish: bruschetta, quantity: 1), OrderLine(dish: pasta, quantity: 1)]
 		return tracker.place(
 			lines: lines,

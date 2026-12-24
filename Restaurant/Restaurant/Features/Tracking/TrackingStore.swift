@@ -18,7 +18,7 @@ protocol OrderActivityPresenting: AnyObject {
 /// from the kitchen.
 @MainActor
 @Observable
-final class OrderTracker {
+final class TrackingStore {
 	private(set) var orders: [PlacedOrder] = []
 
 	/// The order still on its way, if any, for the menu's banner.

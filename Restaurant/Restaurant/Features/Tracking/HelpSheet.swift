@@ -5,7 +5,7 @@ import SwiftUI
 struct HelpSheet: View {
 	let order: PlacedOrder
 
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(\.dismiss) private var dismiss
 	@State private var isConfirmingCancel = false
 

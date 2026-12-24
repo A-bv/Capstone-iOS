@@ -6,7 +6,7 @@ import SwiftUI
 struct ConfirmationView: View {
 	let orderID: PlacedOrder.ID
 
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(Router.self) private var router
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.verticalSizeClass) private var verticalSizeClass

@@ -10,7 +10,7 @@ final class AppModel {
 	let account: AccountStore
 	let order: OrderStore
 	let addresses: AddressStore
-	let tracker: OrderTracker
+	let tracker: TrackingStore
 	let feedback: FeedbackStore
 	let router: Router
 	let menuService: MenuService
@@ -37,7 +37,7 @@ final class AppModel {
 		account = AccountStore(defaults: defaults)
 		order = OrderStore()
 		addresses = AddressStore(defaults: defaults)
-		tracker = OrderTracker(defaults: defaults, stepDuration: orderStepDuration, activityPresenter: activityPresenter)
+		tracker = TrackingStore(defaults: defaults, stepDuration: orderStepDuration, activityPresenter: activityPresenter)
 		feedback = FeedbackStore(defaults: defaults)
 		router = Router()
 		self.menuService = menuService

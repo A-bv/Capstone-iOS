@@ -20,7 +20,7 @@ final class CheckoutViewModel {
 	private let order: OrderStore
 	private let addresses: AddressStore
 	private let accounts: AccountStore
-	private let tracker: OrderTracker
+	private let tracker: TrackingStore
 	private let payment: PaymentService
 	private let router: Router
 	private let applePay: ApplePayAvailability
@@ -29,7 +29,7 @@ final class CheckoutViewModel {
 		order: OrderStore,
 		addresses: AddressStore,
 		accounts: AccountStore,
-		tracker: OrderTracker,
+		tracker: TrackingStore,
 		payment: PaymentService,
 		router: Router,
 		applePay: ApplePayAvailability

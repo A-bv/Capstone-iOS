@@ -5,7 +5,7 @@ import SwiftUI
 struct RateView: View {
 	let orderID: PlacedOrder.ID
 
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(FeedbackStore.self) private var feedback
 	@Environment(\.dismiss) private var dismiss
 

@@ -3,7 +3,7 @@ import SwiftUI
 /// Every order placed on this iPhone, newest first, each with its status,
 /// a way to see it and a way to order it again.
 struct OrdersView: View {
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
 

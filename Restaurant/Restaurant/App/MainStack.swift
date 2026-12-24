@@ -8,7 +8,7 @@ struct MainStack: View {
 	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
 	@Environment(OrderStore.self) private var order
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 	@State private var menu: MenuViewModel
 

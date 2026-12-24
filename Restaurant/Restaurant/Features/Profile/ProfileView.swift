@@ -8,7 +8,7 @@ struct ProfileView: View {
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
 	@Environment(AddressStore.self) private var addresses
-	@Environment(OrderTracker.self) private var tracker
+	@Environment(TrackingStore.self) private var tracker
 
 	@State private var isTitleInBar = false
 	@State private var isConfirmingLogOut = false
