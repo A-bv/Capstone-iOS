@@ -59,7 +59,7 @@ The app follows MVVM (Model, View, ViewModel) with shared Stores. The code has s
   - e.g. the menu has one, the profile screen has none.
 - **Shared state** is the data that several screens share: the Stores.
   - e.g. the order, used by the menu, the cart and the profile.
-- **Persistence** saves data on the phone: the Local store.
+- **Persistence** saves data on the device: the Local store.
 - **Networking** talks to the server: the Services fetch data and photos, and the Session sends their requests. The Web API is the **Server**, outside the app.
 
 In MVVM terms, a Screen is the View, and the Models are the plain data that the layers pass to each other.
