@@ -137,7 +137,18 @@ final class OrderStore {
 		lines.forEach { add($0.dish, quantity: $0.quantity, extras: $0.extras) }
 	}
 
-	/// Empties the order once it's paid, keeping the customer's usual choices.
+	/// Takes out what was just paid for, and its note. A dish added or a note
+	/// changed while the payment went through stays for the next order.
+	func remove(paid: [OrderLine], note: String) {
+		for line in paid {
+			guard let index = lines.firstIndex(where: { $0.id == line.id }) else { continue }
+			lines[index].quantity -= line.quantity
+			if lines[index].quantity <= 0 { lines.remove(at: index) }
+		}
+		if kitchenNote == note { kitchenNote = "" }
+	}
+
+	/// Empties the order, keeping the customer's usual choices.
 	func clear() {
 		lines = []
 		kitchenNote = ""

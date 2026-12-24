@@ -66,7 +66,9 @@ final class CheckoutViewModel {
 		return nil
 	}
 
-	/// Charges the total, places the order and opens its confirmation.
+	/// Charges the total, places the order and opens its confirmation. The
+	/// order is the one on screen when Pay was tapped, whatever changes while
+	/// the payment goes through.
 	/// Returns the order, or nil when something stood in the way or the
 	/// payment failed, in which case `failureMessage` says why.
 	@discardableResult
@@ -75,24 +77,33 @@ final class CheckoutViewModel {
 		isPaying = true
 		defer { isPaying = false }
 
+		let lines = order.lines
 		let pricing = order.pricing
+		let fulfillment = order.fulfillment
+		let address = fulfillment == .delivery ? addresses.selected?.summary : nil
+		let note = order.kitchenNote
+		let method = paymentMethod
 		do {
-			_ = try await payment.charge(pricing.total, with: paymentMethod)
+			_ = try await payment.charge(pricing.total, with: method)
 		} catch {
 			failureMessage = String(localized: "The payment didn't go through. Nothing was charged; try again or choose another way to pay.")
 			return nil
 		}
 
-		let note = order.kitchenNote.trimmingCharacters(in: .whitespacesAndNewlines)
+		// Logged out meanwhile, which erases the person's orders: this one
+		// must not show up for the next person.
+		guard accounts.isSignedIn else { return nil }
+
+		let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
 		let placed = tracker.place(
-			lines: order.lines,
+			lines: lines,
 			pricing: pricing,
-			fulfillment: order.fulfillment,
-			address: order.fulfillment == .delivery ? addresses.selected?.summary : nil,
-			kitchenNote: note.isEmpty ? nil : note,
-			paymentMethod: paymentMethod
+			fulfillment: fulfillment,
+			address: address,
+			kitchenNote: trimmedNote.isEmpty ? nil : trimmedNote,
+			paymentMethod: method
 		)
-		order.clear()
+		order.remove(paid: lines, note: note)
 		router.showConfirmation(for: placed.id)
 		return placed
 	}

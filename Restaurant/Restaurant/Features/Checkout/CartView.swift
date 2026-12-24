@@ -48,6 +48,8 @@ struct CartView: View {
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
+			// What is being paid for can't be changed any more.
+			.allowsHitTesting(!checkout.isPaying)
 			.endingWithBar {
 				if !order.isEmpty { payBar }
 			}
@@ -330,6 +332,7 @@ struct CartView: View {
 	}
 
 	private func startPayment() {
+		isNoteFocused = false
 		Task { await checkout.pay() }
 	}
 }

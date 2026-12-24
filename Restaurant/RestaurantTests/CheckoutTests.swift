@@ -176,6 +176,42 @@ struct CheckoutTests {
 		#expect(makeTracker().order(placed.id)?.kitchenNote == nil)
 	}
 
+	@Test func whatChangesDuringThePaymentIsNotInTheOrder() async throws {
+		let payment = InterruptedPayment()
+		let checkout = makeCheckout(signedIn: true, address: true, payment: payment)
+		checkout.order.add(bruschetta, quantity: 2)
+		let total = checkout.order.pricing.total
+		payment.meanwhile = {
+			checkout.order.add(bruschetta)
+			checkout.order.add(pasta)
+			checkout.order.fulfillment = .pickup
+			checkout.order.paymentMethod = .card
+			checkout.addresses.add(DeliveryAddress(street: "120 Olive St", city: "Chicago"))
+			checkout.order.kitchenNote = "Nut allergy"
+		}
+
+		let placed = try #require(await checkout.viewModel.pay())
+
+		#expect(placed.lines == [OrderLine(dish: bruschetta, quantity: 2)])
+		#expect(placed.pricing.total == total)
+		#expect(placed.fulfillment == .delivery)
+		#expect(placed.paymentMethod == .applePay)
+		#expect(placed.address == "742 Lemon Grove Ave, Apt 4B")
+		#expect(placed.kitchenNote == nil)
+		#expect(checkout.order.lines == [OrderLine(dish: bruschetta, quantity: 1), OrderLine(dish: pasta, quantity: 1)], "What wasn't paid for stays")
+		#expect(checkout.order.kitchenNote == "Nut allergy")
+	}
+
+	@Test func loggingOutDuringThePaymentLeavesNoOrderBehind() async {
+		let payment = InterruptedPayment()
+		let checkout = makeCheckout(signedIn: true, address: true, payment: payment)
+		checkout.order.add(bruschetta)
+		payment.meanwhile = { checkout.accounts.logOut() }
+
+		#expect(await checkout.viewModel.pay() == nil)
+		#expect(checkout.tracker.orders.isEmpty)
+	}
+
 	@Test func aPickupOrderHasNoAddress() async throws {
 		let checkout = makeCheckout(signedIn: true, address: true)
 		checkout.order.add(pasta)
@@ -349,12 +385,13 @@ struct CheckoutTests {
 	private struct Checkout {
 		let viewModel: CheckoutViewModel
 		let order: OrderStore
+		let addresses: AddressBook
 		let accounts: AccountStore
 		let tracker: OrderTracker
 		let router: Router
 	}
 
-	private func makeCheckout(signedIn: Bool = false, address: Bool = false, declines: Bool = false, applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
+	private func makeCheckout(signedIn: Bool = false, address: Bool = false, declines: Bool = false, payment: (any PaymentService)? = nil, applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
 		let order = OrderStore()
 		let addresses = AddressBook(defaults: defaults)
 		let accounts = AccountStore(defaults: defaults)
@@ -371,11 +408,11 @@ struct CheckoutTests {
 			addresses: addresses,
 			accounts: accounts,
 			tracker: tracker,
-			payment: StubPayment(declines: declines),
+			payment: payment ?? StubPayment(declines: declines),
 			router: router,
 			applePay: applePay
 		)
-		return Checkout(viewModel: viewModel, order: order, accounts: accounts, tracker: tracker, router: router)
+		return Checkout(viewModel: viewModel, order: order, addresses: addresses, accounts: accounts, tracker: tracker, router: router)
 	}
 
 	private func makeTracker() -> OrderTracker {
@@ -401,6 +438,17 @@ private struct StubPayment: PaymentService {
 
 	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
 		if declines { throw PaymentError.declined }
+		return PaymentReceipt(id: "test", amount: amount, method: method, date: .now)
+	}
+}
+
+/// Lets something else happen while the payment goes through.
+@MainActor
+private final class InterruptedPayment: PaymentService {
+	var meanwhile: () -> Void = {}
+
+	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
+		meanwhile()
 		return PaymentReceipt(id: "test", amount: amount, method: method, date: .now)
 	}
 }
