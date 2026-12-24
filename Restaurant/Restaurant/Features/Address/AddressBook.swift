@@ -63,10 +63,10 @@ final class AddressBook {
 		var courierNote: String?
 	}
 
-	private let store: DefaultsStore<Saved>
+	private let store: DefaultsStorage<Saved>
 
 	init(defaults: UserDefaults = .standard) {
-		store = DefaultsStore(key: "addressBook", defaults: defaults)
+		store = DefaultsStorage(key: "addressBook", defaults: defaults)
 		if let saved = store.load() {
 			addresses = saved.addresses
 			selectedID = saved.selectedID

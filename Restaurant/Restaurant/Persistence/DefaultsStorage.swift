@@ -5,12 +5,12 @@ import OSLog
 /// addresses and the order history are small and belong to this device only,
 /// so they don't need a database. The privacy manifest already declares the
 /// `UserDefaults` reason (CA92.1: the app's own data).
-struct DefaultsStore<Value: Codable> {
+struct DefaultsStorage<Value: Codable> {
 	let key: String
 	let defaults: UserDefaults
 
 	private static var logger: Logger {
-		Logger(subsystem: Bundle.main.bundleIdentifier ?? "Restaurant", category: "DefaultsStore")
+		Logger(subsystem: Bundle.main.bundleIdentifier ?? "Restaurant", category: "DefaultsStorage")
 	}
 
 	init(key: String, defaults: UserDefaults = .standard) {

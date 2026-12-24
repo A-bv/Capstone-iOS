@@ -466,7 +466,7 @@ struct CheckoutTests {
 	/// An order saved by an earlier launch of the app.
 	private func save(orderPlacedAt date: Date) {
 		let order = PlacedOrder(number: 1, lines: [OrderLine(dish: bruschetta, quantity: 1)], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card, placedAt: date)
-		DefaultsStore(key: "orderHistory", defaults: defaults).save([order])
+		DefaultsStorage(key: "orderHistory", defaults: defaults).save([order])
 	}
 
 	private func makeTracker() -> OrderTracker {

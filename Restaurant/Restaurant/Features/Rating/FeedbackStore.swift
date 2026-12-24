@@ -36,10 +36,10 @@ struct Feedback: Codable, Hashable {
 @Observable
 final class FeedbackStore {
 	private(set) var entries: [Feedback] = []
-	private let store: DefaultsStore<[Feedback]>
+	private let store: DefaultsStorage<[Feedback]>
 
 	init(defaults: UserDefaults = .standard) {
-		store = DefaultsStore(key: "feedback", defaults: defaults)
+		store = DefaultsStorage(key: "feedback", defaults: defaults)
 		entries = store.load() ?? []
 	}
 

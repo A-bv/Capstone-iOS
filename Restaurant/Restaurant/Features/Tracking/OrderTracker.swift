@@ -26,7 +26,7 @@ final class OrderTracker {
 
 	var activityPresenter: OrderActivityPresenting?
 
-	private let store: DefaultsStore<[PlacedOrder]>
+	private let store: DefaultsStorage<[PlacedOrder]>
 	private let stepDuration: Duration
 	private let autoAdvance: Bool
 	private var timers: [PlacedOrder.ID: Task<Void, Never>] = [:]
@@ -39,7 +39,7 @@ final class OrderTracker {
 		autoAdvance: Bool = true,
 		activityPresenter: OrderActivityPresenting? = nil
 	) {
-		self.store = DefaultsStore(key: "orderHistory", defaults: defaults)
+		self.store = DefaultsStorage(key: "orderHistory", defaults: defaults)
 		self.stepDuration = stepDuration
 		self.autoAdvance = autoAdvance
 		self.activityPresenter = activityPresenter

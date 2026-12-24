@@ -19,10 +19,10 @@ final class AccountStore {
 		isGuest = true
 	}
 
-	private let store: DefaultsStore<Account>
+	private let store: DefaultsStorage<Account>
 
 	init(defaults: UserDefaults = .standard) {
-		self.store = DefaultsStore(key: "account", defaults: defaults)
+		self.store = DefaultsStorage(key: "account", defaults: defaults)
 		self.account = (store.load() ?? Self.migrateLegacyAccount(from: defaults)).map(Self.named)
 		if let account { store.save(account) }
 	}

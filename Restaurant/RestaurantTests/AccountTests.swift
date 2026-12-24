@@ -76,7 +76,7 @@ struct AccountTests {
 	}
 
 	@Test func anAccountSavedWithoutANameGetsOneOnLaunch() {
-		DefaultsStore<Account>(key: "account", defaults: defaults).save(Account(name: "", email: "jane.doe@example.com", phone: ""))
+		DefaultsStorage<Account>(key: "account", defaults: defaults).save(Account(name: "", email: "jane.doe@example.com", phone: ""))
 		#expect(AccountStore(defaults: defaults).account?.name == "Jane Doe")
 	}
 
