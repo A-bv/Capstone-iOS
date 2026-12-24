@@ -537,9 +537,9 @@ private struct TipChip: View {
 			.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(isSelected ? Color.clear : Color.hairline))
 		}
 		.buttonStyle(.plain)
-		.accessibilityLabel(choice == .none ? Text("No tip") : Text("\(title) tip, \(Money.format(amount))"))
+		.accessibilityLabel(choice == .none ? Text("None, no tip") : Text("\(title), \(Money.format(amount)), tip"))
 		// Voice Control also takes the name on the button.
-		.accessibilityInputLabels([Text(verbatim: title), choice == .none ? Text("No tip") : Text("\(title) tip, \(Money.format(amount))")])
+		.accessibilityInputLabels([Text(verbatim: title), choice == .none ? Text("None, no tip") : Text("\(title), \(Money.format(amount)), tip")])
 		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 

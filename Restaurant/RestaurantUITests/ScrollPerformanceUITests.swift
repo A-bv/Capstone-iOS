@@ -30,7 +30,7 @@ final class ScrollPerformanceUITests: XCTestCase {
 			if !dish.waitForExistence(timeout: 3) { app.swipeUp(velocity: .slow) }
 			XCTAssertTrue(dish.waitForExistence(timeout: 5), "\(name) should be on the menu")
 			dish.tap()
-			let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add to order")).firstMatch
+			let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add, ")).firstMatch
 			XCTAssertTrue(add.waitForExistence(timeout: 5))
 			add.tap()
 		}

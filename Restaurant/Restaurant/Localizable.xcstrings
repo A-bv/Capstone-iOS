@@ -17,22 +17,6 @@
         }
       }
     },
-    "%@ tip, %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ tip, %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourboire de %1$@, %2$@"
-          }
-        }
-      }
-    },
     "%@ · Order #%@" : {
       "localizations" : {
         "en" : {
@@ -71,6 +55,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · ^[%2$lld adresse](inflect: true)"
+          }
+        }
+      }
+    },
+    "%@, %@, tip" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, pourboire"
           }
         }
       }
@@ -238,22 +232,22 @@
         }
       }
     },
-    "Add to order, %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter à la commande, %@"
-          }
-        }
-      }
-    },
     "Add · %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter · %@"
+          }
+        }
+      }
+    },
+    "Add, %@, to your order" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter, %@, à la commande"
           }
         }
       }
@@ -1799,22 +1793,22 @@
         }
       }
     },
-    "No tip" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans pourboire"
-          }
-        }
-      }
-    },
     "None" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "None, no tip" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun, sans pourboire"
           }
         }
       }
@@ -1981,22 +1975,22 @@
         }
       }
     },
-    "Order %@ again" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommander %@"
-          }
-        }
-      }
-    },
     "Order again" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recommander"
+          }
+        }
+      }
+    },
+    "Order again, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommander, %@"
           }
         }
       }
@@ -2127,6 +2121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payé avec %@ · "
+          }
+        }
+      }
+    },
+    "Paid with %@, view receipt" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payé avec %@, voir le reçu"
           }
         }
       }
@@ -3289,16 +3293,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voir le reçu"
-          }
-        }
-      }
-    },
-    "View the receipt, paid with %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir le reçu, payé avec %@"
           }
         }
       }

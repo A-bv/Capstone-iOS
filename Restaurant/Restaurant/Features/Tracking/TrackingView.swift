@@ -116,7 +116,7 @@ struct TrackingView: View {
 				.buttonStyle(.plain)
 				// The target is taller than the line: the text stays in place.
 				.padding(.vertical, -14)
-				.accessibilityLabel(Text("View the receipt, paid with \(order.paymentMethod.spokenTitle)"))
+				.accessibilityLabel(Text("Paid with \(order.paymentMethod.spokenTitle), view receipt"))
 				.accessibilityInputLabels([Text("View receipt")])
 			}
 		}

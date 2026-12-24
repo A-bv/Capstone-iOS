@@ -92,7 +92,7 @@ private struct OrderCard: View {
 			.buttonStyle(.surface)
 			// Beyond, its one long word in French breaks in the middle.
 			.dynamicTypeSize(...DynamicTypeSize.accessibility3)
-			.accessibilityLabel(Text("Order \(order.dishSummary) again"))
+			.accessibilityLabel(Text("Order again, \(order.dishSummary)"))
 			.accessibilityInputLabels([Text("Order again")])
 		}
 		.voiceOverSection()

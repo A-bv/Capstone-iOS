@@ -63,7 +63,7 @@ final class RestaurantUITests: XCTestCase {
 		let rate = app.buttons["Rate your order"]
 		XCTAssertTrue(rate.waitForExistence(timeout: 10), "The order reaches the counter in a few seconds")
 		try auditAccessibility(app)
-		try auditSheet(openedBy: app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "View the receipt")).firstMatch, in: app)
+		try auditSheet(openedBy: app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Paid with")).firstMatch, in: app)
 		try auditSheet(openedBy: app.buttons["Get help with this order"], in: app)
 		rate.tap()
 
@@ -318,9 +318,9 @@ final class RestaurantUITests: XCTestCase {
 		app.tabBars.buttons["Order"].tap()
 	}
 
-	/// The dish page's Add button, which reads its price: "Add to order, $10.00".
+	/// The dish page's Add button, which reads its price: "Add, $10.00, to your order".
 	private func addButton(_ app: XCUIApplication) -> XCUIElement {
-		app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add to order")).firstMatch
+		app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Add, ")).firstMatch
 	}
 
 	/// A text field by its name: a required one is read "Email, Required".
