@@ -49,15 +49,20 @@ The app follows a design made for it: a warm cream ground, the olive and lemon o
 
 ## Architecture
 
-The app follows MVVM (Model, View, ViewModel) with shared Stores. The code has four roles:
+The app follows MVVM (Model, View, ViewModel) with shared Stores. The code has seven layers:
 
-- **Models** are plain data. Each layer has its own kind.
-  - e.g. `MenuItem` from the feed becomes `MenuDish` for the screens.
-- **Views** are the screens, built with SwiftUI (the Screens and the Design system in the diagram).
-- **The ViewModel** holds a screen's logic, so tests run it without the UI. A screen without logic has none and uses the Stores directly.
+- **Entry** starts the app: the App.
+- **Navigation** picks which screen is shown: the Router, an object that remembers the current tab and the screens open in each tab. The app has one so that a screen in one tab can open another tab.
+  - e.g. "Order again" in the profile opens the order tab.
+- **Presentation** is what the user sees and taps: the Screens, built from the pieces of the Design system.
+- **Logic** is the work behind a screen: its ViewModel, and the Rules that shape data or compute values. A ViewModel has no UI code, so tests run it directly. A screen without logic has no ViewModel.
   - e.g. the menu has one, the profile screen has none.
-- **Stores** hold the data that several screens share.
-  - e.g. the order.
+- **Shared state** is the data that several screens share: the Stores.
+  - e.g. the order, used by the menu, the cart and the profile.
+- **Persistence** saves data on the phone: the Local store.
+- **Networking** talks to the server: the Services fetch data and photos, and the Session sends their requests. The Web API is the **Server**, outside the app.
+
+In MVVM terms, a Screen is the View, and the Models are the plain data that the layers pass to each other.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -79,7 +84,7 @@ The app uses only Apple's frameworks.
 | --- | --- | --- |
 | Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
 | App | `LIBRARY` | UIKit for the tab bar as VoiceOver reads it |
-| Screens | `LIBRARY` | PassKit for the Apple Pay button, AuthenticationServices for the Sign in with Apple button |
+| Screens | `LIBRARY` | PassKit for the Apple Pay button, AuthenticationServices for the Sign in with Apple button, LocalAuthentication to name Touch ID or Face ID |
 | Design system | `LIBRARY` | UIKit for the control VoiceOver adjusts on the rating and the quantity |
 | Stores | `LIBRARY` | ActivityKit for the order's Live Activity, drawn by the `OrderActivity` widget extension (WidgetKit) |
 
@@ -101,7 +106,7 @@ Why not another architecture:
 
 1. **Launch.** The *App* creates the *Router*, the *Stores* and the *Services* once.
 2. **Display.** The *Router* opens a *Screen*. The screen uses the styles and pieces of the *Design system*.
-   - e.g. a colour, a button, a dish photo.
+   - e.g. a color, a button, a dish photo.
 3. **Action.** The screen sends your taps to its *ViewModel*, or to a *Store* when several screens share the result.
    - e.g. a search goes to the ViewModel, and adding a dish goes to the order Store.
 4. **Data.** The ViewModel asks a *Service*, which sends the request through the *Session* to the *Web API*. A *Rule* shapes the answer, and the *Local store* keeps a copy for offline use.
@@ -115,22 +120,23 @@ Why not another architecture:
 
 - **Observation:** Stores and ViewModels are `@Observable`, so views update when they change.
 - **Rules:** they hold no state, so tests call them directly. Stores and Screens use them too.
-  - e.g. `OrderPricing` computes the totals of the order Store.
-- **Transformer:** for the dishes it knows, it replaces the feed's name, description and blank photo with the app's own.
-  - e.g. the feed misspells the dessert.
-- **House dishes:** the app adds its own dishes after the feed's, with photos shipped in the app.
-- **Dependency injection:** the App takes each Service as a protocol, so UI tests run with recorded data and no network.
+  - e.g. `OrderPricing` computes the totals of the order Store, and `MenuTransformer` turns the feed's items into the dishes shown.
+- **Dependency injection:** the Services and the Session are protocols, so tests replace them and run with recorded data and no network.
 
 ### Networking
 
-- **Menu:** the Service loads the feed with `async/await`, a timeout and one retry, so a stalled request ends with an error.
-- **Photos:** they are kept in memory and on disk, so photos already seen show offline.
-- **Payment:** it is simulated and uses no network, so the checkout works without a payment provider.
+- **Requests:** a Service uses `async/await` and a timeout, so a stalled request ends with an error.
+  - e.g. the menu Service, which retries once.
+- **Cache:** photos are kept in memory and on disk, so a photo seen once shows offline.
+- **Simulation:** a Service can answer without the server.
+  - e.g. the payment Service, so the checkout works without a payment provider.
 
 ### Persistence
 
-- **Core Data** caches the menu, so it opens offline. An unreadable cache is rebuilt.
-- **UserDefaults** keeps the account, addresses, orders and ratings.
+- **Core Data** caches the data from the server, so the app shows it offline.
+  - e.g. the menu.
+- **UserDefaults** keeps what the user entered.
+  - e.g. the account, addresses, orders and ratings.
 
 ## Build & run
 
