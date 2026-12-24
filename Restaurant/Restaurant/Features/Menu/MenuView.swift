@@ -92,7 +92,7 @@ struct MenuView: View {
 				case .loaded where isRetrying:
 					isRetrying = false
 					VoiceOver.announce(viewModel.isMenuEmpty ? Self.emptyMenuMessage : String(localized: "Menu loaded"))
-				case .failed(let message):
+				case .failed(let message) where viewModel.dishes.isEmpty:
 					isRetrying = false
 					VoiceOver.announce(message)
 				default: break

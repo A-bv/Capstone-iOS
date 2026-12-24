@@ -26,6 +26,8 @@ final class MenuViewModel {
 	private let transformer = MenuTransformer()
 	private let houseDishes: [MenuDish]
 	private var loadTask: Task<Void, Never>?
+	/// Whether the menu was downloaded since the app opened.
+	private var isUpToDate = false
 
 	/// - Parameter houseDishes: Shown after the feed's dishes; the app passes
 	///   `HouseMenu.dishes`, tests none, to count the feed's dishes alone.
@@ -104,38 +106,32 @@ final class MenuViewModel {
 		selectedCategory = (selectedCategory == category) ? nil : category
 	}
 
+	/// Shows the saved menu at once, then downloads the current one.
 	func getMenuData() {
 		setDishes(cache.load())
-		discardStaleCacheIfNeeded()
 		startLoadIfNeeded()
 	}
 
-	/// A cache written before dishes stored their category leaves the filter
-	/// with nothing to work with after an app update. Clear it so the next
-	/// load rewrites it.
-	private func discardStaleCacheIfNeeded() {
-		guard !dishes.isEmpty, dishes.contains(where: { $0.category.isEmpty }) else { return }
-		cache.clear()
-		setDishes([])
-	}
-
-	/// Downloads the menu only on the first run, when the cache is still empty
-	/// and no load is already in flight. The loading check stops a rapid
-	/// re-appear (e.g. a tab switch) from starting a second download.
+	/// Downloads the menu once each time the app opens, so its dishes and
+	/// prices follow the feed, and again while there is nothing to show. The
+	/// loading check stops a rapid re-appear (e.g. a tab switch) from starting
+	/// a second download.
 	private func startLoadIfNeeded() {
-		guard dishes.isEmpty, state != .loading else { return }
+		guard !isUpToDate || dishes.isEmpty, state != .loading else { return }
 		state = .loading
 		loadTask = Task { await loadMenu() }
 	}
 
 	/// Downloads, caches, and shows the menu, without the dishes whose price
-	/// can't be read. Separated so tests can await it directly with an
-	/// injected service.
+	/// can't be read. When it fails or brings no dish, the saved menu stays.
+	/// Separated so tests can await it directly with an injected service.
 	func loadMenu() async {
 		do {
 			let items = try await service.fetchMenu()
-			cache.save(items.map(transformer.transform).filter(\.hasReadablePrice))
+			let downloaded = items.map(transformer.transform).filter(\.hasReadablePrice)
+			if !downloaded.isEmpty { cache.save(downloaded) }
 			setDishes(cache.load())
+			isUpToDate = true
 			state = .loaded
 		} catch is CancellationError {
 			state = .idle

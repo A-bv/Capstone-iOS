@@ -134,7 +134,7 @@ final class RestaurantTests: XCTestCase {
 		let cache = makeCache()
 		cache.save([dish("Bruschetta", "starters"), dish("Grilled Fish", "mains")])
 		let viewModel = MenuViewModel(service: MockMenuService(), cache: cache)
-		viewModel.getMenuData() // cache present, so no network
+		viewModel.getMenuData()
 		viewModel.selectedCategory = "starters"
 
 		// The starters category disappears from the data on the next refresh.
@@ -142,17 +142,6 @@ final class RestaurantTests: XCTestCase {
 		viewModel.getMenuData()
 
 		XCTAssertNil(viewModel.selectedCategory, "A selection that no longer exists should be cleared")
-	}
-
-	func testPopulatedCacheIsNotRefetched() {
-		let cache = makeCache()
-		cache.save([dish("Bruschetta", "starters")])
-		let service = MockMenuService()
-		let viewModel = MenuViewModel(service: service, cache: cache)
-		viewModel.getMenuData()
-
-		XCTAssertEqual(service.fetchCount, 0, "A populated cache must not trigger a network fetch")
-		XCTAssertEqual(viewModel.dishes.count, 1)
 	}
 
 	func testConcurrentLoadsFetchOnlyOnce() async {

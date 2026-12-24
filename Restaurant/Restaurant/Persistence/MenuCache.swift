@@ -6,7 +6,6 @@ import OSLog
 protocol MenuCache {
 	func load() -> [MenuDish]
 	func save(_ dishes: [MenuDish])
-	func clear()
 }
 
 final class CoreDataMenuCache: MenuCache {
@@ -41,11 +40,6 @@ final class CoreDataMenuCache: MenuCache {
 			entity.image = dish.imageURL?.absoluteString
 			entity.category = dish.category
 		}
-		persist()
-	}
-
-	func clear() {
-		deleteAll()
 		persist()
 	}
 

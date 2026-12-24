@@ -47,8 +47,8 @@ struct MenuTests {
 		}
 	}
 
-	private func dish(_ title: String, _ category: String) -> MenuDish {
-		MenuDish(id: title, title: title, price: "10", description: "", imageURL: nil, category: category)
+	private func dish(_ title: String, _ category: String, price: String = "10") -> MenuDish {
+		MenuDish(id: title, title: title, price: price, description: "", imageURL: nil, category: category)
 	}
 
 	@Test func dishesWithoutACourseComeLast() async {
@@ -72,9 +72,47 @@ struct MenuTests {
 
 	// MARK: - Downloading
 
+	@Test func theSavedMenuShowsAtOnceThenFollowsTheFeedOncePerLaunch() async {
+		let cache = savedMenu([dish("Pasta", "mains", price: "10")])
+		let service = CountingMenuService(items: [item("Pasta", "mains", price: "12")])
+		let viewModel = MenuViewModel(service: service, cache: cache)
+
+		viewModel.getMenuData()
+		#expect(viewModel.dishes.map(\.price) == ["10"])
+		await finishLoading(viewModel)
+		#expect(viewModel.dishes.map(\.price) == ["12"])
+		#expect(cache.load().map(\.price) == ["12"])
+
+		viewModel.getMenuData()
+		await finishLoading(viewModel)
+		#expect(service.fetchCount == 1, "Coming back to the menu doesn't download it again")
+	}
+
+	/// A dish without a course used to empty the saved menu each time it
+	/// showed, which left nothing offline.
+	@Test(arguments: [URLError(.notConnectedToInternet) as any Error, HTTPStatusError(status: 500), MenuServiceError.decoding])
+	func theSavedMenuStaysWhenTheDownloadFails(error: any Error) async {
+		let cache = savedMenu([dish("Pasta", "mains"), dish("Mystery", "")])
+		let viewModel = MenuViewModel(service: CountingMenuService(error: error), cache: cache)
+
+		viewModel.getMenuData()
+		await finishLoading(viewModel)
+
+		#expect(viewModel.dishes.count == 2)
+		#expect(cache.load().count == 2)
+	}
+
 	@Test func aFeedWithoutDishesIsNotStillLoading() async {
 		let viewModel = await loadedViewModel([])
 		#expect(viewModel.isMenuEmpty)
+	}
+
+	@Test func aFeedWithoutDishesKeepsTheSavedMenu() async {
+		let cache = savedMenu([dish("Pasta", "mains")])
+		let viewModel = MenuViewModel(service: CountingMenuService(items: []), cache: cache)
+		await viewModel.loadMenu()
+		#expect(viewModel.dishes.map(\.id) == ["Pasta"])
+		#expect(!viewModel.isMenuEmpty)
 	}
 
 	@Test func aDishWhosePriceCannotBeReadIsLeftOut() async {
@@ -123,6 +161,11 @@ struct MenuTests {
 		let cache = CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
 		cache.save(dishes)
 		return cache
+	}
+
+	private func finishLoading(_ viewModel: MenuViewModel) async {
+		for _ in 0..<1000 where viewModel.state == .loading { await Task.yield() }
+		#expect(viewModel.state != .loading)
 	}
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {
