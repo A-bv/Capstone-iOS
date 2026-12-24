@@ -163,9 +163,19 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 - **No payment:** Apple Pay and the demo card lead to a service that waits a moment and succeeds.
 - **Example values:** the fees, the tax, the hours, the calories, the allergens and the prices of the six dishes the app adds to the feed's five.
 
+## Privacy
+
+- **On the iPhone only:** the account (name, email, phone), the addresses, the orders with their notes, and the ratings. There is no analytics and no tracking.
+- **Erased by logging out:** all of the above. Deleting the account does the same, and deleting the app also removes the saved menu and photos.
+- **Network:** the app only downloads the menu and its photos from GitHub. Sign in with Apple goes through iOS.
+
 ## Credits
 
 Menu and photos from the Meta iOS Developer course's Working With Data API. The feed's fish and dessert photos are blank, so those two and the six added dishes use photos from [Unsplash](https://unsplash.com), under the Unsplash License. Typefaces: [Markazi Text](https://fonts.google.com/specimen/Markazi+Text) and [Karla](https://fonts.google.com/specimen/Karla), under the SIL Open Font License.
+
+## Author
+
+Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://www.linkedin.com/in/bba4).
 
 ## License
 
