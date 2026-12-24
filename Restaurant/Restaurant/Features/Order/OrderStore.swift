@@ -121,8 +121,10 @@ final class OrderStore {
 	}
 
 	/// Adds every dish of a past order again, on top of what's already there.
+	/// The restaurant's own photos are looked up again: an update of the app
+	/// moves them, and the order saved where they were.
 	func reorder(_ lines: [OrderLine]) {
-		lines.forEach { add($0.dish, quantity: $0.quantity, extras: $0.extras) }
+		lines.forEach { add(DishFacts.corrected($0.dish), quantity: $0.quantity, extras: $0.extras) }
 	}
 
 	/// Takes out what was just paid for, and its note. A dish added or a note

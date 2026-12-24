@@ -76,6 +76,17 @@ struct ProfileTests {
 
 	// MARK: - Orders
 
+	@Test func orderingAgainFindsTheDishPhotoAfterAnUpdate() throws {
+		let oldPhoto = URL(filePath: "/an/older/version/of/the/app/hummus.jpg")
+		let hummus = try #require(HouseMenu.dishes.first { $0.id == "Hummus" })
+		let saved = MenuDish(id: hummus.id, title: hummus.title, price: hummus.price, description: "", imageURL: oldPhoto, category: hummus.category)
+		let order = OrderStore()
+		order.reorder([OrderLine(dish: saved, quantity: 1)])
+
+		#expect(order.lines.first?.dish.imageURL == DishFacts.corrected(hummus).imageURL)
+		#expect(order.lines.first?.dish.imageURL != oldPhoto)
+	}
+
 	@Test func orderingAgainAddsEveryDishOnTopOfTheCart() {
 		let pasta = MenuDish(id: "Pasta", title: "Pasta", price: "10", description: "", imageURL: nil, category: "mains")
 		let salad = MenuDish(id: "Greek Salad", title: "Greek Salad", price: "10", description: "", imageURL: nil, category: "starters")
