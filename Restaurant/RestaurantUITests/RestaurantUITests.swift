@@ -18,7 +18,7 @@ final class RestaurantUITests: XCTestCase {
 
 		// Onboarding is shown first: Sign in with Apple, or a name and an email.
 		XCTAssertTrue(app.staticTexts["Get started"].waitForExistence(timeout: 10))
-		try auditAccessibility(app)
+		try auditAccessibility(app, hasTextOutOfReach: true)
 		XCTAssertFalse(app.buttons["Continue"].isEnabled, "Continue waits for a valid email")
 
 		signUp(app)
@@ -387,10 +387,10 @@ final class RestaurantUITests: XCTestCase {
 		// the element queries and screenshots of every contrast finding ran
 		// past it.
 		try app.performAccessibilityAudit { issue in
-			// Text VoiceOver is kept from on purpose: the small
-			// "Mediterranean · Chicago" over the menu's photo, and the screen
-			// behind a sheet that covers half of it. The audit gives no
-			// element for either.
+			// Text VoiceOver is kept from on purpose: the logo and the small
+			// "Mediterranean · Chicago" over a photo, and the screen behind a
+			// sheet that covers half of it. The audit gives no element for
+			// them.
 			if issue.auditType == .elementDetection { return hasTextOutOfReach && issue.element == nil }
 			if issue.auditType == .sufficientElementDescription {
 				guard let label = issue.element?.label else { return false }

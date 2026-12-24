@@ -103,6 +103,7 @@ struct OnboardingView: View {
 		}
 		.overlay(alignment: .topLeading) {
 			LogoBadge()
+				.accessibilityHidden(true)
 				.padding(.leading, Spacing.large)
 				.padding(.top, isShortScreen ? 28 : 62)
 		}
@@ -134,7 +135,6 @@ struct OnboardingView: View {
 			.voiceOverSection()
 
 			legalLine
-				.voiceOverSection()
 		}
 		.padding(isShortScreen ? Spacing.large : Spacing.xLarge)
 		.padding(.horizontal, isShortScreen ? Spacing.small : 0)
@@ -164,13 +164,22 @@ struct OnboardingView: View {
 				legalPage = LegalPage(rawValue: url.lastPathComponent)
 				return .handled
 			})
-			// For VoiceOver, the sentence and then its two links as buttons:
-			// actions would be read after it.
+			// The sentence and then its two links as buttons: VoiceOver would
+			// read them as actions, after it, and the keyboard skips links in a
+			// text. One over the other on the sentence, where the keyboard's
+			// highlight shows.
 			.accessibilityRepresentation {
-				VStack {
+				VStack(spacing: 0) {
+					// A thin line at the top, so it's read before the links.
 					Text("By continuing, you agree to the Terms of Sale and the Privacy Policy.")
+						.frame(height: 1)
+						.voiceOverSection()
 					Button("Terms of Sale") { legalPage = .terms }
+						.frame(maxWidth: .infinity, maxHeight: .infinity)
+						.voiceOverSection()
 					Button("Privacy Policy") { legalPage = .privacy }
+						.frame(maxWidth: .infinity, maxHeight: .infinity)
+						.voiceOverSection()
 				}
 			}
 	}
