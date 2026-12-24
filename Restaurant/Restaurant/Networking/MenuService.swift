@@ -37,18 +37,25 @@ struct MenuServiceImpl: MenuService {
 		}
 	}
 
-	/// One retry on a transient blip (a brief drop), failing fast on
-	/// cancellation or a non-transient error such as being offline.
+	/// One retry on a transient blip (a brief drop, a busy server), failing
+	/// fast on cancellation or a lasting error such as being offline.
 	private func fetchWithRetry() async throws -> Data {
 		do {
 			return try await session.fetchData(from: endpoint)
-		} catch let error as URLError where Self.isTransient(error) && !Task.isCancelled {
+		} catch where Self.isTransient(error) && !Task.isCancelled {
 			try? await Task.sleep(for: .milliseconds(500))
 			return try await session.fetchData(from: endpoint)
 		}
 	}
 
-	private static func isTransient(_ error: URLError) -> Bool {
-		[.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code)
+	private static func isTransient(_ error: any Error) -> Bool {
+		switch error {
+		case let error as URLError:
+			[.timedOut, .networkConnectionLost, .cannotConnectToHost, .dnsLookupFailed].contains(error.code)
+		case let error as HTTPStatusError:
+			error.isTransient
+		default:
+			false
+		}
 	}
 }

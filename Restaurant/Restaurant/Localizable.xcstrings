@@ -3074,6 +3074,16 @@
         }
       }
     },
+    "The menu isn't available right now. Please try again later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le menu n’est pas disponible pour le moment. Réessayez plus tard."
+          }
+        }
+      }
+    },
     "The name comes from bruscare, Roman dialect for “to toast over coals”: it began as a way to taste the new season's olive oil." : {
       "localizations" : {
         "fr" : {
@@ -3120,6 +3130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ricotta le garde moelleux plusieurs jours, une astuce des pâtissiers italiens plutôt que plus de beurre."
+          }
+        }
+      }
+    },
+    "There are no dishes on the menu right now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a aucun plat au menu pour le moment."
           }
         }
       }

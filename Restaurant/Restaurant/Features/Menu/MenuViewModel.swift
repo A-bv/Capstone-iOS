@@ -63,6 +63,9 @@ final class MenuViewModel {
 			|| dish.title.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], locale: .current) != nil
 	}
 
+	/// The feed answered, with no dish to show: not the same as still loading.
+	var isMenuEmpty: Bool { state == .loaded && dishes.isEmpty }
+
 	/// The matching dishes grouped by course, in menu order, the way a
 	/// printed menu lists them. Dishes without a course come last.
 	var sections: [MenuSection] {
@@ -140,6 +143,8 @@ final class MenuViewModel {
 			state = .idle
 		} catch MenuServiceError.decoding {
 			state = .failed(String(localized: "Couldn't read the menu data."))
+		} catch is HTTPStatusError {
+			state = .failed(String(localized: "The menu isn't available right now. Please try again later."))
 		} catch {
 			state = .failed(String(localized: "Couldn't load the menu. Please check your connection and try again."))
 		}

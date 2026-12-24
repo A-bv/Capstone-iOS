@@ -72,6 +72,11 @@ struct MenuTests {
 
 	// MARK: - Downloading
 
+	@Test func aFeedWithoutDishesIsNotStillLoading() async {
+		let viewModel = await loadedViewModel([])
+		#expect(viewModel.isMenuEmpty)
+	}
+
 	@Test func aDishWhosePriceCannotBeReadIsLeftOut() async {
 		let viewModel = await loadedViewModel([
 			item("Pasta", "mains", price: "9.5"),
@@ -83,7 +88,42 @@ struct MenuTests {
 		#expect(viewModel.dishes.map(\.id) == ["Pasta"])
 	}
 
+	@Test func aServerErrorHasItsOwnMessage() async {
+		let server = MenuViewModel(service: CountingMenuService(error: HTTPStatusError(status: 404)), cache: savedMenu([]))
+		await server.loadMenu()
+		#expect(server.state == .failed(String(localized: "The menu isn't available right now. Please try again later.")))
+	}
+
+	// MARK: - Server errors
+
+	@Test(arguments: [404, 500])
+	func anErrorPageIsNotAMenu(status: Int) async {
+		let url = URL(string: "https://menu.test/\(UUID().uuidString).json")!
+		StubURLProtocol.reply(to: url, status: status, data: Data("<html>Oops</html>".utf8))
+		let configuration = URLSessionConfiguration.ephemeral
+		configuration.protocolClasses = [StubURLProtocol.self]
+
+		await #expect(throws: HTTPStatusError(status: status)) {
+			try await URLSession(configuration: configuration).fetchData(from: url)
+		}
+	}
+
+	@Test(arguments: [(500, 2), (503, 2), (429, 2), (404, 1)])
+	func onlyAPassingServerErrorIsTriedAgain(status: Int, requests: Int) async {
+		let session = FailingSession(error: HTTPStatusError(status: status))
+		await #expect(throws: HTTPStatusError(status: status)) {
+			try await MenuServiceImpl(session: session).fetchMenu()
+		}
+		#expect(await session.requestCount == requests)
+	}
+
 	// MARK: - Helpers
+
+	private func savedMenu(_ dishes: [MenuDish]) -> MenuCache {
+		let cache = CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
+		cache.save(dishes)
+		return cache
+	}
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {
 		let cache = CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
@@ -100,4 +140,30 @@ struct MenuTests {
 private struct StubMenuService: MenuService {
 	let items: [MenuItem]
 	func fetchMenu() async throws -> [MenuItem] { items }
+}
+
+@MainActor
+private final class CountingMenuService: MenuService {
+	private let result: Result<[MenuItem], any Error>
+	private(set) var fetchCount = 0
+
+	init(items: [MenuItem]) { result = .success(items) }
+	init(error: any Error) { result = .failure(error) }
+
+	func fetchMenu() async throws -> [MenuItem] {
+		fetchCount += 1
+		return try result.get()
+	}
+}
+
+private actor FailingSession: DataSession {
+	let error: any Error
+	private(set) var requestCount = 0
+
+	init(error: any Error) { self.error = error }
+
+	func fetchData(from url: URL) async throws -> Data {
+		requestCount += 1
+		throw error
+	}
 }

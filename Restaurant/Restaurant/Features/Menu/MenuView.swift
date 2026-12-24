@@ -91,7 +91,7 @@ struct MenuView: View {
 					VoiceOver.announce(String(localized: "Loading the menu…"))
 				case .loaded where isRetrying:
 					isRetrying = false
-					VoiceOver.announce(String(localized: "Menu loaded"))
+					VoiceOver.announce(viewModel.isMenuEmpty ? Self.emptyMenuMessage : String(localized: "Menu loaded"))
 				case .failed(let message):
 					isRetrying = false
 					VoiceOver.announce(message)
@@ -169,23 +169,9 @@ struct MenuView: View {
 	@ViewBuilder
 	private var content: some View {
 		if case .failed(let message) = viewModel.state, viewModel.dishes.isEmpty {
-			ContentUnavailableView {
-				Label("Menu unavailable", systemImage: "wifi.exclamationmark")
-					.foregroundStyle(Color.ink)
-			} description: {
-				// The system's secondary grey measures 2.5:1 on the warm ground.
-				Text(message)
-					.font(.body17)
-					.foregroundStyle(Color.inkSecondary)
-			} actions: {
-				Button("Try again") {
-					isRetrying = true
-					viewModel.getMenuData()
-				}
-					.buttonStyle(.primary)
-			}
-			.voiceOverSection()
-			.padding(.top, Spacing.xxxLarge)
+			unavailableMenu(message, systemImage: "wifi.exclamationmark")
+		} else if viewModel.isMenuEmpty {
+			unavailableMenu(Self.emptyMenuMessage, systemImage: "fork.knife")
 		} else if viewModel.dishes.isEmpty {
 			ProgressView {
 				Text("Loading the menu…")
@@ -220,6 +206,29 @@ struct MenuView: View {
 				courseSection(section)
 			}
 		}
+	}
+
+	private static var emptyMenuMessage: String { String(localized: "There are no dishes on the menu right now.") }
+
+	/// Why there is no menu to show, with a way to ask for it again.
+	private func unavailableMenu(_ message: String, systemImage: String) -> some View {
+		ContentUnavailableView {
+			Label("Menu unavailable", systemImage: systemImage)
+				.foregroundStyle(Color.ink)
+		} description: {
+			// The system's secondary grey measures 2.5:1 on the warm ground.
+			Text(message)
+				.font(.body17)
+				.foregroundStyle(Color.inkSecondary)
+		} actions: {
+			Button("Try again") {
+				isRetrying = true
+				viewModel.getMenuData()
+			}
+				.buttonStyle(.primary)
+		}
+		.voiceOverSection()
+		.padding(.top, Spacing.xxxLarge)
 	}
 
 	private func courseSection(_ section: MenuSection) -> some View {
