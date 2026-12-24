@@ -37,8 +37,7 @@ final class AppModel {
 		account = AccountStore(defaults: defaults)
 		order = OrderStore()
 		addresses = AddressBook(defaults: defaults)
-		tracker = OrderTracker(defaults: defaults, stepDuration: orderStepDuration)
-		tracker.activityPresenter = activityPresenter
+		tracker = OrderTracker(defaults: defaults, stepDuration: orderStepDuration, activityPresenter: activityPresenter)
 		feedback = FeedbackStore(defaults: defaults)
 		router = Router()
 		self.menuService = menuService

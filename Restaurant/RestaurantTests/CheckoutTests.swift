@@ -322,6 +322,65 @@ struct CheckoutTests {
 		#expect(relaunched.orders.map(\.id) == [second.id, first.id])
 	}
 
+	@Test func aRelaunchMovesAnOrderThroughTheStepsThatCameDue() throws {
+		let placedAt = Date.now.addingTimeInterval(-60)
+		save(orderPlacedAt: placedAt)
+		let presenter = ActivitySpy()
+
+		let order = try #require(OrderTracker(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
+		#expect(order.status == .onTheWay)
+		#expect(order.date(of: .preparing) == placedAt.addingTimeInterval(25))
+		#expect(order.date(of: .onTheWay) == placedAt.addingTimeInterval(50))
+		#expect(presenter.events == ["update"], "The Lock Screen goes straight to the step it's at")
+		#expect(makeTracker().orders.first?.status == .onTheWay, "The step is saved")
+	}
+
+	@Test func anOldOrderIsDeliveredWithTheDatesItWasDue() throws {
+		let placedAt = Date.now.addingTimeInterval(-3600)
+		save(orderPlacedAt: placedAt)
+		let presenter = ActivitySpy()
+
+		let order = try #require(OrderTracker(defaults: defaults, stepDuration: .seconds(25), activityPresenter: presenter).orders.first)
+		#expect(order.status == .delivered)
+		#expect(order.date(of: .delivered) == placedAt.addingTimeInterval(75))
+		#expect(presenter.events == ["end"])
+	}
+
+	@Test func comingBackToTheAppLeavesAHeldOrderAlone() {
+		let tracker = OrderTracker(defaults: defaults, stepDuration: .seconds(25))
+		let held = place(on: tracker)
+		let other = place(on: tracker)
+		tracker.hold(held.id)
+
+		tracker.catchUp(at: .now.addingTimeInterval(30))
+		#expect(tracker.order(held.id)?.status == .confirmed)
+		#expect(tracker.order(other.id)?.status == .preparing)
+
+		tracker.resume(held.id, at: .now.addingTimeInterval(60))
+		tracker.catchUp(at: .now.addingTimeInterval(80))
+		#expect(tracker.order(held.id)?.status == .confirmed, "Its step starts again once the person decided")
+		tracker.catchUp(at: .now.addingTimeInterval(90))
+		#expect(tracker.order(held.id)?.status == .preparing)
+	}
+
+	@Test func theTimeSpentDecidingDoesNotCountAfterARelaunch() throws {
+		save(orderPlacedAt: .now.addingTimeInterval(-60))
+		let tracker = makeTracker()
+		let id = try #require(tracker.orders.first?.id)
+		tracker.hold(id)
+		tracker.resume(id)
+
+		let relaunched = OrderTracker(defaults: defaults, stepDuration: .seconds(25))
+		#expect(relaunched.order(id)?.status == .confirmed)
+	}
+
+	@Test func anOrderMovesOnWhenTheClockIsSetBack() async throws {
+		save(orderPlacedAt: .now.addingTimeInterval(3600))
+		let tracker = OrderTracker(defaults: defaults, stepDuration: .milliseconds(50))
+		for _ in 0..<100 where tracker.activeOrder != nil { try await Task.sleep(for: .milliseconds(50)) }
+		#expect(tracker.activeOrder == nil)
+	}
+
 	@Test func theLiveActivityFollowsTheOrder() {
 		let tracker = makeTracker()
 		let presenter = ActivitySpy()
@@ -402,6 +461,12 @@ struct CheckoutTests {
 			applePay: applePay
 		)
 		return Checkout(viewModel: viewModel, order: order, addresses: addresses, accounts: accounts, tracker: tracker, router: router)
+	}
+
+	/// An order saved by an earlier launch of the app.
+	private func save(orderPlacedAt date: Date) {
+		let order = PlacedOrder(number: 1, lines: [OrderLine(dish: bruschetta, quantity: 1)], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card, placedAt: date)
+		DefaultsStore(key: "orderHistory", defaults: defaults).save([order])
 	}
 
 	private func makeTracker() -> OrderTracker {

@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
+	@Environment(\.scenePhase) private var scenePhase
 
 	var body: some View {
 		Group {
@@ -16,5 +17,8 @@ struct RootView: View {
 		}
 		.animation(.smooth, value: accounts.canBrowse)
 		.tint(Color.brandText)
+		.onChange(of: scenePhase) { _, phase in
+			if phase == .active { app.tracker.catchUp() }
+		}
 	}
 }

@@ -42,6 +42,9 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 	private(set) var status: OrderStatus
 	private(set) var statusDates: [OrderStatus: Date]
 	private(set) var isCancelled = false
+	/// When the current step started again, after the person thought about
+	/// cancelling. None otherwise.
+	private(set) var stepRestartedAt: Date?
 
 	/// Example timings for this demo, from payment to the door or the counter.
 	enum Estimate {
@@ -86,7 +89,16 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 		guard !isFinished, let next = status.next else { return }
 		status = next
 		statusDates[next] = date
+		stepRestartedAt = nil
 	}
+
+	/// The current step lasts from `date`, though it keeps its own date.
+	mutating func restartStep(at date: Date) {
+		stepRestartedAt = date
+	}
+
+	/// When the current step started counting.
+	var stepStart: Date { stepRestartedAt ?? date(of: status) ?? placedAt }
 
 	mutating func cancel() {
 		guard status == .confirmed else { return }
