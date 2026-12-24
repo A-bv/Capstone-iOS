@@ -18,7 +18,7 @@ final class CheckoutViewModel {
 	var failureMessage: String?
 
 	private let order: OrderStore
-	private let addresses: AddressBook
+	private let addresses: AddressStore
 	private let accounts: AccountStore
 	private let tracker: OrderTracker
 	private let payment: PaymentService
@@ -27,7 +27,7 @@ final class CheckoutViewModel {
 
 	init(
 		order: OrderStore,
-		addresses: AddressBook,
+		addresses: AddressStore,
 		accounts: AccountStore,
 		tracker: OrderTracker,
 		payment: PaymentService,

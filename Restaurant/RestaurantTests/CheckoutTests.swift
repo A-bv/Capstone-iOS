@@ -17,7 +17,7 @@ struct CheckoutTests {
 	// MARK: - Addresses
 
 	@Test func aNewAddressBecomesTheOneToDeliverTo() {
-		let book = AddressBook(defaults: defaults)
+		let book = AddressStore(defaults: defaults)
 		let home = DeliveryAddress(street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago")
 		let work = DeliveryAddress(street: "120 Olive St", city: "Chicago")
 		book.add(home)
@@ -30,16 +30,16 @@ struct CheckoutTests {
 	}
 
 	@Test func anIncompleteAddressIsNotSaved() {
-		let book = AddressBook(defaults: defaults)
+		let book = AddressStore(defaults: defaults)
 		book.add(DeliveryAddress(street: " ", city: "Chicago"))
 		#expect(book.addresses.isEmpty)
 	}
 
 	@Test func addressesAndTheirInstructionsSurviveARelaunch() {
-		let book = AddressBook(defaults: defaults)
+		let book = AddressStore(defaults: defaults)
 		book.add(DeliveryAddress(street: "742 Lemon Grove Ave", city: "Chicago", instructions: "Ring twice"))
 
-		let relaunched = AddressBook(defaults: defaults)
+		let relaunched = AddressStore(defaults: defaults)
 		#expect(relaunched.addresses.count == 1)
 		#expect(relaunched.selected?.instructions == "Ring twice")
 	}
@@ -50,7 +50,7 @@ struct CheckoutTests {
 		let home = OldAddress(id: UUID(), label: "Home", street: "742 Lemon Grove Ave", details: "", city: "Chicago")
 		defaults.set(try JSONEncoder().encode(OldBook(addresses: [home], selectedID: home.id, courierNote: "Ring twice")), forKey: "addressBook")
 
-		let book = AddressBook(defaults: defaults)
+		let book = AddressStore(defaults: defaults)
 		#expect(book.selected?.instructions == "Ring twice")
 		#expect(book.selected?.street == "742 Lemon Grove Ave")
 	}
@@ -110,7 +110,7 @@ struct CheckoutTests {
 	}
 
 	@Test func removingTheChosenAddressFallsBackToAnother() {
-		let book = AddressBook(defaults: defaults)
+		let book = AddressStore(defaults: defaults)
 		let home = DeliveryAddress(street: "1 A St", city: "Chicago")
 		let work = DeliveryAddress(street: "2 B St", city: "Chicago")
 		book.add(home)
@@ -433,7 +433,7 @@ struct CheckoutTests {
 	private struct Checkout {
 		let viewModel: CheckoutViewModel
 		let order: OrderStore
-		let addresses: AddressBook
+		let addresses: AddressStore
 		let accounts: AccountStore
 		let tracker: OrderTracker
 		let router: Router
@@ -441,7 +441,7 @@ struct CheckoutTests {
 
 	private func makeCheckout(signedIn: Bool = false, address: Bool = false, payment: any PaymentService = StubPayment(declines: false), applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
 		let order = OrderStore()
-		let addresses = AddressBook(defaults: defaults)
+		let addresses = AddressStore(defaults: defaults)
 		let accounts = AccountStore(defaults: defaults)
 		let tracker = makeTracker()
 		let router = Router()

@@ -8,7 +8,7 @@ struct CartView: View {
 	@State private var checkout: CheckoutViewModel
 
 	@Environment(OrderStore.self) private var order
-	@Environment(AddressBook.self) private var addresses
+	@Environment(AddressStore.self) private var addresses
 	@Environment(Router.self) private var router
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion

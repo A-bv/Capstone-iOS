@@ -7,7 +7,7 @@ struct ProfileView: View {
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
-	@Environment(AddressBook.self) private var addresses
+	@Environment(AddressStore.self) private var addresses
 	@Environment(OrderTracker.self) private var tracker
 
 	@State private var isTitleInBar = false

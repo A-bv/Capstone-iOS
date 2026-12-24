@@ -5,7 +5,7 @@ import SwiftUI
 struct EditDetailsView: View {
 	@Environment(AppModel.self) private var app
 	@Environment(AccountStore.self) private var accounts
-	@Environment(AddressBook.self) private var addresses
+	@Environment(AddressStore.self) private var addresses
 
 	@State private var viewModel: EditDetailsViewModel
 	@State private var isTitleInBar = false

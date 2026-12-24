@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Where the order goes: the saved addresses as a choice, and a new one.
 struct AddressView: View {
-	@Environment(AddressBook.self) private var book
+	@Environment(AddressStore.self) private var book
 	@Environment(\.dismiss) private var dismiss
 
 	@State private var selection: DeliveryAddress.ID?

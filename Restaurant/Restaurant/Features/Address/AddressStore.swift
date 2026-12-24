@@ -48,7 +48,7 @@ extension DeliveryAddress {
 /// on the device.
 @MainActor
 @Observable
-final class AddressBook {
+final class AddressStore {
 	private(set) var addresses: [DeliveryAddress] = []
 	private(set) var selectedID: DeliveryAddress.ID?
 

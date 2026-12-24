@@ -9,7 +9,7 @@ import Observation
 final class AppModel {
 	let account: AccountStore
 	let order: OrderStore
-	let addresses: AddressBook
+	let addresses: AddressStore
 	let tracker: OrderTracker
 	let feedback: FeedbackStore
 	let router: Router
@@ -36,7 +36,7 @@ final class AppModel {
 		self.isAppleIDActive = isAppleIDActive
 		account = AccountStore(defaults: defaults)
 		order = OrderStore()
-		addresses = AddressBook(defaults: defaults)
+		addresses = AddressStore(defaults: defaults)
 		tracker = OrderTracker(defaults: defaults, stepDuration: orderStepDuration, activityPresenter: activityPresenter)
 		feedback = FeedbackStore(defaults: defaults)
 		router = Router()

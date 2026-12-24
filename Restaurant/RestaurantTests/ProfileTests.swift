@@ -187,7 +187,7 @@ struct ProfileTests {
 		#expect(app.router.path.isEmpty)
 		#expect(app.router.presentedDish == nil)
 		// Nothing comes back after a relaunch.
-		#expect(AddressBook(defaults: defaults).addresses.isEmpty)
+		#expect(AddressStore(defaults: defaults).addresses.isEmpty)
 		#expect(OrderTracker(defaults: defaults, autoAdvance: false).orders.isEmpty)
 		#expect(FeedbackStore(defaults: defaults).entries.isEmpty)
 	}
