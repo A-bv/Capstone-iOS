@@ -17,6 +17,8 @@ final class ApplePayAvailability {
 	/// offering it early could leave the order with no way to pay.
 	var canUse: Bool { isAvailable == true }
 
+	var paymentMethods: [PaymentMethod] { canUse ? PaymentMethod.allCases : [.card] }
+
 	private let ask: @Sendable () -> Bool
 
 	/// - Parameters:

@@ -43,20 +43,11 @@ final class CheckoutViewModel {
 		self.applePay = applePay
 	}
 
-	/// Apple Pay shows only on a device that can pay with it. Read from the
-	/// shared answer each time, so the order follows it when the system
-	/// answers after this screen was built.
-	var canUseApplePay: Bool { applePay.canUse }
-
 	/// The way to pay that is used: the chosen one, or the card while
 	/// Apple Pay can't be used. The choice itself is kept, so it comes
 	/// back if Apple Pay turns out to be available.
 	var paymentMethod: PaymentMethod {
-		canUseApplePay ? order.paymentMethod : .card
-	}
-
-	var paymentMethods: [PaymentMethod] {
-		canUseApplePay ? PaymentMethod.allCases : [.card]
+		applePay.canUse ? order.paymentMethod : .card
 	}
 
 	var blocker: Blocker? {

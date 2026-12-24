@@ -231,22 +231,9 @@ struct CartView: View {
 	private var paymentSection: some View {
 		VStack(alignment: .leading, spacing: Spacing.medium) {
 			SectionCaption("Pay with")
-			GroupCard {
-				ForEach(Array(checkout.paymentMethods.enumerated()), id: \.element) { index, method in
-					if index > 0 { RowDivider() }
-					if checkout.paymentMethods.count == 1 {
-						PaymentMethodRow(method: method, isSelected: true, isOnlyChoice: true)
-					} else {
-						Button { order.paymentMethod = method } label: {
-							PaymentMethodRow(method: method, isSelected: checkout.paymentMethod == method)
-						}
-						.buttonStyle(.plain)
-					}
-				}
-			}
+			PaymentMethodList()
 		}
 		.voiceOverSection()
-		.sensoryFeedback(.selection, trigger: order.paymentMethod)
 	}
 
 	// MARK: - Receipt

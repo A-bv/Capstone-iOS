@@ -26,10 +26,7 @@ struct OrderPill<Trailing: View>: View {
 		layout {
 			VStack(alignment: .leading, spacing: 2) {
 				caption
-					.font(.eyebrow)
-					.tracking(1.2)
-					.textCase(.uppercase)
-					.foregroundStyle(Color.white.opacity(0.78))
+					.eyebrowStyle(.white.opacity(0.78))
 				Text(amount)
 					.font(.dishName)
 					.monospacedDigit()

@@ -231,8 +231,9 @@ struct CheckoutTests {
 	}
 
 	@Test func withoutApplePayTheCardIsChosen() {
-		let checkout = makeCheckout(applePay: ApplePayAvailability(isAvailable: false))
-		#expect(checkout.viewModel.paymentMethods == [.card])
+		let applePay = ApplePayAvailability(isAvailable: false)
+		let checkout = makeCheckout(applePay: applePay)
+		#expect(applePay.paymentMethods == [.card])
 		#expect(checkout.viewModel.paymentMethod == .card)
 		#expect(checkout.order.paymentMethod == .applePay, "The choice is kept for when Apple Pay is available")
 	}
@@ -240,11 +241,11 @@ struct CheckoutTests {
 	@Test func anOrderBuiltBeforeTheAnswerOffersApplePayOnceItComes() async {
 		let applePay = ApplePayAvailability(ask: { true })
 		let checkout = makeCheckout(applePay: applePay)
-		#expect(checkout.viewModel.paymentMethods == [.card])
+		#expect(applePay.paymentMethods == [.card])
 
 		await applePay.check()
 
-		#expect(checkout.viewModel.paymentMethods == PaymentMethod.allCases)
+		#expect(applePay.paymentMethods == PaymentMethod.allCases)
 		#expect(checkout.viewModel.paymentMethod == .applePay)
 	}
 

@@ -5,8 +5,8 @@ extension View {
 	/// one to the next, and a sideways swipe goes through what's inside. Keep
 	/// sections side by side: the rotor skips a section in another. Only while
 	/// VoiceOver is on: iOS keeps the keyboard out of a section's text fields.
-	func voiceOverSection() -> some View {
-		modifier(VoiceOverSection())
+	func voiceOverSection(_ isSection: Bool = true) -> some View {
+		modifier(VoiceOverSection(isSection: isSection))
 	}
 
 	/// A button that can't be used yet. VoiceOver reads why right after its
@@ -27,10 +27,11 @@ extension View {
 }
 
 private struct VoiceOverSection: ViewModifier {
+	let isSection: Bool
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	func body(content: Content) -> some View {
-		if isVoiceOverOn {
+		if isVoiceOverOn && isSection {
 			content.accessibilityElement(children: .contain)
 		} else {
 			content

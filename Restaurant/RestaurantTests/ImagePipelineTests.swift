@@ -40,7 +40,7 @@ struct ImagePipelineTests {
 		let url = uniqueURL()
 		StubURLProtocol.reply(to: url, status: 503, data: Data("<html>Busy</html>".utf8))
 
-		await #expect(throws: ImagePipeline.Failure.unavailable(status: 503)) {
+		await #expect(throws: HTTPStatusError(status: 503)) {
 			try await pipeline().image(for: url)
 		}
 	}

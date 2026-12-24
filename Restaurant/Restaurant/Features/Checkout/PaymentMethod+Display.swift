@@ -88,6 +88,31 @@ struct PaymentMethodRow: View {
 	}
 }
 
+/// The ways to pay on this iPhone, one of them chosen, for the cart and the
+/// profile.
+struct PaymentMethodList: View {
+	@Environment(OrderStore.self) private var order
+	@Environment(ApplePayAvailability.self) private var applePay
+
+	var body: some View {
+		let methods = applePay.paymentMethods
+		GroupCard {
+			ForEach(Array(methods.enumerated()), id: \.element) { index, method in
+				if index > 0 { RowDivider() }
+				if methods.count == 1 {
+					PaymentMethodRow(method: method, isSelected: true, isOnlyChoice: true)
+				} else {
+					Button { order.paymentMethod = method } label: {
+						PaymentMethodRow(method: method, isSelected: order.paymentMethod == method)
+					}
+					.buttonStyle(.plain)
+				}
+			}
+		}
+		.sensoryFeedback(.selection, trigger: order.paymentMethod)
+	}
+}
+
 /// The round mark of a choice in a list: a ring, filled when chosen.
 struct RadioMark: View {
 	let isOn: Bool

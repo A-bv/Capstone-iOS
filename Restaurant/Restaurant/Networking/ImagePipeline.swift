@@ -14,8 +14,6 @@ protocol ImageLoading: Sendable {
 actor ImagePipeline: ImageLoading {
 
 	enum Failure: Error, Equatable {
-		/// The server answered with an error page instead of the photo.
-		case unavailable(status: Int)
 		case undecodable
 		/// The file is a picture of nothing: every pixel almost black. The
 		/// feed has two (the Grilled Fish and the Lemon Dessert), so they're
@@ -62,16 +60,8 @@ actor ImagePipeline: ImageLoading {
 	/// network is down or the server answers with an error.
 	private func data(for url: URL) async throws -> Data {
 		do {
-			let (data, response) = try await session.data(from: url)
-			if let response = response as? HTTPURLResponse, !(200..<300).contains(response.statusCode) {
-				throw Failure.unavailable(status: response.statusCode)
-			}
-			return data
-		} catch let error as URLError where error.code == .cancelled {
-			throw error
-		} catch is CancellationError {
-			throw CancellationError()
-		} catch {
+			return try await session.fetchData(from: url)
+		} catch where !Task.isCancelled {
 			let request = URLRequest(url: url, cachePolicy: .returnCacheDataDontLoad)
 			guard let saved = try? await session.data(for: request).0 else { throw error }
 			return saved

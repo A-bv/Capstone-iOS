@@ -35,7 +35,7 @@ struct ScreenHeader: View {
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
 		// A section, so VoiceOver's Containers rotor can go back up to it.
-		.modifier(SectionIfNeeded(isSection: isSection))
+		.voiceOverSection(isSection)
 		.padding(.horizontal, Spacing.xSmall)
 		// In the scroll view's coordinates the content's top is 0 at rest, so
 		// the title has gone under the bar once its bottom is above 0, or
@@ -51,18 +51,6 @@ struct ScreenHeader: View {
 	/// How far the title moves up into the bar's place.
 	private var lift: CGFloat {
 		isTabRoot ? Metrics.emptyBarLift : 0
-	}
-}
-
-private struct SectionIfNeeded: ViewModifier {
-	let isSection: Bool
-
-	func body(content: Content) -> some View {
-		if isSection {
-			content.voiceOverSection()
-		} else {
-			content
-		}
 	}
 }
 
