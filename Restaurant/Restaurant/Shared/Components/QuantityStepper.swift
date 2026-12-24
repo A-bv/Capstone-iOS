@@ -21,12 +21,12 @@ struct QuantityStepper: View {
 	let unitPrice: Decimal
 	var minimum: Int = 0
 	var look: Look = .onPhoto
-	let onDecrement: () -> Void
-	let onIncrement: () -> Void
+	/// Gets the new number: VoiceOver can go up or down by several at once.
+	let onChange: (Int) -> Void
 
 	var body: some View {
 		HStack(spacing: 0) {
-			stepButton("minus", action: onDecrement)
+			stepButton("minus") { onChange(quantity - 1) }
 				.accessibilityLabel(Text("Remove one \(name)"))
 				.accessibilityInputLabels([Text("Minus"), Text("Remove one \(name)")])
 				.disabled(quantity <= minimum)
@@ -39,7 +39,7 @@ struct QuantityStepper: View {
 				.frame(minWidth: 18)
 				.contentTransition(.numericText(value: Double(quantity)))
 
-			stepButton("plus", action: onIncrement)
+			stepButton("plus") { onChange(quantity + 1) }
 				.accessibilityLabel(Text("Add one \(name)"))
 				.accessibilityInputLabels([Text("Plus"), Text("Add one \(name)")])
 		}
@@ -47,9 +47,7 @@ struct QuantityStepper: View {
 		.background(background, in: Capsule())
 		.animation(.snappy, value: quantity)
 		.replacedForVoiceOver {
-			AdjustableControl.quantity(of: name, quantity, unitPrice: unitPrice, minimum: minimum) { newQuantity in
-				newQuantity > quantity ? onIncrement() : onDecrement()
-			}
+			AdjustableControl.quantity(of: name, quantity, unitPrice: unitPrice, minimum: minimum, onChange: onChange)
 		}
 	}
 
@@ -79,8 +77,8 @@ struct QuantityStepper: View {
 
 #Preview {
 	VStack(spacing: 20) {
-		QuantityStepper(name: "Bruschetta", quantity: 1, unitPrice: 10, onDecrement: {}, onIncrement: {})
-		QuantityStepper(name: "Pasta", quantity: 2, unitPrice: 12, look: .inline, onDecrement: {}, onIncrement: {})
+		QuantityStepper(name: "Bruschetta", quantity: 1, unitPrice: 10) { _ in }
+		QuantityStepper(name: "Pasta", quantity: 2, unitPrice: 12, look: .inline) { _ in }
 	}
 	.padding()
 }

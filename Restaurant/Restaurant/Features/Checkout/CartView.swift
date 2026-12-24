@@ -435,18 +435,14 @@ private struct CartLineRow: View {
 					name: line.dish.title,
 					quantity: line.quantity,
 					unitPrice: line.unitPrice,
-					look: .inline,
-					onDecrement: { order.decrement(line.id) },
-					onIncrement: { order.increment(line.id) }
-				)
+					look: .inline
+				) { order.setQuantity($0, of: line.id) }
 			}
 			.padding(Spacing.small)
 			// One element for the whole row with VoiceOver: the name and price
 			// beside the stepper would only be read twice.
 			.replacedForVoiceOver {
-				AdjustableControl.quantity(of: line.dish.title, line.quantity, unitPrice: line.unitPrice, minimum: 0) { quantity in
-					quantity > line.quantity ? order.increment(line.id) : order.decrement(line.id)
-				}
+				AdjustableControl.quantity(of: line.dish.title, line.quantity, unitPrice: line.unitPrice, minimum: 0) { order.setQuantity($0, of: line.id) }
 			}
 
 			if !options.isEmpty {

@@ -35,10 +35,8 @@ struct DishAddBar: View {
 				quantity: quantity,
 				unitPrice: unitPrice,
 				minimum: 1,
-				look: .onPill,
-				onDecrement: { quantity -= 1 },
-				onIncrement: { quantity += 1 }
-			)
+				look: .onPill
+			) { quantity = $0 }
 			.padding(2)
 			// The stepper and the button are a section each, so VoiceOver's
 			// Containers rotor stops on both: it skips a section in another.

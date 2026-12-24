@@ -19,10 +19,10 @@ struct OrderTests {
 		#expect(order.itemCount == 3)
 	}
 
-	@Test func removingTheLastOneTakesTheDishOut() {
+	@Test func aQuantityOfZeroTakesTheDishOut() throws {
 		let order = OrderStore()
-		order.add(bruschetta)
-		order.removeOne(bruschetta)
+		order.add(bruschetta, quantity: 5)
+		order.setQuantity(0, of: try #require(order.lines.first).id)
 
 		#expect(order.isEmpty)
 		#expect(order.quantity(of: bruschetta) == 0)
@@ -42,16 +42,16 @@ struct OrderTests {
 		#expect(order.lines.last?.extrasSummary == tzatziki.name)
 	}
 
-	@Test func theCartStepsOneLineWithoutTouchingTheOther() throws {
+	@Test func theCartChangesOneLineWithoutTouchingTheOther() throws {
 		let order = OrderStore()
 		let tzatziki = try #require(DishExtra.options(forCategory: "mains").first)
 		order.add(pasta)
 		order.add(pasta, extras: [tzatziki])
 		let plain = try #require(order.lines.first)
 
-		order.increment(plain.id)
-		order.decrement(plain.id)
-		order.decrement(plain.id)
+		order.setQuantity(4, of: plain.id)
+		#expect(order.lines.map(\.quantity) == [4, 1], "By several at once, as VoiceOver can")
+		order.setQuantity(0, of: plain.id)
 
 		#expect(order.lines.count == 1)
 		#expect(order.lines.first?.extras == [tzatziki])

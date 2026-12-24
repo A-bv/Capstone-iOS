@@ -88,24 +88,12 @@ final class OrderStore {
 		}
 	}
 
-	/// Removes one of a dish, from the line added last; the dish leaves the
-	/// order when its count reaches zero.
-	func removeOne(_ dish: MenuDish) {
-		guard let line = lines.last(where: { $0.dish.id == dish.id }) else { return }
-		decrement(line.id)
-	}
-
-	/// One more of a line in the cart, with the same extras.
-	func increment(_ lineID: OrderLine.ID) {
+	/// Changes how many of a line are in the cart, with the same extras; the
+	/// line goes at zero.
+	func setQuantity(_ quantity: Int, of lineID: OrderLine.ID) {
 		guard let index = lines.firstIndex(where: { $0.id == lineID }) else { return }
-		lines[index].quantity += 1
-	}
-
-	/// One fewer of a line in the cart; the line goes at zero.
-	func decrement(_ lineID: OrderLine.ID) {
-		guard let index = lines.firstIndex(where: { $0.id == lineID }) else { return }
-		if lines[index].quantity > 1 {
-			lines[index].quantity -= 1
+		if quantity > 0 {
+			lines[index].quantity = quantity
 		} else {
 			lines.remove(at: index)
 		}
