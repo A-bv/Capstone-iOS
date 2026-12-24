@@ -75,7 +75,7 @@
   <rect class="card" x="124" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c1" x="124" y="381" width="4" height="90" rx="2"/>
   <text class="nm" x="140" y="400">Router</text>
-  <text class="ds" x="140" y="420">Holds the tab, each tab's path and the open dish.</text>
+  <text class="ds" x="140" y="420">Holds the current tab and each tab's path.</text>
   <rect class="pill p-kb" x="140" y="429.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="441" textLength="36.5">FILES</text><text class="tn" x="198.5" y="441">App/Name.swift</text>
   <rect class="pill p-kp" x="140" y="449.5" width="78.9" height="16" rx="8"/><text class="k kp" x="147" y="461" textLength="64.9">FRAMEWORK</text><text class="tn" x="226.9" y="461">TabView, NavigationStack</text>
   <rect class="card" x="124" y="558" width="324" height="96" rx="10" filter="url(#sh)"/>
@@ -121,7 +121,7 @@
   <rect class="card" x="688" y="1026" width="324" height="76" rx="10" filter="url(#sh)"/>
   <rect class="h-c5" x="688" y="1029" width="4" height="70" rx="2"/>
   <text class="nm" x="704" y="1048">Session</text>
-  <text class="ds" x="704" y="1068">Sends the requests.</text>
+  <text class="ds" x="704" y="1068">Sends requests and returns the answers.</text>
   <rect class="pill p-kp" x="704" y="1077.5" width="64.7" height="16" rx="8"/><text class="k kp" x="711" y="1089" textLength="50.7">LIBRARY</text><text class="tn" x="776.7" y="1089">URLSession</text>
   <rect class="card" x="688" y="1186" width="324" height="76" rx="10" filter="url(#sh)"/>
   <text class="nm" x="704" y="1208">Web API</text>
