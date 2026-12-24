@@ -176,7 +176,11 @@ final class RestaurantUITests: XCTestCase {
 		let signIn = orderAsAGuest(app)
 		XCTAssertGreaterThan(app.frame.width, app.frame.height, "The app turns with the iPhone")
 		assertTextFitsTheScreen(app)
-		try auditAccessibility(app)
+		// The scrolled page stops anywhere, and the audit can report a line
+		// cut by the top of the screen as out of VoiceOver's reach: moving
+		// the page by less than a point makes the finding come and go. The
+		// same page is checked upright, without letting any text off.
+		try auditAccessibility(app, hasTextOutOfReach: true)
 
 		XCUIDevice.shared.orientation = .portrait
 		XCTAssertTrue(signIn.waitForExistence(timeout: 5))
@@ -339,7 +343,8 @@ final class RestaurantUITests: XCTestCase {
 	}
 
 	/// Runs a full accessibility audit, ignoring four known false positives
-	/// and, with `hasTextOutOfReach`, text kept from VoiceOver on purpose.
+	/// and, with `hasTextOutOfReach`, text kept from VoiceOver on purpose or
+	/// cut by the top of a scrolled page.
 	/// Every other finding, on every element, still fails the test.
 	/// - The human-readable heuristic (`sufficientElementDescription`) flags an
 	///   email address, and a price alone such as "$10.00", because they hold
