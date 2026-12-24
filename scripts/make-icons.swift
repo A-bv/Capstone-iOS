@@ -126,10 +126,9 @@ func launchLogo(_ image: CGImage) -> CGImage {
 
 // The banner is a JPEG on white: white becomes transparent so the logo sits
 // on the launch ground.
-let bannerOnClear = mapPixels(banner) { r, g, b, _, _ in }
 let transparentBanner: CGImage = {
 	let ctx = context(banner.width, banner.height)
-	ctx.draw(bannerOnClear, in: CGRect(x: 0, y: 0, width: banner.width, height: banner.height))
+	ctx.draw(banner, in: CGRect(x: 0, y: 0, width: banner.width, height: banner.height))
 	let data = ctx.data!.assumingMemoryBound(to: UInt8.self)
 	let rowBytes = ctx.bytesPerRow
 	for y in 0..<banner.height {

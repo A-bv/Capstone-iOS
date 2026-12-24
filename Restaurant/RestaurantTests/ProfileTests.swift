@@ -138,12 +138,7 @@ struct ProfileTests {
 	/// person before.
 	@Test(arguments: [AppModel.logOut, AppModel.deleteAccount])
 	func leavingErasesEverythingPersonal(leave: @MainActor (AppModel) -> () -> Void) {
-		let app = AppModel(
-			defaults: defaults,
-			menuService: EmptyMenuService(),
-			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
-			activityPresenter: nil
-		)
+		let app = app(appleIDActive: true)
 		app.account.update(jane)
 		app.addresses.add(DeliveryAddress(street: "1 A St", city: "Chicago"))
 		let placed = app.tracker.place(lines: [], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card)

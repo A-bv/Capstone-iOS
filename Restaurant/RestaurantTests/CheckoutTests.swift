@@ -214,7 +214,7 @@ struct CheckoutTests {
 	}
 
 	@Test func aDeclinedPaymentKeepsTheOrder() async {
-		let checkout = makeCheckout(signedIn: true, address: true, declines: true)
+		let checkout = makeCheckout(signedIn: true, address: true, payment: StubPayment(declines: true))
 		checkout.order.add(bruschetta)
 
 		#expect(await checkout.viewModel.pay() == nil)
@@ -380,7 +380,7 @@ struct CheckoutTests {
 		let router: Router
 	}
 
-	private func makeCheckout(signedIn: Bool = false, address: Bool = false, declines: Bool = false, payment: (any PaymentService)? = nil, applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
+	private func makeCheckout(signedIn: Bool = false, address: Bool = false, payment: any PaymentService = StubPayment(declines: false), applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
 		let order = OrderStore()
 		let addresses = AddressBook(defaults: defaults)
 		let accounts = AccountStore(defaults: defaults)
@@ -397,7 +397,7 @@ struct CheckoutTests {
 			addresses: addresses,
 			accounts: accounts,
 			tracker: tracker,
-			payment: payment ?? StubPayment(declines: declines),
+			payment: payment,
 			router: router,
 			applePay: applePay
 		)

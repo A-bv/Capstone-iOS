@@ -84,10 +84,10 @@ final class RestaurantTests: XCTestCase {
 	}
 
 	func testSearchIsCaseAndDiacriticInsensitive() async {
-		let viewModel = makeViewModel(items: [item("Bruschetta", "starters"), item("Greek Salad", "starters")])
+		let viewModel = makeViewModel(items: [item("Crème Brûlée", "desserts"), item("Garden Salad", "starters")])
 		await viewModel.loadMenu()
-		viewModel.searchText = "BRUS"
-		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Bruschetta"])
+		viewModel.searchText = "BRULEE"
+		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Crème Brûlée"])
 	}
 
 	// MARK: - View model behavior

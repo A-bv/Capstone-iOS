@@ -120,7 +120,6 @@ final class RestaurantUITests: XCTestCase {
 
 		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").waitForExistence(timeout: 5))
 		XCTAssertFalse(app.buttons["Order, add an address"].exists, "The cart can now be paid")
-		XCTAssertTrue(element(app, labelledLike: "742 Lemon Grove Ave").exists)
 	}
 
 	/// Offline on first launch, the menu says so and offers to try again.

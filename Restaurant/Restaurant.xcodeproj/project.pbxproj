@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		8FCC07D2F3C8D11B7612D662 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E87D8F4590A0549F434C8F68 /* Foundation.framework */; };
 		5A1E00000000000000000028 /* OrderActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1E00000000000000000027 /* OrderActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -52,7 +51,6 @@
 /* Begin PBXFileReference section */
 		709E65D657FAB19F4991A9BE /* RestaurantUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RestaurantUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DD0000000000000000000008 /* RestaurantTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RestaurantTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		E87D8F4590A0549F434C8F68 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EF8C79692C2822A000671158 /* Restaurant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Restaurant.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1E00000000000000000027 /* OrderActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OrderActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1E00000000000000000037 /* RestaurantUITestHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RestaurantUITestHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -138,7 +136,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8FCC07D2F3C8D11B7612D662 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -173,22 +170,6 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		034EC70B56B4CB5257C0B9E5 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				AB955AEA28A8915947E871AD /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		AB955AEA28A8915947E871AD /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				E87D8F4590A0549F434C8F68 /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
 		EF8C79602C2822A000671158 = {
 			isa = PBXGroup;
 			children = (
@@ -198,7 +179,6 @@
 				5A1E00000000000000000004 /* OrderActivity */,
 				5A1E00000000000000000005 /* RestaurantUITestHost */,
 				EF8C796A2C2822A000671158 /* Products */,
-				034EC70B56B4CB5257C0B9E5 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};

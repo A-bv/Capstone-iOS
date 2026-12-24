@@ -169,8 +169,7 @@ struct MenuTests {
 	}
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {
-		let cache = CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext)
-		let viewModel = MenuViewModel(service: StubMenuService(items: items), cache: cache)
+		let viewModel = MenuViewModel(service: CountingMenuService(items: items), cache: savedMenu([]))
 		await viewModel.loadMenu()
 		return viewModel
 	}
@@ -178,11 +177,6 @@ struct MenuTests {
 	private func item(_ title: String, _ category: String, price: String = "10") -> MenuItem {
 		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: price, category: category)
 	}
-}
-
-private struct StubMenuService: MenuService {
-	let items: [MenuItem]
-	func fetchMenu() async throws -> [MenuItem] { items }
 }
 
 @MainActor
