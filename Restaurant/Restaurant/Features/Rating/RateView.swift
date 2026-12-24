@@ -99,7 +99,7 @@ struct RateView: View {
 			// Switch Control and the keyboard.
 			.replacedForVoiceOver { AdjustableControl.rating(rating) { rating = $0 } }
 
-			Text(caption)
+			Text(rating == 0 ? String(localized: "Tap a lemon to rate") : Self.word(for: rating))
 				.font(.body17Semibold)
 				.foregroundStyle(rating == 0 ? Color.inkSecondary : Color.brandText)
 				.contentTransition(.opacity)
@@ -112,14 +112,14 @@ struct RateView: View {
 		.overlay(RoundedRectangle(cornerRadius: CornerRadius.tile, style: .continuous).strokeBorder(Color.hairline))
 	}
 
-	private var caption: String {
+	/// What a rating means, under the lemons and after the number in VoiceOver.
+	static func word(for rating: Int) -> String {
 		switch rating {
 		case 1: String(localized: "Not great")
 		case 2: String(localized: "Could be better")
 		case 3: String(localized: "Good")
 		case 4: String(localized: "Very good")
-		case 5: String(localized: "Loved it")
-		default: String(localized: "Tap a lemon to rate")
+		default: String(localized: "Loved it")
 		}
 	}
 

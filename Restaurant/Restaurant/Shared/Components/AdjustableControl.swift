@@ -47,7 +47,7 @@ struct AdjustableControl: UIViewRepresentable {
 extension AdjustableControl {
 	static func rating(_ rating: Int, onChange: @escaping (Int) -> Void) -> AdjustableControl {
 		let describe: (Int) -> String = {
-			$0 == 0 ? String(localized: "Not rated") : String(localized: "\($0) out of 5 lemons")
+			$0 == 0 ? String(localized: "Not rated") : String(localized: "\($0) out of 5 lemons") + ", " + RateView.word(for: $0)
 		}
 		return AdjustableControl(
 			name: String(localized: "Rating"),
