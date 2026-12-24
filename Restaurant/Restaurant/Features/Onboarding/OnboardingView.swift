@@ -152,9 +152,18 @@ struct OnboardingView: View {
 	/// How far the screen is pulled down past its top.
 	private var heroStretch: CGFloat { max(0, heroMinY) }
 
+	/// Its links are underlined: their color alone is too close to the text's.
+	private static let legalSentence: AttributedString = {
+		var sentence = AttributedString(localized: "By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
+		for run in sentence.runs where run.link != nil {
+			sentence[run.range].underlineStyle = .single
+		}
+		return sentence
+	}()
+
 	/// One sentence with two links, so it wraps as text and translates whole.
 	private var legalLine: some View {
-		Text("By continuing, you agree to the [Terms of Sale](littlelemon://legal/terms) and the [Privacy Policy](littlelemon://legal/privacy).")
+		Text(Self.legalSentence)
 			.font(.secondary)
 			.foregroundStyle(Color.inkSecondary)
 			.tint(Color.brandText)
