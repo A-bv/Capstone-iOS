@@ -3,8 +3,6 @@ import SwiftUI
 /// Asked when a guest pays: Sign in with Apple, or an email.
 /// Signing in creates the account on this iPhone and goes on to payment.
 struct SignInSheet: View {
-	let onSignedIn: () -> Void
-
 	@Environment(AccountStore.self) private var accounts
 	@Environment(\.dismiss) private var dismiss
 	@State private var viewModel = OnboardingViewModel()
@@ -53,6 +51,5 @@ struct SignInSheet: View {
 		guard accounts.isSignedIn else { return }
 		dismiss()
 		VoiceOver.announce(String(localized: "You're signed in"), after: .seconds(1))
-		onSignedIn()
 	}
 }

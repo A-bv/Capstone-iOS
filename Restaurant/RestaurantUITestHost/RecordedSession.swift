@@ -26,8 +26,7 @@ struct RecordedSession: DataSession {
 struct InstantPaymentService: PaymentService {
 	let declines: Bool
 
-	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
+	func charge(_ amount: Decimal, with method: PaymentMethod) async throws {
 		if declines { throw PaymentError.declined }
-		return PaymentReceipt(id: "ui-test", amount: amount, method: method, date: .now)
 	}
 }

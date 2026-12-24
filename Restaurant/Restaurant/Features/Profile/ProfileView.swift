@@ -52,7 +52,7 @@ struct ProfileView: View {
 		.background(GoldenHourBackground())
 		.barTitle(AppTab.profile.title, isShown: isTitleInBar)
 		.sheet(isPresented: $isSigningIn) {
-			SignInSheet {}
+			SignInSheet()
 		}
 		.confirmationDialog(accounts.isSignedIn ? "Log out?" : "Leave guest mode?", isPresented: $isConfirmingLogOut, titleVisibility: .visible) {
 			Button(accounts.isSignedIn ? "Log out" : "Leave", role: .destructive) { app.logOut() }

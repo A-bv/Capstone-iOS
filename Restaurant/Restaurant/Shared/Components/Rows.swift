@@ -109,44 +109,26 @@ struct RowDivider: View {
 
 /// The printed-menu line: a dish name in the menu serif, a dotted leader and
 /// the price. Used in the receipt.
-struct MenuLine<Leading: View, Trailing: View>: View {
+struct MenuLine: View {
 	let title: String
 	let price: String
-	var titleFont: Font = .dishName
-	@ViewBuilder var leading: Leading
-	@ViewBuilder var trailing: Trailing
+	var titleFont: Font = .body17
 
 	var body: some View {
-		// The name, dots and price share a baseline; a thumbnail or button on
-		// either side is centred on them, and stays its own VoiceOver element.
-		HStack(spacing: Spacing.medium) {
-			leading
-			AdaptiveRow(alignment: .lastTextBaseline, spacing: Spacing.medium) { isStacked in
-				Text(title)
-					.font(titleFont)
-					.foregroundStyle(Color.ink)
-					.layoutPriority(1)
-				if !isStacked { DottedLeader() }
-				Text(price)
-					.font(.body17Bold)
-					.monospacedDigit()
-					.foregroundStyle(Color.ink)
-					.layoutPriority(1)
-			}
-			.frame(maxWidth: .infinity, alignment: .leading)
-			.accessibilityElement(children: .combine)
-			trailing
+		AdaptiveRow(alignment: .lastTextBaseline, spacing: Spacing.medium) { isStacked in
+			Text(title)
+				.font(titleFont)
+				.foregroundStyle(Color.ink)
+				.layoutPriority(1)
+			if !isStacked { DottedLeader() }
+			Text(price)
+				.font(.body17Bold)
+				.monospacedDigit()
+				.foregroundStyle(Color.ink)
+				.layoutPriority(1)
 		}
-	}
-}
-
-extension MenuLine where Leading == EmptyView, Trailing == EmptyView {
-	init(title: String, price: String, titleFont: Font = .body17) {
-		self.title = title
-		self.price = price
-		self.titleFont = titleFont
-		self.leading = EmptyView()
-		self.trailing = EmptyView()
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.accessibilityElement(children: .combine)
 	}
 }
 

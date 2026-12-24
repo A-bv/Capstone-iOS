@@ -6,8 +6,6 @@ import SwiftUI
 enum GlassStyle {
 	/// Back, add, the course bar, the avatar.
 	case control
-	/// The search field and the logo capsule, which carry text.
-	case strong
 	/// The name and price over a photo.
 	case panel
 	/// The floating order and action bars.
@@ -54,7 +52,6 @@ private struct GlassModifier<S: Shape>: ViewModifier {
 	private var liquidGlass: Glass {
 		switch style {
 		case .control: .regular.interactive()
-		case .strong: .regular.tint(Color.groundTop.opacity(0.55))
 		case .panel: .regular
 		case .pill: .regular.tint(Color.brandDeep.opacity(0.9)).interactive()
 		}
@@ -65,8 +62,6 @@ private struct GlassModifier<S: Shape>: ViewModifier {
 		switch style {
 		case .control:
 			content.background(.ultraThinMaterial, in: shape)
-		case .strong:
-			content.background(.thinMaterial, in: shape)
 		case .panel:
 			content.background(.regularMaterial, in: shape)
 		case .pill:

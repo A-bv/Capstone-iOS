@@ -226,7 +226,7 @@ extension OrderActivityAttributes.ContentState {
 }
 
 private extension OrderActivityAttributes {
-	static let preview = OrderActivityAttributes(orderID: "preview", orderNumber: 1042, dishSummary: "Bruschetta and Pasta", itemCount: 2, isDelivery: true)
+	static let preview = OrderActivityAttributes(orderID: "preview", dishSummary: "Bruschetta and Pasta", itemCount: 2, isDelivery: true)
 }
 
 private extension OrderActivityAttributes.ContentState {

@@ -4,9 +4,6 @@ import Observation
 /// A place to deliver to, with what the courier needs to know there.
 struct DeliveryAddress: Identifiable, Codable, Hashable {
 	var id = UUID()
-	/// "Home" or "Work" on addresses saved by earlier versions; empty now,
-	/// since the street already names the address.
-	var label: String = ""
 	/// The number and the street.
 	var street: String
 	/// Apartment or floor, on addresses saved by earlier versions; they now
@@ -16,28 +13,6 @@ struct DeliveryAddress: Identifiable, Codable, Hashable {
 	var city: String
 	/// Apartment, floor, gate code, where to leave it. Optional.
 	var instructions: String = ""
-
-	init(id: UUID = UUID(), label: String = "", street: String, details: String = "", postalCode: String = "", city: String, instructions: String = "") {
-		self.id = id
-		self.label = label
-		self.street = street
-		self.details = details
-		self.postalCode = postalCode
-		self.city = city
-		self.instructions = instructions
-	}
-
-	/// Addresses saved by earlier versions have no postal code or instructions.
-	init(from decoder: Decoder) throws {
-		let container = try decoder.container(keyedBy: CodingKeys.self)
-		id = try container.decode(UUID.self, forKey: .id)
-		label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
-		street = try container.decode(String.self, forKey: .street)
-		details = try container.decodeIfPresent(String.self, forKey: .details) ?? ""
-		postalCode = try container.decodeIfPresent(String.self, forKey: .postalCode) ?? ""
-		city = try container.decode(String.self, forKey: .city)
-		instructions = try container.decodeIfPresent(String.self, forKey: .instructions) ?? ""
-	}
 
 	/// "742 Lemon Grove Ave", for rows and receipts, with the apartment of an
 	/// address saved by an earlier version.
@@ -52,6 +27,20 @@ struct DeliveryAddress: Identifiable, Codable, Hashable {
 
 	var isComplete: Bool {
 		!street.trimmingCharacters(in: .whitespaces).isEmpty && !city.trimmingCharacters(in: .whitespaces).isEmpty
+	}
+}
+
+// In an extension, so Swift still writes the usual initializer.
+extension DeliveryAddress {
+	/// Addresses saved by earlier versions have no postal code or instructions.
+	init(from decoder: Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		id = try container.decode(UUID.self, forKey: .id)
+		street = try container.decode(String.self, forKey: .street)
+		details = try container.decodeIfPresent(String.self, forKey: .details) ?? ""
+		postalCode = try container.decodeIfPresent(String.self, forKey: .postalCode) ?? ""
+		city = try container.decode(String.self, forKey: .city)
+		instructions = try container.decodeIfPresent(String.self, forKey: .instructions) ?? ""
 	}
 }
 

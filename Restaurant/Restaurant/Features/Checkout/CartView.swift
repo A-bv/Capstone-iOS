@@ -64,7 +64,7 @@ struct CartView: View {
 			if !order.isEmpty { payBar }
 		}
 		.sheet(isPresented: $isSigningIn) {
-			SignInSheet {}
+			SignInSheet()
 		}
 		.sheet(isPresented: $isAddingAddress) {
 			AddressForm { addresses.add($0) }
@@ -364,12 +364,11 @@ private struct DetailRow: View {
 	let title: Text
 	let detail: Text
 	let systemImage: String
-	var tint: Color = .brand
 	var showsChevron = false
 
 	var body: some View {
 		HStack(spacing: Spacing.medium) {
-			IconTile(systemName: systemImage, tint: tint)
+			IconTile(systemName: systemImage)
 			VStack(alignment: .leading, spacing: 2) {
 				Text(caption)
 					.eyebrowStyle()
@@ -401,8 +400,7 @@ private struct CartLineRow: View {
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 	private var options: [DishExtra] {
-		let all = DishExtra.options(forCategory: line.dish.category)
-		return all.filter { $0.kind == .sauce } + all.filter { $0.kind == .extra }
+		DishExtra.options(forCategory: line.dish.category)
 	}
 
 	var body: some View {

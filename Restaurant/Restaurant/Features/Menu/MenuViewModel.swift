@@ -16,7 +16,6 @@ final class MenuViewModel {
 	private(set) var state: LoadState = .idle
 	private(set) var dishes: [MenuDish] = []
 	var searchText: String = ""
-	var selectedCategory: String?
 
 	// Preferred display order; any categories the feed adds later are appended alphabetically.
 	private let categoryOrder = ["starters", "mains", "desserts", "drinks", "sides", "specials"]
@@ -48,14 +47,9 @@ final class MenuViewModel {
 		}
 	}
 
-	/// The dishes matching the current category and search text. Derived, so
-	/// there is no cached copy to keep in sync.
-	var filteredDishes: [MenuDish] {
-		dishes.filter { dish in
-			let matchesCategory = selectedCategory == nil || dish.category == selectedCategory
-			return matchesCategory && matchesSearch(dish)
-		}
-	}
+	/// The dishes matching the search text. Derived, so there is no cached
+	/// copy to keep in sync.
+	var filteredDishes: [MenuDish] { dishes.filter(matchesSearch) }
 
 	/// What is searched for, without the space the keyboard adds after a word.
 	var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -101,11 +95,6 @@ final class MenuViewModel {
 		loadTask?.cancel()
 	}
 
-	/// Selects a category, or clears the filter when the active one is tapped again.
-	func toggleCategory(_ category: String) {
-		selectedCategory = (selectedCategory == category) ? nil : category
-	}
-
 	/// Shows the saved menu at once, then downloads the current one.
 	func getMenuData() {
 		setDishes(cache.load())
@@ -146,11 +135,8 @@ final class MenuViewModel {
 		}
 	}
 
-	/// Updates the dishes and drops a selected category that no longer exists.
+	/// Shows the feed's dishes, followed by the house's own.
 	private func setDishes(_ newDishes: [MenuDish]) {
 		dishes = HouseMenu.merged(into: newDishes, house: houseDishes)
-		if let selected = selectedCategory, !categories.contains(selected) {
-			selectedCategory = nil
-		}
 	}
 }

@@ -182,16 +182,6 @@
         }
       }
     },
-    "Add %@ to your order" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter %@ à votre commande"
-          }
-        }
-      }
-    },
     "Add a dish from the menu to get started." : {
       "localizations" : {
         "fr" : {
@@ -441,16 +431,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appeler Little Lemon"
-          }
-        }
-      }
-    },
-    "Calories and allergens are example values in this demo. If you have an allergy, ask the restaurant before ordering." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les calories et les allergènes sont des exemples dans cette démo. En cas d’allergie, demandez au restaurant avant de commander."
           }
         }
       }
@@ -1395,16 +1375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non actif : rien n’a changé"
-          }
-        }
-      }
-    },
-    "Ingredients" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingrédients"
           }
         }
       }
@@ -2591,16 +2561,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sauces et suppléments"
-          }
-        }
-      }
-    },
-    "Sauces and extras are ticked in your order." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sauces et suppléments se cochent dans votre commande."
           }
         }
       }

@@ -7,8 +7,6 @@ import SwiftUI
 /// the two buttons.
 struct QuantityStepper: View {
 	enum Look {
-		/// Olive capsule over a dish photo.
-		case onPhoto
 		/// Light olive capsule in a list.
 		case inline
 		/// Inside the dark action bar.
@@ -20,7 +18,7 @@ struct QuantityStepper: View {
 	/// The price of one, so VoiceOver reads the total with the quantity.
 	let unitPrice: Decimal
 	var minimum: Int = 0
-	var look: Look = .onPhoto
+	let look: Look
 	/// Gets the new number: VoiceOver can go up or down by several at once.
 	let onChange: (Int) -> Void
 
@@ -68,7 +66,6 @@ struct QuantityStepper: View {
 
 	private var background: Color {
 		switch look {
-		case .onPhoto: .brand
 		case .inline: .brand.opacity(0.12)
 		case .onPill: .white.opacity(0.12)
 		}
@@ -77,7 +74,7 @@ struct QuantityStepper: View {
 
 #Preview {
 	VStack(spacing: 20) {
-		QuantityStepper(name: "Bruschetta", quantity: 1, unitPrice: 10) { _ in }
+		QuantityStepper(name: "Bruschetta", quantity: 1, unitPrice: 10, look: .inline) { _ in }
 		QuantityStepper(name: "Pasta", quantity: 2, unitPrice: 12, look: .inline) { _ in }
 	}
 	.padding()

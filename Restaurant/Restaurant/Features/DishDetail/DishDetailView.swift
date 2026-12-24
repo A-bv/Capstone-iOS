@@ -316,13 +316,6 @@ struct DishDetailView: View {
 			extras.append(extra)
 		}
 	}
-
-	/// "Romaine lettuce, tomatoes and feta": the list as a sentence.
-	static func sentence(_ items: [String]) -> String {
-		let list = items.formatted(.list(type: .and))
-		return list.prefix(1).uppercased() + list.dropFirst()
-	}
-
 }
 
 /// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.

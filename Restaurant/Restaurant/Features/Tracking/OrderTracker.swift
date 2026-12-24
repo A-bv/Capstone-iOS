@@ -28,19 +28,16 @@ final class OrderTracker {
 	private let store: DefaultsStore<[PlacedOrder]>
 	private let stepDuration: Duration
 	private let autoAdvance: Bool
-	private let now: () -> Date
 	private var timers: [PlacedOrder.ID: Task<Void, Never>] = [:]
 
 	init(
 		defaults: UserDefaults = .standard,
 		stepDuration: Duration = .seconds(25),
-		autoAdvance: Bool = true,
-		now: @escaping () -> Date = Date.init
+		autoAdvance: Bool = true
 	) {
 		self.store = DefaultsStore(key: "orderHistory", defaults: defaults)
 		self.stepDuration = stepDuration
 		self.autoAdvance = autoAdvance
-		self.now = now
 		self.orders = store.load() ?? []
 		orders.filter { !$0.isFinished }.forEach { scheduleNextStep(for: $0.id) }
 	}
@@ -59,7 +56,7 @@ final class OrderTracker {
 			address: address,
 			kitchenNote: kitchenNote,
 			paymentMethod: paymentMethod,
-			placedAt: now()
+			placedAt: .now
 		)
 		orders.insert(order, at: 0)
 		persist()
@@ -71,7 +68,7 @@ final class OrderTracker {
 	/// Moves an order to its next step.
 	func advance(_ id: PlacedOrder.ID) {
 		guard let index = orders.firstIndex(where: { $0.id == id }), !orders[index].isFinished else { return }
-		orders[index].advance(at: now())
+		orders[index].advance(at: .now)
 		persist()
 		let order = orders[index]
 		if order.isFinished {

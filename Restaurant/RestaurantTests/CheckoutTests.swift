@@ -18,8 +18,8 @@ struct CheckoutTests {
 
 	@Test func aNewAddressBecomesTheOneToDeliverTo() {
 		let book = AddressBook(defaults: defaults)
-		let home = DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago")
-		let work = DeliveryAddress(label: "Work", street: "120 Olive St", details: "", city: "Chicago")
+		let home = DeliveryAddress(street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago")
+		let work = DeliveryAddress(street: "120 Olive St", city: "Chicago")
 		book.add(home)
 		book.add(work)
 
@@ -31,13 +31,13 @@ struct CheckoutTests {
 
 	@Test func anIncompleteAddressIsNotSaved() {
 		let book = AddressBook(defaults: defaults)
-		book.add(DeliveryAddress(label: "Home", street: " ", details: "", city: "Chicago"))
+		book.add(DeliveryAddress(street: " ", city: "Chicago"))
 		#expect(book.addresses.isEmpty)
 	}
 
 	@Test func addressesAndTheirInstructionsSurviveARelaunch() {
 		let book = AddressBook(defaults: defaults)
-		book.add(DeliveryAddress(street: "742 Lemon Grove Ave", details: "", city: "Chicago", instructions: "Ring twice"))
+		book.add(DeliveryAddress(street: "742 Lemon Grove Ave", city: "Chicago", instructions: "Ring twice"))
 
 		let relaunched = AddressBook(defaults: defaults)
 		#expect(relaunched.addresses.count == 1)
@@ -52,7 +52,7 @@ struct CheckoutTests {
 
 		let book = AddressBook(defaults: defaults)
 		#expect(book.selected?.instructions == "Ring twice")
-		#expect(book.selected?.label == "Home")
+		#expect(book.selected?.street == "742 Lemon Grove Ave")
 	}
 
 	@Test func anAddressShowsItsPostalCodeBeforeTheCity() {
@@ -111,20 +111,12 @@ struct CheckoutTests {
 
 	@Test func removingTheChosenAddressFallsBackToAnother() {
 		let book = AddressBook(defaults: defaults)
-		let home = DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago")
-		let work = DeliveryAddress(label: "Work", street: "2 B St", details: "", city: "Chicago")
+		let home = DeliveryAddress(street: "1 A St", city: "Chicago")
+		let work = DeliveryAddress(street: "2 B St", city: "Chicago")
 		book.add(home)
 		book.add(work)
 		book.remove(work.id)
 		#expect(book.selected == home)
-	}
-
-	// MARK: - Payment
-
-	@Test func simulatedPaymentReturnsAReceiptForTheAmount() async throws {
-		let receipt = try await SimulatedPaymentService(delay: .zero).charge(Decimal(string: "27.99")!, with: .card)
-		#expect(receipt.amount == Decimal(string: "27.99"))
-		#expect(receipt.method == .card)
 	}
 
 	// MARK: - Paying
@@ -236,20 +228,6 @@ struct CheckoutTests {
 		#expect(!ApplePayAvailability().canUse)
 		#expect(ApplePayAvailability(isAvailable: true).canUse)
 		#expect(!ApplePayAvailability(isAvailable: false).canUse)
-	}
-
-	@Test func learningApplePayIsUnavailableMovesTheChoiceToTheCard() async {
-		let app = AppModel(
-			defaults: defaults,
-			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
-			applePay: ApplePayAvailability(isAvailable: false),
-			activityPresenter: nil
-		)
-		app.order.paymentMethod = .applePay
-
-		await app.checkApplePay()
-
-		#expect(app.order.paymentMethod == .card)
 	}
 
 	@Test func withoutApplePayTheCardIsChosen() {
@@ -411,7 +389,7 @@ struct CheckoutTests {
 			accounts.signUp(name: "Jane", email: "jane@example.com")
 		}
 		if address {
-			addresses.add(DeliveryAddress(label: "Home", street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago"))
+			addresses.add(DeliveryAddress(street: "742 Lemon Grove Ave", details: "Apt 4B", city: "Chicago"))
 		}
 		let viewModel = CheckoutViewModel(
 			order: order,
@@ -446,9 +424,8 @@ struct CheckoutTests {
 private struct StubPayment: PaymentService {
 	let declines: Bool
 
-	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
+	func charge(_ amount: Decimal, with method: PaymentMethod) async throws {
 		if declines { throw PaymentError.declined }
-		return PaymentReceipt(id: "test", amount: amount, method: method, date: .now)
 	}
 }
 
@@ -457,9 +434,8 @@ private struct StubPayment: PaymentService {
 private final class InterruptedPayment: PaymentService {
 	var meanwhile: () -> Void = {}
 
-	func charge(_ amount: Decimal, with method: PaymentMethod) async throws -> PaymentReceipt {
+	func charge(_ amount: Decimal, with method: PaymentMethod) async throws {
 		meanwhile()
-		return PaymentReceipt(id: "test", amount: amount, method: method, date: .now)
 	}
 }
 

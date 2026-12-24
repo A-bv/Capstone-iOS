@@ -2,22 +2,17 @@ struct MenuItem: Decodable {
 	let title: String
 	let image: String
 	let price: String
-	let itemDescription: String?
-	let category: String?
-
-	init(title: String, image: String, price: String, itemDescription: String? = nil, category: String? = nil) {
-		self.title = title
-		self.image = image
-		self.price = price
-		self.itemDescription = itemDescription
-		self.category = category
-	}
+	var itemDescription: String?
+	var category: String?
 
 	private enum CodingKeys: String, CodingKey {
 		case title, image, price, category
 		case itemDescription = "description"
 	}
+}
 
+// In an extension, so Swift still writes the usual initializer.
+extension MenuItem {
 	init(from decoder: Decoder) throws {
 		let container = try decoder.container(keyedBy: CodingKeys.self)
 		title = try container.decode(String.self, forKey: .title)

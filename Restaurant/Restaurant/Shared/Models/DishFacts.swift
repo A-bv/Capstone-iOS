@@ -6,8 +6,7 @@ import Foundation
 /// misspelt dessert, a fish described as a bruschetta), so the restaurant's
 /// own copy lives here, keyed by the feed's title.
 ///
-/// Calories and allergens are example values for this demo; the dish screen
-/// says so.
+/// Calories and allergens are example values for this demo.
 struct DishFacts: Equatable {
 	enum Allergen: String, CaseIterable {
 		case gluten, milk, eggs, fish, sesame, nuts

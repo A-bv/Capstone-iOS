@@ -19,7 +19,7 @@ struct AddressForm: View {
 	@State private var areInstructionsCut = false
 
 	init(onSave: @escaping (DeliveryAddress) -> Void) {
-		_address = State(initialValue: DeliveryAddress(street: "", details: "", city: ""))
+		_address = State(initialValue: DeliveryAddress(street: "", city: ""))
 		self.onSave = onSave
 	}
 

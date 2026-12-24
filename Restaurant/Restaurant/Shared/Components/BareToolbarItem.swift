@@ -17,12 +17,3 @@ struct BareToolbarItem<Content: View>: ToolbarContent {
 		}
 	}
 }
-
-extension View {
-	/// A light rim and a soft shadow, so a round toolbar button stands on
-	/// its own over a photo or the cream page.
-	func toolbarCircle() -> some View {
-		overlay(Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
-			.shadow(color: .black.opacity(0.2), radius: 10, y: 4)
-	}
-}

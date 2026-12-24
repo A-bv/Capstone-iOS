@@ -90,26 +90,6 @@ final class RestaurantTests: XCTestCase {
 		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Bruschetta"])
 	}
 
-	// Dishes the app's catalog doesn't rename, so the titles are the same
-	// in every language the tests run in.
-	func testFilterCombinesCategoryAndSearch() async {
-		let viewModel = makeViewModel(items: [
-			item("Bruschetta", "starters"),
-			item("Garden Salad", "starters"),
-			item("Grilled Fish", "mains"),
-		])
-		await viewModel.loadMenu()
-
-		viewModel.selectedCategory = "starters"
-		XCTAssertEqual(Set(viewModel.filteredDishes.map(\.title)), ["Bruschetta", "Garden Salad"])
-
-		viewModel.searchText = "garden"
-		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Garden Salad"])
-
-		viewModel.selectedCategory = nil
-		XCTAssertEqual(viewModel.filteredDishes.map(\.title), ["Garden Salad"])
-	}
-
 	// MARK: - View model behavior
 
 	func testCategoriesDerivedInCanonicalOrder() async {
@@ -120,28 +100,6 @@ final class RestaurantTests: XCTestCase {
 		])
 		await viewModel.loadMenu()
 		XCTAssertEqual(viewModel.categories, ["starters", "mains", "desserts"])
-	}
-
-	func testToggleCategorySelectsThenClears() {
-		let viewModel = makeViewModel()
-		viewModel.toggleCategory("mains")
-		XCTAssertEqual(viewModel.selectedCategory, "mains")
-		viewModel.toggleCategory("mains")
-		XCTAssertNil(viewModel.selectedCategory)
-	}
-
-	func testStaleSelectedCategoryIsClearedWhenItLeavesTheData() {
-		let cache = makeCache()
-		cache.save([dish("Bruschetta", "starters"), dish("Grilled Fish", "mains")])
-		let viewModel = MenuViewModel(service: MockMenuService(), cache: cache)
-		viewModel.getMenuData()
-		viewModel.selectedCategory = "starters"
-
-		// The starters category disappears from the data on the next refresh.
-		cache.save([dish("Grilled Fish", "mains")])
-		viewModel.getMenuData()
-
-		XCTAssertNil(viewModel.selectedCategory, "A selection that no longer exists should be cleared")
 	}
 
 	func testConcurrentLoadsFetchOnlyOnce() async {
@@ -196,10 +154,6 @@ final class RestaurantTests: XCTestCase {
 
 	private func item(_ title: String, _ category: String) -> MenuItem {
 		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: "10", category: category)
-	}
-
-	private func dish(_ title: String, _ category: String) -> MenuDish {
-		MenuDish(id: title, title: title, price: "10", description: "", imageURL: nil, category: category)
 	}
 }
 

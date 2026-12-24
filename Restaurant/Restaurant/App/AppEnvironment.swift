@@ -14,7 +14,7 @@ extension View {
 			.environment(model.router)
 			.environment(model.applePay)
 			.environment(\.imageLoader, model.imageLoader)
-			.task { await model.checkApplePay() }
+			.task { await model.applePay.check() }
 			.task { await model.checkAppleID() }
 			.onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
 				Task { await model.checkAppleID() }

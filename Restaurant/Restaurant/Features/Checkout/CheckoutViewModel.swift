@@ -84,7 +84,7 @@ final class CheckoutViewModel {
 		let note = order.kitchenNote
 		let method = paymentMethod
 		do {
-			_ = try await payment.charge(pricing.total, with: method)
+			try await payment.charge(pricing.total, with: method)
 		} catch {
 			failureMessage = String(localized: "The payment didn't go through. Nothing was charged; try again or choose another way to pay.")
 			return nil

@@ -17,7 +17,6 @@ struct OrderActivityAttributes: ActivityAttributes {
 
 	/// The app's `PlacedOrder.ID`, to find the activity again after a relaunch.
 	let orderID: String
-	let orderNumber: Int
 	/// "Bruschetta and Pasta".
 	let dishSummary: String
 	let itemCount: Int

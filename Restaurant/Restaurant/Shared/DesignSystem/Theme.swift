@@ -22,8 +22,6 @@ enum Spacing {
 /// Corner radii. Shapes are continuous (iOS-style), and a shape inside
 /// another uses the outer radius minus the inset, so the corners stay parallel.
 enum CornerRadius {
-	static let small: CGFloat = 8
-	static let medium: CGFloat = 12
 	/// Thumbnails.
 	static let thumbnail: CGFloat = 18
 	/// Tiles and chips.
@@ -40,8 +38,6 @@ enum CornerRadius {
 enum Metrics {
 	/// The smallest tap target, per Apple's guidelines.
 	static let minimumTapTarget: CGFloat = 44
-	/// Round icon buttons and the avatar.
-	static let controlSize: CGFloat = 48
 	/// The tinted tile behind a row's icon.
 	static let iconTile: CGFloat = 40
 	/// How far a tab's first screen lifts its title into the place of its
@@ -49,10 +45,4 @@ enum Metrics {
 	static let emptyBarLift: CGFloat = 36
 	/// The Cancel bar at the top of a form sheet, with the sheet's top margin.
 	static let sheetBarHeight: CGFloat = 64
-}
-
-extension ShapeStyle where Self == Color {
-	/// A muted secondary text color that, unlike the system `.secondary`,
-	/// clears the 4.5:1 WCAG contrast bar for small text in light and dark.
-	static var readableSecondary: Color { .primary.opacity(0.6) }
 }

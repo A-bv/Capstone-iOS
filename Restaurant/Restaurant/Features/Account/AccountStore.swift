@@ -20,17 +20,15 @@ final class AccountStore {
 	}
 
 	private let store: DefaultsStore<Account>
-	private let defaults: UserDefaults
 
 	init(defaults: UserDefaults = .standard) {
-		self.defaults = defaults
 		self.store = DefaultsStore(key: "account", defaults: defaults)
 		self.account = (store.load() ?? Self.migrateLegacyAccount(from: defaults)).map(Self.named)
 		if let account { store.save(account) }
 	}
 
 	func signUp(name: String, email: String, phone: String = "", appleUserID: String? = nil) {
-		save(Account(
+		update(Account(
 			name: name.trimmingCharacters(in: .whitespacesAndNewlines),
 			email: email.trimmingCharacters(in: .whitespaces),
 			phone: phone.trimmingCharacters(in: .whitespaces),
@@ -39,7 +37,10 @@ final class AccountStore {
 	}
 
 	func update(_ account: Account) {
-		save(account)
+		let account = Self.named(account)
+		self.account = account
+		isGuest = false
+		store.save(account)
 	}
 
 	/// Leaves the account on the device's next sign-up screen. Nothing else is
@@ -48,13 +49,6 @@ final class AccountStore {
 		account = nil
 		isGuest = false
 		store.remove()
-	}
-
-	private func save(_ account: Account) {
-		let account = Self.named(account)
-		self.account = account
-		isGuest = false
-		store.save(account)
 	}
 
 	/// Every account has a name: without one, it's made from the email.

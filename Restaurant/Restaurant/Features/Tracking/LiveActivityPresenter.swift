@@ -10,7 +10,6 @@ final class LiveActivityPresenter: OrderActivityPresenting {
 		guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
 		let attributes = OrderActivityAttributes(
 			orderID: order.id.uuidString,
-			orderNumber: order.number,
 			dishSummary: order.dishSummary,
 			itemCount: order.itemCount,
 			isDelivery: order.fulfillment == .delivery

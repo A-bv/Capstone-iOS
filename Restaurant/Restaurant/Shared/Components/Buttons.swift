@@ -35,20 +35,6 @@ struct PrimaryButtonStyle: ButtonStyle {
 	}
 }
 
-/// A label on glass, for secondary actions such as "Get help".
-struct GlassButtonStyle: ButtonStyle {
-	func makeBody(configuration: Configuration) -> some View {
-		configuration.label
-			.font(.body17Bold)
-			.foregroundStyle(Color.ink)
-			.padding(.horizontal, Spacing.xLarge)
-			.frame(minHeight: 52)
-			.glass(.control)
-			.contentShape(Capsule())
-			.opacity(configuration.isPressed ? 0.7 : 1)
-	}
-}
-
 /// A secondary action in the content, such as "Get help": text on an opaque
 /// surface with a hairline. Opaque rather than glass, since glass is for what
 /// floats above the content, and so its contrast can be measured.
@@ -71,10 +57,6 @@ struct SurfaceButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == PrimaryButtonStyle {
 	static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
-}
-
-extension ButtonStyle where Self == GlassButtonStyle {
-	static var glassLabel: GlassButtonStyle { GlassButtonStyle() }
 }
 
 extension ButtonStyle where Self == SurfaceButtonStyle {

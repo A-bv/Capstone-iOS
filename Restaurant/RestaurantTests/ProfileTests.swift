@@ -145,7 +145,7 @@ struct ProfileTests {
 			activityPresenter: nil
 		)
 		app.account.update(jane)
-		app.addresses.add(DeliveryAddress(label: "Home", street: "1 A St", details: "", city: "Chicago"))
+		app.addresses.add(DeliveryAddress(street: "1 A St", city: "Chicago"))
 		let placed = app.tracker.place(lines: [], pricing: OrderPricing(subtotal: 10, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card)
 		app.feedback.submit(Feedback(orderID: placed.id, rating: 5, highlights: [], note: "", date: .now))
 		app.order.kitchenNote = "Nut allergy"
