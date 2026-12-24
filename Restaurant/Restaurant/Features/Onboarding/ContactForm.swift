@@ -99,7 +99,7 @@ struct LabeledField<Field: View>: View {
 	@FocusState private var isFocused: Bool
 
 	private var spokenTitle: Text {
-		if let error { return Text(title) + Text(verbatim: ", ") + Text(error) }
+		if let error { return Text(title) + Text(verbatim: ", ") + Text(verbatim: String(localized: error)) }
 		return isRequired ? Text(title) + Text(verbatim: ", ") + Text("Required") : Text(title)
 	}
 
@@ -128,7 +128,8 @@ struct LabeledField<Field: View>: View {
 				.fieldSurface(Capsule(), stroke: error == nil ? .hairline : .destructive) { isFocused = true }
 
 			if let error {
-				Label { Text(error) } icon: { Image(systemName: "exclamationmark.circle.fill") }
+				// Verbatim, like the example: the email in it isn't a link.
+				Label { Text(verbatim: String(localized: error)) } icon: { Image(systemName: "exclamationmark.circle.fill") }
 					.font(.secondary)
 					.foregroundStyle(Color.destructive)
 					.padding(.horizontal, Spacing.xSmall)
