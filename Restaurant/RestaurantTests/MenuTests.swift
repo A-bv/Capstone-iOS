@@ -70,7 +70,58 @@ struct MenuTests {
 		#expect(viewModel.sections.count == 2)
 	}
 
+	@Test func anEmptySearchShowsEveryDish() async {
+		let viewModel = await loadedViewModel([item("Anything", "mains")])
+		#expect(viewModel.filteredDishes.map(\.title) == ["Anything"])
+	}
+
+	@Test func searchIgnoresCaseAndAccents() async {
+		let viewModel = await loadedViewModel([item("Crème Brûlée", "desserts"), item("Garden Salad", "starters")])
+		viewModel.searchText = "BRULEE"
+		#expect(viewModel.filteredDishes.map(\.title) == ["Crème Brûlée"])
+	}
+
+	@Test func categoriesFollowTheOrderOfAMeal() async {
+		let viewModel = await loadedViewModel([
+			item("Lemon Tart", "desserts"),
+			item("Greek Salad", "starters"),
+			item("Grilled Fish", "mains"),
+		])
+		#expect(viewModel.categories == ["starters", "mains", "desserts"])
+	}
+
 	// MARK: - Downloading
+
+	@Test func openingTheMenuTwiceDownloadsItOnce() async {
+		let service = CountingMenuService(items: [item("Bruschetta", "starters"), item("Grilled Fish", "mains")])
+		let viewModel = MenuViewModel(service: service, cache: savedMenu([]))
+
+		viewModel.getMenuData()
+		viewModel.getMenuData()
+		await finishLoading(viewModel)
+
+		#expect(service.fetchCount == 1)
+		#expect(viewModel.dishes.count == 2, "The menu isn't there twice")
+	}
+
+	@Test func aCancelledDownloadLeavesNoErrorAndCanStartAgain() async {
+		let viewModel = MenuViewModel(service: CountingMenuService(error: URLError(.cancelled)), cache: savedMenu([]))
+		await viewModel.loadMenu()
+		#expect(viewModel.state == .idle)
+	}
+
+	@Test func anUnreadableFeedShowsAFailure() async {
+		let viewModel = MenuViewModel(service: CountingMenuService(error: MenuServiceError.decoding), cache: savedMenu([]))
+		await viewModel.loadMenu()
+		#expect(viewModel.state == .failed(String(localized: "Couldn't read the menu data.")))
+	}
+
+	@Test func aDownloadedMenuFillsTheDishesAndTheCourses() async {
+		let viewModel = await loadedViewModel([item("Bruschetta", "starters"), item("Grilled Fish", "mains")])
+		#expect(viewModel.dishes.count == 2)
+		#expect(viewModel.categories == ["starters", "mains"])
+		#expect(viewModel.state == .loaded)
+	}
 
 	@Test func theSavedMenuShowsAtOnceThenFollowsTheFeedOncePerLaunch() async {
 		let cache = savedMenu([dish("Pasta", "mains", price: "10")])

@@ -149,9 +149,8 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Swift Testing:** 115 tests for pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu and the image pipeline.
-- **XCTest:** 14 tests from the first version, for decoding, loading and the retry.
-- **UI tests:** 8 flows on a test host that runs the app's screens on a recorded menu, so no test touches the network. Seven flows run an accessibility audit, one of them with the iPhone on its side, and the eighth runs the order at the largest text size.
+- **Unit tests:** Swift Testing covers pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu with its loading and retry, and the image pipeline.
+- **UI tests:** they run the app's screens on a recorded menu, so no test touches the network. They check the main flows with an accessibility audit, with the iPhone on its side too, and the order at the largest text size.
 - **Continuous integration:** GitHub Actions runs all of it on every push and pull request that changes the app, and runs a failed test up to three times, flagging any test that needed a retry with the reason its first try failed.
 - **Performance:** UI tests measure the menu and the order scrolling on a real iPhone. Cards and controls inside scrolling pages use opaque surfaces and a lift without blur, which doubled the frame rate on an iPhone 15 Pro, from 42 to 85 fps.
 
