@@ -1519,6 +1519,16 @@
         }
       }
     },
+    "Lamb Souvlaki" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souvlaki d’agneau"
+          }
+        }
+      }
+    },
     "Layers of filo, butter and crushed pistachios, soaked in honey syrup. Two pieces." : {
       "localizations" : {
         "fr" : {
@@ -1729,6 +1739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres plats"
+          }
+        }
+      }
+    },
+    "Mushroom Risotto" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risotto aux champignons"
           }
         }
       }

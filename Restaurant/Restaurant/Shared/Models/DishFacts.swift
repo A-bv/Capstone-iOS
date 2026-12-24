@@ -165,6 +165,7 @@ struct DishFacts: Equatable {
 				photo: "dish-falafel"
 			),
 			"lambsouvlaki": DishFacts(
+				title: String(localized: "Lamb Souvlaki"),
 				description: String(localized: "Three lamb skewers marinated in lemon, garlic and oregano, grilled over charcoal and served with fries and tomatoes."),
 				tagline: String(localized: "Charred, juicy lamb skewers with crispy fries on the side."),
 				fact: String(localized: "Souvlaki means little skewer, and Greek cooks were grilling meat on skewers more than three thousand years ago."),
@@ -175,6 +176,7 @@ struct DishFacts: Equatable {
 				photo: "dish-lambSouvlaki"
 			),
 			"mushroomrisotto": DishFacts(
+				title: String(localized: "Mushroom Risotto"),
 				description: String(localized: "Creamy arborio rice with roasted mushrooms, white wine and parmesan, finished with parsley."),
 				tagline: String(localized: "Creamy, earthy and rich with parmesan, stirred to order."),
 				fact: String(localized: "A risotto is stirred for about 18 minutes: the rubbing frees the rice's starch, which makes it creamy without any cream."),
