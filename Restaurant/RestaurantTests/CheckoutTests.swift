@@ -157,6 +157,25 @@ struct CheckoutTests {
 		#expect(checkout.router.path == [.confirmation(placed.id)])
 	}
 
+	@Test func theNoteForTheKitchenStaysWithTheOrder() async throws {
+		let checkout = makeCheckout(signedIn: true, address: true)
+		checkout.order.add(bruschetta)
+		checkout.order.kitchenNote = " Nut allergy\n"
+
+		let placed = try #require(await checkout.viewModel.pay())
+
+		#expect(placed.kitchenNote == "Nut allergy")
+		#expect(checkout.order.kitchenNote.isEmpty)
+		#expect(makeTracker().order(placed.id)?.kitchenNote == "Nut allergy", "Kept after a relaunch")
+	}
+
+	@Test func anOrderSavedBeforeNotesWereKeptStillLoads() throws {
+		let placed = place(on: makeTracker())
+		let saved = try #require(defaults.data(forKey: "orderHistory"))
+		#expect(!String(decoding: saved, as: UTF8.self).contains("kitchenNote"), "Without a note, the order is saved as before")
+		#expect(makeTracker().order(placed.id)?.kitchenNote == nil)
+	}
+
 	@Test func aPickupOrderHasNoAddress() async throws {
 		let checkout = makeCheckout(signedIn: true, address: true)
 		checkout.order.add(pasta)

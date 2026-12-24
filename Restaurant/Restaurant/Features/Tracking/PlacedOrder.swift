@@ -34,6 +34,9 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 	let pricing: OrderPricing
 	let fulfillment: Fulfillment
 	let address: String?
+	/// What the customer asked of the kitchen, such as an allergy. None on
+	/// orders saved by earlier versions.
+	let kitchenNote: String?
 	let paymentMethod: PaymentMethod
 	let placedAt: Date
 	private(set) var status: OrderStatus
@@ -46,13 +49,14 @@ struct PlacedOrder: Identifiable, Codable, Hashable {
 		static let pickup: TimeInterval = 20 * 60
 	}
 
-	init(number: Int, lines: [OrderLine], pricing: OrderPricing, fulfillment: Fulfillment, address: String?, paymentMethod: PaymentMethod, placedAt: Date) {
+	init(number: Int, lines: [OrderLine], pricing: OrderPricing, fulfillment: Fulfillment, address: String?, kitchenNote: String? = nil, paymentMethod: PaymentMethod, placedAt: Date) {
 		self.id = UUID()
 		self.number = number
 		self.lines = lines
 		self.pricing = pricing
 		self.fulfillment = fulfillment
 		self.address = address
+		self.kitchenNote = kitchenNote
 		self.paymentMethod = paymentMethod
 		self.placedAt = placedAt
 		self.status = .confirmed

@@ -54,6 +54,7 @@ final class RestaurantUITests: XCTestCase {
 		// $10.00 and 10% taxes: no delivery fee and no tip for a pickup.
 		let pay = app.buttons["Pay $11.00"]
 		XCTAssertTrue(pay.waitForExistence(timeout: 5))
+		type("Nut allergy", into: element(app, labelledLike: "Note for the kitchen"))
 		pay.tap()
 
 		XCTAssertTrue(element(app, labelledLike: "Order confirmed, Ready to collect around").waitForExistence(timeout: 5))
@@ -62,6 +63,7 @@ final class RestaurantUITests: XCTestCase {
 
 		let rate = app.buttons["Rate your order"]
 		XCTAssertTrue(rate.waitForExistence(timeout: 10), "The order reaches the counter in a few seconds")
+		XCTAssertTrue(element(app, labelledLike: "Nut allergy").exists, "The order keeps its note for the kitchen")
 		try auditAccessibility(app)
 		try auditSheet(openedBy: app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Paid with")).firstMatch, in: app)
 		try auditSheet(openedBy: app.buttons["Get help with this order"], in: app)

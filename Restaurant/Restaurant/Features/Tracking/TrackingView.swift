@@ -89,6 +89,18 @@ struct TrackingView: View {
 					.foregroundStyle(Color.ink)
 			}
 			.accessibilityElement(children: .combine)
+			if let note = order.kitchenNote {
+				Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
+				VStack(alignment: .leading, spacing: 2) {
+					Text("Note for the kitchen")
+						.eyebrowStyle()
+					Text(verbatim: note)
+						.font(.body17)
+						.foregroundStyle(Color.ink)
+						.fixedSize(horizontal: false, vertical: true)
+				}
+				.accessibilityElement(children: .combine)
+			}
 			Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
 			VStack(alignment: .leading, spacing: Spacing.xSmall) {
 				VStack(alignment: .leading, spacing: Spacing.xSmall) {

@@ -83,11 +83,13 @@ final class CheckoutViewModel {
 			return nil
 		}
 
+		let note = order.kitchenNote.trimmingCharacters(in: .whitespacesAndNewlines)
 		let placed = tracker.place(
 			lines: order.lines,
 			pricing: pricing,
 			fulfillment: order.fulfillment,
 			address: order.fulfillment == .delivery ? addresses.selected?.summary : nil,
+			kitchenNote: note.isEmpty ? nil : note,
 			paymentMethod: paymentMethod
 		)
 		order.clear()

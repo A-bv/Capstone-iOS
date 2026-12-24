@@ -48,13 +48,14 @@ final class OrderTracker {
 	}
 
 	@discardableResult
-	func place(lines: [OrderLine], pricing: OrderPricing, fulfillment: Fulfillment, address: String?, paymentMethod: PaymentMethod) -> PlacedOrder {
+	func place(lines: [OrderLine], pricing: OrderPricing, fulfillment: Fulfillment, address: String?, kitchenNote: String? = nil, paymentMethod: PaymentMethod) -> PlacedOrder {
 		let order = PlacedOrder(
 			number: Int.random(in: 1000...9999),
 			lines: lines,
 			pricing: pricing,
 			fulfillment: fulfillment,
 			address: address,
+			kitchenNote: kitchenNote,
 			paymentMethod: paymentMethod,
 			placedAt: now()
 		)
