@@ -31,6 +31,7 @@ struct DishCard: View {
 			}
 			.buttonStyle(.plain)
 			.accessibilityLabel(label(quantity: quantity))
+			.accessibilityValue(showsDescription ? Text(verbatim: dish.description) : Text(verbatim: ""))
 			// Voice Control takes the dish's name, without the price.
 			.accessibilityInputLabels([Text(verbatim: dish.title), label(quantity: quantity)])
 		}
@@ -52,6 +53,8 @@ struct DishCard: View {
 		}
 		.cardShadow()
 	}
+
+	private var showsDescription: Bool { layout == .wide && !dish.description.isEmpty }
 
 	private func label(quantity: Int) -> Text {
 		let name = Text(verbatim: "\(dish.title), \(dish.formattedPrice)")
@@ -83,11 +86,13 @@ struct DishCard: View {
 				.foregroundStyle(Color.ink)
 				.lineLimit(2)
 				.fixedSize(horizontal: false, vertical: true)
-			if layout == .wide, !dish.description.isEmpty {
+			if showsDescription {
 				Text(dish.description)
 					.font(.secondary)
 					.foregroundStyle(Color.inkSecondary)
-					.lineLimit(2)
+					.multilineTextAlignment(.leading)
+					// Whole: the dish's page has another sentence.
+					.fixedSize(horizontal: false, vertical: true)
 			}
 			Text(dish.formattedPrice)
 				.font(.body17Bold)
