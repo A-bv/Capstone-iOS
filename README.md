@@ -38,6 +38,8 @@ The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. N
 
 The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion. The first version started from two Figma wireframes: [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig).
 
+<img src="docs/design-mockups.jpg" width="100%" alt="The mockups of twelve screens side by side: the menu in light and dark mode, a dish, the order, the delivery address, the confirmation, tracking, the Lock Screen, the rating, sign-up, the profile and the personal details">
+
 <details>
 <summary>Palette, type and materials</summary>
 <br>
