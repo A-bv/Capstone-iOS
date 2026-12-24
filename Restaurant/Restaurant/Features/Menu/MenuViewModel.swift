@@ -125,12 +125,13 @@ final class MenuViewModel {
 		loadTask = Task { await loadMenu() }
 	}
 
-	/// Downloads, caches, and shows the menu. Separated so tests can await it
-	/// directly with an injected service.
+	/// Downloads, caches, and shows the menu, without the dishes whose price
+	/// can't be read. Separated so tests can await it directly with an
+	/// injected service.
 	func loadMenu() async {
 		do {
 			let items = try await service.fetchMenu()
-			cache.save(items.map(transformer.transform))
+			cache.save(items.map(transformer.transform).filter(\.hasReadablePrice))
 			setDishes(cache.load())
 			state = .loaded
 		} catch is CancellationError {

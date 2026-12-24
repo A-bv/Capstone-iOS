@@ -70,6 +70,19 @@ struct MenuTests {
 		#expect(viewModel.sections.count == 2)
 	}
 
+	// MARK: - Downloading
+
+	@Test func aDishWhosePriceCannotBeReadIsLeftOut() async {
+		let viewModel = await loadedViewModel([
+			item("Pasta", "mains", price: "9.5"),
+			item("Bruschetta", "starters", price: "ten"),
+			item("Greek Salad", "starters", price: "12,50"),
+			item("Grilled Fish", "mains", price: "-3"),
+			item("Lemon Dessert", "desserts", price: ""),
+		])
+		#expect(viewModel.dishes.map(\.id) == ["Pasta"])
+	}
+
 	// MARK: - Helpers
 
 	private func loadedViewModel(_ items: [MenuItem]) async -> MenuViewModel {
@@ -79,8 +92,8 @@ struct MenuTests {
 		return viewModel
 	}
 
-	private func item(_ title: String, _ category: String) -> MenuItem {
-		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: "10", category: category)
+	private func item(_ title: String, _ category: String, price: String = "10") -> MenuItem {
+		MenuItem(title: title, image: "https://example.com/\(title).jpg", price: price, category: category)
 	}
 }
 

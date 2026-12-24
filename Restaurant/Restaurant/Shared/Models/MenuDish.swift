@@ -11,10 +11,17 @@ struct MenuDish: Identifiable, Hashable, Codable {
 	let imageURL: URL?
 	let category: String
 
-	/// The price as a number. The feed sends it as text ("10"), so a value it
-	/// can't read counts as zero rather than breaking the order.
-	var priceValue: Decimal {
-		Decimal(string: price, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+	/// The price as a number. The feed sends it as text ("10"); a dish whose
+	/// price can't be read is left out of the menu, so it's never sold as free.
+	var priceValue: Decimal { readablePrice ?? 0 }
+
+	var hasReadablePrice: Bool { readablePrice != nil }
+
+	/// Digits, with or without cents. `Decimal` alone would read the "12" of
+	/// "12,50" and drop the rest.
+	private var readablePrice: Decimal? {
+		guard price.range(of: #"^\d+(\.\d+)?$"#, options: .regularExpression) != nil else { return nil }
+		return Decimal(string: price, locale: Locale(identifier: "en_US_POSIX"))
 	}
 
 	/// The price in the user's currency format, such as "$10.00".
