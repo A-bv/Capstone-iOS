@@ -105,6 +105,12 @@ final class Router {
 		tab = .order
 	}
 
+	/// Closes the last order's confirmation, which has no way back, so a new
+	/// order starts on the cart. Any other screen stays open.
+	func closeConfirmation() {
+		if case .confirmation = paths[.order]?.last { paths[.order] = [] }
+	}
+
 	func showTracking(for orderID: PlacedOrder.ID) {
 		paths[.order] = [.tracking(orderID)]
 		tab = .order

@@ -44,9 +44,7 @@ struct DishAddBar: View {
 
 			Button {
 				order.add(dish, quantity: quantity, extras: extras)
-				// The last order's confirmation has no way back: this one
-				// starts on the cart.
-				if case .confirmation = router[.order].last { router[.order] = [] }
+				router.closeConfirmation()
 				addedCount += 1
 				VoiceOver.announce(String(localized: "Added to your order: \(dish.title)"), after: .seconds(1))
 				onAdded()
