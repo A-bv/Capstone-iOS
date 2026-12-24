@@ -76,7 +76,9 @@ The app uses only Apple's frameworks.
 | Role | Kind | Name |
 | --- | --- | --- |
 | Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
+| App | `LIBRARY` | UIKit for the tab bar as VoiceOver reads it |
 | Screens | `LIBRARY` | PassKit for the Apple Pay button, AuthenticationServices for the Sign in with Apple button |
+| Design system | `LIBRARY` | UIKit for the control VoiceOver adjusts on the rating and the quantity |
 | Stores | `LIBRARY` | ActivityKit for the order's Live Activity, drawn by the `OrderActivity` widget extension (WidgetKit) |
 
 </details>
