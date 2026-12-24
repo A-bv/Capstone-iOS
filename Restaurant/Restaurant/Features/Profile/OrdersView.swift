@@ -4,11 +4,19 @@ import SwiftUI
 /// a way to see it and a way to order it again.
 struct OrdersView: View {
 	@Environment(OrderTracker.self) private var tracker
-	@Environment(OrderStore.self) private var order
+	@Environment(AppModel.self) private var app
 	@Environment(Router.self) private var router
 
 	@State private var isTitleInBar = false
 	@State private var reorderCount = 0
+	/// The dishes the menu no longer has, said before the cart opens.
+	@State private var missing: Missing?
+
+	private struct Missing {
+		let dishes: [String]
+		/// The dishes that were added, or empty when none was.
+		let added: [String]
+	}
 
 	var body: some View {
 		ScrollView {
@@ -32,10 +40,7 @@ struct OrdersView: View {
 				} else {
 					ForEach(tracker.orders) { placed in
 						OrderCard(order: placed) {
-							order.reorder(placed.lines)
-							reorderCount += 1
-							router.showOrder()
-							VoiceOver.announce(String(localized: "Added to your order: \(placed.dishSummary)"), after: .seconds(1))
+							orderAgain(placed)
 						}
 					}
 				}
@@ -46,6 +51,33 @@ struct OrdersView: View {
 		.background(GoldenHourBackground())
 		.barTitle(Route.orders.title, isShown: isTitleInBar)
 		.sensoryFeedback(.success, trigger: reorderCount)
+		.alert(
+			"No longer on the menu",
+			isPresented: Binding(get: { missing != nil }, set: { if !$0 { missing = nil } }),
+			presenting: missing
+		) { missing in
+			Button("OK") { openCart(with: missing.added) }
+		} message: { missing in
+			Text("Not added to your order: \(missing.dishes.formatted(.list(type: .and)))")
+		}
+	}
+
+	private func orderAgain(_ placed: PlacedOrder) {
+		let leftOut = app.orderAgain(placed)
+		let added = placed.lines.map(\.dish.title).filter { !leftOut.contains($0) }
+		if leftOut.isEmpty {
+			openCart(with: added)
+		} else {
+			missing = Missing(dishes: leftOut, added: added)
+		}
+	}
+
+	/// Shows the cart with the dishes just added, or stays here with none.
+	private func openCart(with added: [String]) {
+		guard !added.isEmpty else { return }
+		reorderCount += 1
+		router.showOrder()
+		VoiceOver.announce(String(localized: "Added to your order: \(added.formatted(.list(type: .and)))"), after: .seconds(1))
 	}
 }
 

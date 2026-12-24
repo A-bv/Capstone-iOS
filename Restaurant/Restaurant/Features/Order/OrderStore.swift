@@ -120,11 +120,24 @@ final class OrderStore {
 		}
 	}
 
-	/// Adds every dish of a past order again, on top of what's already there.
-	/// The restaurant's own photos are looked up again: an update of the app
-	/// moves them, and the order saved where they were.
-	func reorder(_ lines: [OrderLine]) {
-		lines.forEach { add(DishFacts.corrected($0.dish), quantity: $0.quantity, extras: $0.extras) }
+	/// Adds the dishes of a past order again, on top of what's already there,
+	/// as the menu has them now: the price may have changed. A dish the menu
+	/// no longer has is left out. With no menu to compare with, the dishes
+	/// are added as they were saved, with the restaurant's own photos looked
+	/// up again: an update of the app moves them.
+	/// - Returns: The names of the dishes left out.
+	@discardableResult
+	func reorder(_ lines: [OrderLine], from menu: [MenuDish] = []) -> [String] {
+		let current = Dictionary(menu.map { (DishFacts.key($0.id), $0) }, uniquingKeysWith: { first, _ in first })
+		var leftOut: [String] = []
+		for line in lines {
+			if let dish = menu.isEmpty ? DishFacts.corrected(line.dish) : current[DishFacts.key(line.dish.id)] {
+				add(dish, quantity: line.quantity, extras: line.extras)
+			} else if !leftOut.contains(line.dish.title) {
+				leftOut.append(line.dish.title)
+			}
+		}
+		return leftOut
 	}
 
 	/// Takes out what was just paid for, and its note. A dish added or a note

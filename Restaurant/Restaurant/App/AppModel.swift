@@ -47,6 +47,12 @@ final class AppModel {
 		self.applePay = applePay ?? ApplePayAvailability()
 	}
 
+	/// Puts a past order in the cart again, at today's prices.
+	/// - Returns: The names of the dishes the menu no longer has.
+	func orderAgain(_ placed: PlacedOrder) -> [String] {
+		order.reorder(placed.lines, from: HouseMenu.merged(into: menuCache.load(), house: HouseMenu.dishes))
+	}
+
 	/// Erases everything the app keeps about the person: account, addresses,
 	/// orders and reviews. With no server to find them again, logging out and
 	/// deleting the account do the same: whoever signs in next must not see

@@ -99,6 +99,35 @@ struct ProfileTests {
 		#expect(order.quantity(of: salad) == 1)
 	}
 
+	@Test func orderingAgainUsesTodaysMenu() {
+		func dish(_ title: String, price: String) -> MenuDish {
+			MenuDish(id: title, title: title, price: price, description: "", imageURL: nil, category: "mains")
+		}
+		let app = app(appleIDActive: true)
+		app.menuCache.save([dish("Pasta", price: "12")])
+		let placed = app.tracker.place(
+			lines: [
+				OrderLine(dish: dish("Pasta", price: "10"), quantity: 2),
+				OrderLine(dish: dish("Moussaka", price: "14"), quantity: 1),
+				OrderLine(dish: dish("Hummus", price: "5"), quantity: 1),
+			],
+			pricing: OrderPricing(subtotal: 39, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card
+		)
+
+		#expect(app.orderAgain(placed) == ["Moussaka"], "The dish the menu no longer has is named")
+		#expect(app.order.lines.map(\.dish.id) == ["Pasta", "Hummus"])
+		#expect(app.order.lines.map(\.dish.price) == ["12", "8"], "At today's prices, the house's own dishes too")
+	}
+
+	@Test func orderingAgainWithoutAMenuKeepsTheSavedDishes() {
+		let app = app(appleIDActive: true)
+		let moussaka = MenuDish(id: "Moussaka", title: "Moussaka", price: "14", description: "", imageURL: nil, category: "mains")
+		let placed = app.tracker.place(lines: [OrderLine(dish: moussaka, quantity: 1)], pricing: OrderPricing(subtotal: 14, fulfillment: .pickup, tip: .none), fulfillment: .pickup, address: nil, paymentMethod: .card)
+
+		#expect(app.orderAgain(placed).isEmpty)
+		#expect(app.order.lines.map(\.dish.price) == ["14"])
+	}
+
 	// MARK: - Sign in with Apple
 
 	private func app(appleIDActive: Bool) -> AppModel {
