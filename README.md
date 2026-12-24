@@ -167,6 +167,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 - **No server:** orders aren't sent anywhere. Tracking moves through its steps on a timer while the app runs, and catches up when it opens. A real app would use push notifications.
 - **No sign-in server:** the account stays on the iPhone, and logging out erases it. Any well-formed email is accepted, without checking that it exists.
 - **No payment:** Apple Pay and the demo card lead to a service that waits a moment and succeeds.
+- **Menu texts:** the menu comes from the course's feed, and the app corrects the names and descriptions of some dishes.
 - **Example values:** the fees, the tax, the hours, the calories, the allergens and the prices of the six dishes the app adds to the feed's five.
 
 ## Privacy
