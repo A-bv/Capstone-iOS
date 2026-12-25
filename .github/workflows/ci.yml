@@ -32,9 +32,10 @@ jobs:
   test:
     name: Build and test
     # Liquid Glass and the scroll edge effect need the iOS 26 SDK, which ships
-    # with Xcode 26.
-    runs-on: macos-26
-    timeout-minutes: 45
+    # with Xcode 26. Intel, because GitHub often has no Apple silicon Mac free
+    # and cancels the run after 15 minutes.
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
