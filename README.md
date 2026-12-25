@@ -51,20 +51,16 @@ The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-p
 
 ## Architecture
 
-The app follows MVVM (Model, View, ViewModel) with shared Stores. The code has seven layers:
+The app follows MVVM (Model, View, ViewModel):
 
-- **Entry** starts the app: the App.
-- **Navigation** picks which screen is shown: the Router, an object that remembers the current tab and the screens open in each tab. The app has one so that a screen in one tab can open another tab.
-  - e.g. "Order again" in the profile opens the order tab.
-- **Presentation** is what the user sees and taps: the Screens, built from the pieces of the Design system.
-- **Logic** is the work behind a screen: its ViewModel, and the Rules that shape data or compute values. A ViewModel has no UI code, so tests run it directly. A screen without logic has no ViewModel.
-  - e.g. the menu has one, the profile screen has none.
-- **Shared state** is the data that several screens share: the Stores.
-  - e.g. the order, used by the menu, the cart and the profile.
-- **Persistence** saves data on the device: the Local store.
-- **Networking** talks to the server: the Services fetch data and photos, and the Session sends their requests. The Web API is the **Server**, outside the app.
+- **Model:** the data.
+- **View:** UI elements that show the data and send the user's actions to their ViewModel.
+- **ViewModel:** gets the data, holds the screen's state and handles the logic behind its UI elements.
+  - e.g. `MenuViewModel` loads the menu, groups the dishes by course and filters them when the user searches.
 
-In MVVM terms, a Screen is the View, and the Models are the plain data that the layers pass to each other.
+A screen without logic needs no ViewModel.
+
+On the diagram, the Screens are the Views. Beyond MVVM, the Router picks the screen shown and the Stores hold the data that several screens share.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -80,8 +76,6 @@ In MVVM terms, a Screen is the View, and the Models are the plain data that the 
 <details>
 <summary><b>Built with</b></summary>
 
-The app uses only Apple's frameworks.
-
 | Role | Kind | Name |
 | --- | --- | --- |
 | Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
@@ -95,50 +89,49 @@ The app uses only Apple's frameworks.
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-Why not another architecture:
-
-- **Views only, with no view models** keeps the logic in the view. Here the menu, the checkout and two forms have logic to test, so each has a ViewModel.
-- **TCA** (The Composable Architecture) sends every change through one central function. Here it would add a library to an app that has none.
-- **VIPER and Clean Architecture** split each screen into five or more types. Here the data comes from one feed and the phone, so most of these types would be nearly empty.
-- **Coordinators** decide which screen comes next. Here SwiftUI's `NavigationStack` does it from a list of screens, so the Router holds each tab's list.
+- **Views without ViewModels** keep the logic in the view. Here the menu, the checkout and two forms have logic to test, so each has a ViewModel.
+- **TCA** (The Composable Architecture) sends every change through one shared store. Here the app has no third-party library, so TCA would be the first.
+- **VIPER and Clean Architecture** split each screen into five or more parts. Here the data comes from one feed and the device, so most of these parts would be nearly empty.
+- **Coordinators** are objects that open each next screen. Here `NavigationStack` opens the screens from the list that the Router holds for each tab.
 
 </details>
 
 ### Workflow
 
-1. **Launch.** The *App* creates the *Router*, the *Stores* and the *Services* once.
-2. **Display.** The *Router* opens a *Screen*. The screen uses the styles and pieces of the *Design system*.
-   - e.g. a color, a button, a dish photo.
-3. **Action.** The screen sends your taps to its *ViewModel*, or to a *Store* when several screens share the result.
-   - e.g. a search goes to the ViewModel, and adding a dish goes to the order Store.
-4. **Data.** The ViewModel asks a *Service*, which sends the request through the *Session* to the *Web API*. A *Rule* shapes the answer, and the *Local store* keeps a copy for offline use.
-   - e.g. `MenuViewModel`, `MenuService` and `MenuTransformer` for the menu.
-5. **Saving.** Some Stores save their data in the Local store.
-   - e.g. the account and the past orders are saved, the cart is not.
-6. **Next screen.** The screen asks the Router for the next one, and the flow starts again at step 2.
-   - e.g. `router.push(.address)`.
+- **Menu:** the screen asks its ViewModel, which gets the dishes from a Service, shapes them with a Rule and caches them in the Local store.
+- **Order:** when several screens show the same data, a screen changes it in a Store.
+  - e.g. the dish screen adds a dish to `OrderStore`, and the cart shows it.
+- **Checkout:** the cart asks its ViewModel, which runs the payment, then places the order and empties the cart in the Stores.
+- **Navigate:** a screen asks the Router for the next screen.
+  - e.g. `router.push(.address)` in the cart.
+
+### Navigation
+
+- **Router:** the app has one so that a screen in one tab can open another tab.
+  - e.g. "Order again" in the profile opens the order tab with `router.showOrder()`.
+- **`NavigationStack`:** each tab has one, which shows the screens on the Router's list for that tab.
 
 ### Logic
 
-- **Observation:** Stores and ViewModels are `@Observable`, so views update when they change.
+- **Observation (iOS 17):** ViewModels and Stores are `@Observable`, so the screens follow their changes.
 - **Rules:** they hold no state, so tests call them directly. Stores and Screens use them too.
-  - e.g. `OrderPricing` computes the totals of the order Store, and `MenuTransformer` turns the feed's items into the dishes shown.
-- **Dependency injection:** the Services and the Session are protocols, so tests replace them and run with recorded data and no network.
+  - e.g. `OrderPricing` computes the order's totals, and `MenuTransformer` turns the feed's items into the dishes shown.
+- **Dependency injection:** the Services and the Session are protocols, so a fake can replace each one.
 
 ### Networking
 
-- **Requests:** a Service uses `async/await` and a timeout, so a stalled request ends with an error.
-  - e.g. the menu Service, which retries once.
-- **Cache:** photos are kept in memory and on disk, so a photo seen once shows offline.
-- **Simulation:** a Service can answer without the server.
-  - e.g. the payment Service, so the checkout works without a payment provider.
+- **`async/await`:** the app waits for the Web API without freezing the screen.
+- **Timeout:** a stalled request ends with an error.
+- **Retry:** a Service can try a failed request again.
+  - e.g. `MenuServiceImpl` tries once more after a timeout or a server error.
+- **Photo cache:** photos are kept in memory and on disk, so a photo seen once shows offline.
+  - e.g. `ImagePipeline`.
 
 ### Persistence
 
-- **Core Data** caches the data from the server, so the app shows it offline.
-  - e.g. the menu.
-- **UserDefaults** keeps what the user entered.
-  - e.g. the account, addresses, orders and ratings.
+- **Core Data:** caches the menu, so the app shows it offline.
+- **`UserDefaults`:** some Stores save the user's data in it.
+  - e.g. `AccountStore` saves the account. `OrderStore` does not save the cart.
 
 ## Build & run
 
