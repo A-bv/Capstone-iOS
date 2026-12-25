@@ -32,7 +32,7 @@
   <rect class="bg" x="0" y="0" width="1040" height="1448"/>
   <text class="hl" x="16" y="38">Little Lemon · MVVM architecture</text>
   <text class="story" x="16" y="62">Screens send what the user does to a ViewModel or to a shared Store; the ViewModel asks the Services for data.</text>
-  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the colour of A's card</text>
+  <path class="link c3" d="M16,98 L64,98" marker-end="url(#a-c3)"/><text class="lg" x="74" y="102">A uses B, in the color of A's card</text>
   <path class="link dash c2" d="M318,98 L366,98" marker-end="url(#a-c2)"/><text class="lg" x="376" y="102">A sets up B when the app starts</text>
   <path class="link c1" d="M618,98 L666,98" marker-end="url(#a-c1)" marker-start="url(#a-c1)"/><text class="lg" x="676" y="102">each uses the other</text>
   <path class="card" d="M850,94 V103 A13,5 0 0 0 876,103 V94"/><ellipse class="store-top" cx="863" cy="94" rx="13" ry="5"/><text class="lg" x="886" y="102">keeps data</text>
