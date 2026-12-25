@@ -389,10 +389,10 @@ final class RestaurantUITests: XCTestCase {
 		// iOS blurs what scrolls under the bar at the top.
 		let topBars = app.navigationBars.allElementsBoundByIndex.filter(\.exists).map(\.frame)
 		// The checks go from cheap to costly and stop at the first that lets a
-		// finding off: the audit has a time limit, and on a slow CI machine
+		// finding off: an audit has a time limit, and on a slow CI machine
 		// the element queries and screenshots of every contrast finding ran
 		// past it.
-		try app.performAccessibilityAudit { issue in
+		let isLetOff = { (issue: XCUIAccessibilityAuditIssue) -> Bool in
 			// Text VoiceOver is kept from on purpose: the logo and the small
 			// "Mediterranean · Chicago" over a photo, and the screen behind a
 			// sheet that covers half of it. The audit gives no element for
@@ -428,6 +428,14 @@ final class RestaurantUITests: XCTestCase {
 				.allElementsBoundByIndex
 			if sameLabel.contains(where: isOutOfSight) { return true }
 			return Self.renderedContrast(of: element.screenshot().image) >= 4.5
+		}
+		// One check at a time: each audit has 15 seconds, and all the checks
+		// together ran past that on a slow CI machine.
+		let checks: [XCUIAccessibilityAuditType] = [
+			.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .dynamicType, .textClipped, .trait,
+		]
+		for check in checks {
+			try app.performAccessibilityAudit(for: check, isLetOff)
 		}
 	}
 
