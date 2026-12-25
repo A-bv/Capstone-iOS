@@ -9,43 +9,44 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-The iOS app of the Meta iOS Developer capstone, redesigned as **Golden Hour**. Native SwiftUI with no third-party dependencies, in English and French. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
+The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-party dependencies. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
 
 <p align="center">
-  <a href="docs/screenshots/menu.png"><img src="docs/screenshots/menu.png" width="160" alt="The menu: the restaurant's photo with the title Our menu, a search field, the course bar, the first of four starters and the tab bar"></a>
-  <a href="docs/screenshots/dish.png"><img src="docs/screenshots/dish.png" width="160" alt="A dish, full screen: its photo, the name and price, a line that makes you want it, its calories, diet and allergens, the sauces and extras to tick, and the Add bar with the price"></a>
-  <a href="docs/screenshots/cart.png"><img src="docs/screenshots/cart.png" width="160" alt="The order: a row to add more dishes, the items with their extras to tick and steppers, a note for the kitchen, then delivery or pickup, and the total with the Apple Pay button above the tab bar"></a>
-  <a href="docs/screenshots/tracking.png"><img src="docs/screenshots/tracking.png" width="160" alt="Tracking: the pickup time on an olive card, a four-step timeline with each step's time, and buttons to rate the order and get help"></a>
-  <a href="docs/screenshots/profile.png"><img src="docs/screenshots/profile.png" width="160" alt="The profile: the account with its name and email, payment methods, order history, the restaurant, the log out button and the tab bar"></a>
+  <a href="docs/screenshots/menu.png"><img src="docs/screenshots/menu.png" width="160" alt="The menu, with a search field, the courses and the first starter"></a>
+  <a href="docs/screenshots/dish.png"><img src="docs/screenshots/dish.png" width="160" alt="A dish, with its photo, price, calories, allergens and extras"></a>
+  <a href="docs/screenshots/cart.png"><img src="docs/screenshots/cart.png" width="160" alt="The order, with its dishes, the total and the Apple Pay button"></a>
+  <a href="docs/screenshots/tracking.png"><img src="docs/screenshots/tracking.png" width="160" alt="Order tracking, with the pickup time and a four-step timeline"></a>
+  <a href="docs/screenshots/profile.png"><img src="docs/screenshots/profile.png" width="160" alt="The profile, with the account, payment methods and order history"></a>
 </p>
 
 ## Features
 
 - Browse the menu by course and search it.
-- Open a dish full screen to see it all at a glance: a line on why it's good, calories, diet, allergens, extras, a fact about it and its ingredients.
-- Tick sauces and extras on the dish's page or on each dish of the order, and choose delivery or pickup, with a note for the kitchen and a tip for the courier.
-- Pay with Apple Pay or a demo card. Payment is simulated.
-- Save delivery addresses, each with instructions for the courier.
+- Open a dish to see its calories, diet, allergens and ingredients.
+- Add sauces and extras to a dish.
+- Choose delivery or pickup, leave a note for the kitchen and tip the courier.
+- Pay with Apple Pay or a demo card.
+- Save delivery addresses, with instructions for the courier.
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
-- Rate an order once it's delivered or picked up, and order it again from the profile.
-- Sign in with Apple or with an email, or browse as a guest and sign in at payment.
+- Rate an order, and order it again from the profile.
+- Sign in with Apple or an email, or browse as a guest and sign in at payment.
 - Use the app in English or French, in light or dark mode, at any text size, and with VoiceOver.
 
 <p align="center">
-  <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island, expanded, in French: Commande confirmée, Little Lemon, 2 articles, ready at 12:35, and a four-step progress bar">
+  <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island in French, with the order confirmed and its progress">
 </p>
 
-## Design
+## Interface
 
-The app follows a design made for it: a warm cream ground, the olive and lemon of the logo, Markazi Text for the menu's serif and Karla for the rest, and Liquid Glass only for what floats over the content. The [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv) show every screen side by side, and the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system) the palette, type, components and motion. The first version started from two Figma wireframes: [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig).
-
-<img src="docs/design-mockups.jpg" width="100%" alt="The mockups of twelve screens side by side: the menu in light and dark mode, a dish, the order, the delivery address, the confirmation, tracking, the Lock Screen, the rating, sign-up, the profile and the personal details">
+- **Golden Hour design:** cream, olive and lemon colors, with the Markazi Text and Karla fonts. See the [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv), the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system), and the [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig) Figma wireframes of the first version.
+- **Liquid Glass (iOS 26):** Apple's see-through material, used only on what floats over the content.
 
 <details>
-<summary>Palette, type and materials</summary>
+<summary>Mockups, colors, type and materials</summary>
 <br>
-<img src="docs/design-foundations.png" width="100%" alt="The palette, fifteen colors each with its role and contrast ratio, and the type scale: Markazi Text for display, titles and dish names, Karla for body, secondary text and labels">
-<img src="docs/design-materials.png" width="100%" alt="The five materials over a photo: control glass, strong glass, panel, pill and solid, each with where it is used, its SwiftUI call and its fallback before iOS 26">
+<img src="docs/design-mockups.jpg" width="100%" alt="Mockups of twelve screens, from the menu to the profile">
+<img src="docs/design-foundations.png" width="100%" alt="The colors, each with its role and contrast, and the text styles">
+<img src="docs/design-materials.png" width="100%" alt="The five materials, each with where it is used">
 </details>
 
 ## Architecture
@@ -141,7 +142,7 @@ Why not another architecture:
 
 ## Build & run
 
-Requires Xcode 26, and runs on iOS 17.2 or later.
+Requires Xcode 26.
 
 ```sh
 git clone https://github.com/A-bv/Capstone-iOS.git
@@ -158,28 +159,23 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Tests
 
-- **Unit tests:** Swift Testing covers pricing, the order and its extras, checkout, addresses, tracking, ratings, accounts and sign-in, the menu with its loading and retry, and the image pipeline.
-- **UI tests:** they run the app's screens on a recorded menu, so no test touches the network. They check the main flows with an accessibility audit, with the iPhone on its side too, and the order at the largest text size.
-- **Continuous integration:** GitHub Actions runs SwiftLint and all these tests on every push to main and every pull request that changes the app. It runs a failed test up to three times, flagging any test that needed a retry with the reason its first try failed.
-- **Performance:** UI tests measure the menu and the order scrolling on a real iPhone. Cards and controls inside scrolling pages use opaque surfaces and a lift without blur, which doubled the frame rate on an iPhone 15 Pro, from 42 to 85 fps.
+- **Unit tests:** pricing, orders, checkout, addresses, tracking, ratings, accounts, the menu and photo loading.
+- **UI tests:** the main flows on a recorded menu, so no test touches the network. They also check accessibility, landscape and the largest text size.
+- **Performance tests:** scrolling in the menu and the order, measured on a real iPhone.
+- **Continuous integration:** GitHub Actions runs SwiftLint, the unit tests and the UI tests on every push to main and every pull request that changes the app.
 
 ## What's real and what isn't
 
-- **No server:** orders aren't sent anywhere. Tracking moves through its steps on a timer while the app runs, and catches up when it opens. A real app would use push notifications.
-- **No sign-in server:** the account stays on the iPhone, and logging out erases it. Any well-formed email is accepted, without checking that it exists.
-- **No payment:** Apple Pay and the demo card lead to a service that waits a moment and succeeds.
-- **Menu texts:** the menu comes from the course's feed, and the app corrects the names and descriptions of some dishes.
-- **Example values:** the fees, the tax, the hours, the calories, the allergens and the prices of the six dishes the app adds to the feed's five.
+- **Orders:** they aren't sent to a restaurant. Each one moves through its steps on a timer, and catches up when the app opens.
+- **Payment:** it is simulated, and no money is taken.
+- **Sign-in:** there is no server, so any well-formed email is accepted.
+- **Menu:** it comes from the course's feed. The app corrects some names and descriptions, and adds six dishes.
+- **Example values:** the fees, tax, opening hours, calories, allergens and the prices of the added dishes.
 
 ## Privacy
 
-- **On the iPhone only:** the account (name, email, phone), the addresses, the orders with their notes, and the ratings. There is no analytics and no tracking.
-- **Erased by logging out:** all of the above. Deleting the account does the same, and deleting the app also removes the saved menu and photos.
-- **Network:** the app only downloads the menu and its photos from GitHub. Sign in with Apple goes through iOS.
-
-## Credits
-
-Menu and photos from the Meta iOS Developer course's Working With Data API. The feed's fish and dessert photos are blank, so those two and the six added dishes use photos from [Unsplash](https://unsplash.com), under the Unsplash License. Typefaces: [Markazi Text](https://fonts.google.com/specimen/Markazi+Text) and [Karla](https://fonts.google.com/specimen/Karla), under the SIL Open Font License.
+- **Stored on the iPhone only:** the account, addresses, orders and ratings. Logging out or deleting the account erases them.
+- **Network:** apart from Sign in with Apple, the app only downloads the menu and its photos. It has no analytics and no tracking.
 
 ## Author
 
@@ -187,4 +183,4 @@ Built and maintained by [A-bv](https://github.com/A-bv) · [LinkedIn](https://ww
 
 ## License
 
-The code is under the MIT license. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The photos that aren't from the course are from [Unsplash](https://unsplash.com), and the fonts are under the SIL Open Font License.
