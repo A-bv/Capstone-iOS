@@ -34,7 +34,8 @@ jobs:
     # Intel Macs. When GitHub has no such Mac free it cancels this job, which
     # says nothing about the app; run the workflow again by hand.
     runs-on: macos-26
-    timeout-minutes: 30
+    # The longest suite takes 26 minutes.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
