@@ -69,7 +69,7 @@
   <rect class="band" x="116" y="524" width="340" height="284" rx="14"/>
   <text class="layer" x="132" y="546">PRESENTATION</text>
   <text class="sub" x="266.4" y="546">what the user sees</text>
-  <rect class="band" x="116" y="848" width="340" height="264" rx="14"/>
+  <rect class="band" x="116" y="848" width="340" height="284" rx="14"/>
   <text class="layer" x="132" y="870">LOGIC</text>
   <text class="sub" x="195.0" y="870">the work behind each screen</text>
   <rect class="band" x="680" y="184" width="340" height="140" rx="14"/>
@@ -114,10 +114,11 @@
   <text class="ds" x="140" y="924">Holds one screen's logic and state.</text>
   <rect class="pill p-kb" x="140" y="933.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="945" textLength="36.5">FILES</text><text class="tn" x="198.5" y="945">Features/*/NameViewModel.swift</text>
   <rect class="pill p-kp" x="140" y="953.5" width="64.7" height="16" rx="8"/><text class="k kp" x="147" y="965" textLength="50.7">LIBRARY</text><text class="tn" x="212.7" y="965">Observation (@Observable)</text>
-  <rect class="card" x="124" y="1026" width="324" height="76" rx="10" filter="url(#sh)"/>
+  <rect class="card" x="124" y="1026" width="324" height="96" rx="10" filter="url(#sh)"/>
   <text class="nm" x="140" y="1048">Rules</text>
   <text class="ds" x="140" y="1068">Shape data or compute values, with no state.</text>
   <rect class="pill p-kb" x="140" y="1077.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="1089" textLength="36.5">FILES</text><text class="tn" x="198.5" y="1089">Features/*/NameTransformer.swift</text>
+  <rect class="pill p-kb" x="140" y="1097.5" width="50.5" height="16" rx="8"/><text class="k kb" x="147" y="1109" textLength="36.5">FILES</text><text class="tn" x="198.5" y="1109">Features/*/NamePricing.swift</text>
   <rect class="card" x="688" y="218" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c4" x="688" y="221" width="4" height="90" rx="2"/>
   <text class="nm" x="704" y="240">Stores</text>
