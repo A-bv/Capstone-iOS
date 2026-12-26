@@ -21,15 +21,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ github.event.workflow_run.id }}
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
       BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
       - name: Run again if no Mac was found
         run: |
           steps=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[].steps | length] | add')
-          latest=$(gh api "repos/$GH_REPO/branches/$BRANCH" --jq .commit.sha || true)
-          if [ "$steps" = 0 ] && [ "$latest" = "$SHA" ]; then
+          latest=$(gh api -X GET "repos/$GH_REPO/actions/workflows/$WORKFLOW_ID/runs" -f branch="$BRANCH" -f per_page=1 --jq '.workflow_runs[0].id')
+          if [ "$steps" = 0 ] && [ "$latest" = "$RUN_ID" ]; then
             gh run rerun "$RUN_ID"
           else
-            echo "Nothing to do: the tests ran, or a newer commit replaced this one."
+            echo "Nothing to do: the tests ran, or a newer run replaced this one."
           fi
