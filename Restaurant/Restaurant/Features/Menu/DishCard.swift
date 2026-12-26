@@ -85,11 +85,13 @@ struct DishCard: View {
 				.font(.dishName)
 				.foregroundStyle(Color.ink)
 				.lineLimit(2)
+				// A long word, such as "champignons", shrinks before it's cut.
+				.minimumScaleFactor(0.8)
 				.fixedSize(horizontal: false, vertical: true)
 			if showsDescription {
 				Text(dish.description)
 					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
+					.foregroundStyle(Color.ink)
 					.multilineTextAlignment(.leading)
 					// Whole: the dish's page has another sentence.
 					.fixedSize(horizontal: false, vertical: true)

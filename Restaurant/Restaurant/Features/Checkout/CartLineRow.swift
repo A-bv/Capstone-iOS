@@ -30,6 +30,7 @@ struct CartLineRow: View {
 							.font(.dishName)
 							.foregroundStyle(Color.ink)
 							.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+							.minimumScaleFactor(0.8)
 						Text(Money.format(line.lineTotal))
 							.font(.secondaryBold)
 							.monospacedDigit()
