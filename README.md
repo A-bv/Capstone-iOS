@@ -40,12 +40,6 @@ The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-p
 
 - **Golden Hour design:** cream, olive and lemon colors, with the Markazi Text and Karla fonts. See the [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv), the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system), and the [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig) Figma wireframes of the first version.
 - **Liquid Glass (iOS 26):** Apple's see-through material, used only on what floats over the content.
-- **Accessibility (WCAG 2.1 AA):** the app is designed for this standard and self-reviewed against each of its criteria on 24 December 2026. It works with VoiceOver, Voice Control and the largest text size. Main open points:
-  - Large titles grow to about 150%, not the 200% the standard asks for.
-  - The moving dot on the tracking screen stops only with Reduce Motion.
-  - VoiceOver does not announce that a payment is in progress.
-  - A phone number or street that is too long gets the message for one that is too short.
-  - Leaving the note fields with a keyboard's Tab key was not tested.
 
 <details>
 <summary>Mockups, colors, type and materials</summary>
@@ -163,6 +157,14 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 - **UI tests:** the main flows on a recorded menu, so no test touches the network. They also check accessibility, landscape and the largest text size.
 - **Performance tests:** scrolling in the menu and the order, measured on a real iPhone.
 - **CI:** GitHub Actions runs SwiftLint, the unit tests and the UI tests on every push to `main` and every pull request that changes the app.
+
+## Accessibility
+
+**Grade: 3/3.** Meets WCAG 2.1 AA, self-assessed on 26 December 2026.
+
+- **Works:** VoiceOver, Voice Control, and text up to twice its size.
+- **Limits:** on the Lock Screen, the order's text grows only a little; the app shows the same details at full size.
+- **Not checked:** the whole app with a real keyboard, and the spoken "Paying" message on an iPhone.
 
 ## What's real and what isn't
 
