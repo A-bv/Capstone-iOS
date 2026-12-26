@@ -13,6 +13,7 @@ struct DishDetailView: View {
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	@Environment(\.verticalSizeClass) private var verticalSizeClass
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
@@ -215,10 +216,12 @@ struct DishDetailView: View {
 					.eyebrowStyle(.brandText)
 			}
 			ViewThatFits(in: .horizontal) {
-				HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
-					title
-					Spacer(minLength: 0)
-					price
+				if !dynamicTypeSize.isAccessibilitySize {
+					HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
+						title
+						Spacer(minLength: 0)
+						price
+					}
 				}
 				VStack(alignment: .leading, spacing: Spacing.xSmall) {
 					title
@@ -229,11 +232,8 @@ struct DishDetailView: View {
 	}
 
 	private var title: some View {
-		Text(verbatim: dish.title)
-			.font(.display)
-			.limitedToWholeWords()
+		LargeTitle(verbatim: dish.title)
 			.foregroundStyle(Color.ink)
-			.fixedSize(horizontal: false, vertical: true)
 			.accessibilityAddTraits(.isHeader)
 			.screenTitle()
 			// Before the course above it, so the section opens on the dish's name.

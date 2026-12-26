@@ -160,9 +160,7 @@ private struct StatusCard: View {
 			Text(verbatim: caption)
 				.eyebrowStyle(Color.white.opacity(0.9))
 			if let shownTime {
-				Text(shownTime, format: .dateTime.hour().minute())
-					.font(.display)
-					.limitedToWholeWords()
+				LargeTitle(verbatim: shownTime.formatted(.dateTime.hour().minute()))
 					.foregroundStyle(Color.lemon)
 					.contentTransition(.numericText())
 			}

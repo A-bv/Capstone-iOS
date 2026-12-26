@@ -34,12 +34,9 @@ struct MenuHero: View {
 				}
 				// A plain title: the menu is the same for everyone, so it doesn't
 				// greet by name or by the time of day.
-				Text("Our menu")
-					.font(.display)
-					.limitedToWholeWords()
+				LargeTitle("Our menu")
 					.foregroundStyle(.white)
 					.shadow(color: .black.opacity(0.45), radius: 10)
-					.fixedSize(horizontal: false, vertical: true)
 					.accessibilityAddTraits(.isHeader)
 					.screenTitle(isPushed: false)
 				Text("Family recipes, served with a modern twist.")

@@ -71,12 +71,17 @@ struct OnboardingView: View {
 						.eyebrowStyle(.white.opacity(0.85))
 						.accessibilityHidden(true)
 				}
-				Text("Family recipes, delivered.")
-					.font(isShortScreen ? .sectionTitle : .display)
-					.limitedToWholeWords()
+				Group {
+					if isShortScreen {
+						Text("Family recipes, delivered.")
+							.font(.sectionTitle)
+							.fixedSize(horizontal: false, vertical: true)
+					} else {
+						LargeTitle("Family recipes, delivered.")
+					}
+				}
 					.foregroundStyle(.white)
 					.shadow(color: .black.opacity(0.45), radius: 10)
-					.fixedSize(horizontal: false, vertical: true)
 					.accessibilityAddTraits(.isHeader)
 					.screenTitle()
 			}

@@ -17,13 +17,16 @@ struct ScreenHeader: View {
 		VStack(alignment: .leading, spacing: Spacing.xSmall) {
 			// A tab's own title is large; a pushed screen's is smaller, so a
 			// long French title doesn't fill the top of a small iPhone.
-			Text(title)
-				.font(isTabRoot ? .display : .sectionTitle)
-				// Only the 52 pt tab title would break its words; a pushed
-				// screen's title keeps growing with the text under it.
-				.dynamicTypeSize(...(isTabRoot ? DynamicTypeSize.accessibility3 : .accessibility5))
+			Group {
+				if isTabRoot {
+					LargeTitle(title)
+				} else {
+					Text(title)
+						.font(.sectionTitle)
+						.fixedSize(horizontal: false, vertical: true)
+				}
+			}
 				.foregroundStyle(Color.ink)
-				.fixedSize(horizontal: false, vertical: true)
 				.accessibilityAddTraits(.isHeader)
 				.screenTitle(isPushed: !isTabRoot)
 			if let subtitle {

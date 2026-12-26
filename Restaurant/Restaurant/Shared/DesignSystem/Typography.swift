@@ -7,8 +7,9 @@ import UIKit
 /// and shrinks with Dynamic Type. Markazi is only used at 24 pt and above,
 /// where its small details stay readable.
 extension Font {
-	/// Screen titles, 52 pt.
-	static let display = Font.custom("MarkaziText-SemiBold", size: 52, relativeTo: .largeTitle)
+	/// Screen titles, 52 pt: see `LargeTitle`. Tied to the title style, since
+	/// the system's large title stops short of twice its size.
+	static let display = Font.custom("MarkaziText-SemiBold", size: 52, relativeTo: .title)
 	/// Section titles and the profile name, 32 pt.
 	static let sectionTitle = Font.custom("MarkaziText-SemiBold", size: 32, relativeTo: .title)
 	/// Dish names and amounts, 24 pt.
@@ -48,14 +49,15 @@ private final class BoldText {
 	}
 }
 
-extension View {
-	/// Stops a 52 pt title at half as large again: beyond, its longest words,
-	/// such as "Commande", break in the middle on a small iPhone. All other
-	/// text grows to the largest size.
-	func limitedToWholeWords() -> some View {
-		dynamicTypeSize(...DynamicTypeSize.accessibility3)
+extension UIFont {
+	/// `Font.display`, to measure a title before it is drawn.
+	static func display(compatibleWith traits: UITraitCollection) -> UIFont {
+		let size = UIFontMetrics(forTextStyle: .title1).scaledValue(for: 52, compatibleWith: traits)
+		return UIFont(name: "MarkaziText-SemiBold", size: size) ?? .systemFont(ofSize: size)
 	}
+}
 
+extension View {
 	/// A capitalized label above a group, such as "YOUR ITEMS".
 	func eyebrowStyle(_ color: Color = .inkCaption) -> some View {
 		font(.eyebrow)

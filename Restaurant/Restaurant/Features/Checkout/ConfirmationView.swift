@@ -41,9 +41,7 @@ struct ConfirmationView: View {
 					Text("Thank you!")
 						.eyebrowStyle(.brandText)
 						.spokenAsWritten("Thank you!")
-					Text(Route.confirmation(orderID).title)
-						.font(.display)
-						.limitedToWholeWords()
+					LargeTitle(Route.confirmation(orderID).title)
 						.foregroundStyle(Color.ink)
 						// VoiceOver opens the screen here: it says when, too.
 						.accessibilityLabel(Text(Route.confirmation(orderID).title) + Text(verbatim: ", ") + arrival(for: order))
