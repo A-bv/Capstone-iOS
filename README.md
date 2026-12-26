@@ -30,7 +30,7 @@ The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-p
 - Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
 - Rate an order, and order it again from the profile.
 - Sign in with Apple or an email, or browse as a guest and sign in at payment.
-- Use the app in English or French, in light or dark mode, at any text size, and with VoiceOver.
+- Use the app in English or French, in light or dark mode.
 
 <p align="center">
   <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island in French, with the order confirmed and its progress">
@@ -40,6 +40,12 @@ The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-p
 
 - **Golden Hour design:** cream, olive and lemon colors, with the Markazi Text and Karla fonts. See the [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv), the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system), and the [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig) Figma wireframes of the first version.
 - **Liquid Glass (iOS 26):** Apple's see-through material, used only on what floats over the content.
+- **Accessibility (WCAG 2.1 AA):** the app is designed for this standard and self-reviewed against each of its criteria on 24 December 2026. It works with VoiceOver, Voice Control and the largest text size. Main open points:
+  - Large titles grow to about 150%, not the 200% the standard asks for.
+  - The moving dot on the tracking screen stops only with Reduce Motion.
+  - VoiceOver does not announce that a payment is in progress.
+  - A phone number or street that is too long gets the message for one that is too short.
+  - Leaving the note fields with a keyboard's Tab key was not tested.
 
 <details>
 <summary>Mockups, colors, type and materials</summary>
