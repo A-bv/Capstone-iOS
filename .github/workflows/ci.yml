@@ -1,7 +1,5 @@
 name: CI
 
-# The same workflows run in every iOS app of this account: CI (lint and unit
-# tests) and UI tests. Docs alone don't run them.
 on:
   push:
     branches: [main]
@@ -10,105 +8,57 @@ on:
     paths-ignore: ['**.md', 'docs/**', LICENSE]
   workflow_dispatch:
 
-# Nothing here writes to the repository.
 permissions:
   contents: read
 
 # A newer push to the same branch replaces the run still going.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  PROJECT: Restaurant/Restaurant.xcodeproj
-  SCHEME: Restaurant
-  # The simulator to test on; empty means the first iPhone of the runtime.
-  SIMULATOR: ""
-  # The iOS version of the simulator; empty means the newest installed.
-  SIMULATOR_OS: ""
 
 jobs:
   lint:
     name: SwiftLint
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/realm/swiftlint:0.57.0
+    timeout-minutes: 10
+    container: ghcr.io/realm/swiftlint:0.57.0
     steps:
       - uses: actions/checkout@v7
-      # Errors fail the job; warnings show next to the line.
-      - name: Lint
-        run: swiftlint lint --reporter github-actions-logging
+      - run: swiftlint lint --reporter github-actions-logging
 
   unit-tests:
     name: Unit tests
-    # Intel, because GitHub often has no Apple silicon Mac free and cancels
-    # the run after 15 minutes. The unit tests don't need the speed.
+    # Intel, because GitHub often has no Apple silicon Mac free.
     runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-
-      - name: Show the Xcode version
-        run: xcodebuild -version
-
-      - name: Choose the simulator
-        run: |
-          DEVICE_ID=$(xcrun simctl list devices available --json | python3 -c "
-          import json, sys
-          name, os_version = sys.argv[1], sys.argv[2]
-          devices = json.load(sys.stdin)['devices']
-          def version(runtime):
-              return [int(n) for n in runtime.split('iOS-')[1].split('-')]
-          runtimes = sorted((r for r in devices if 'iOS-' in r), key=version, reverse=True)
-          if os_version:
-              runtimes = [r for r in runtimes if r.endswith('iOS-' + os_version.replace('.', '-'))]
-          phones = next(p for p in ([d for d in devices[r] if d['name'].startswith('iPhone')] for r in runtimes) if p)
-          print(next((d for d in phones if d['name'] == name), phones[0])['udid'])
-          " "$SIMULATOR" "$SIMULATOR_OS")
-          echo "Using simulator $DEVICE_ID"
-          xcrun simctl list devices | grep "$DEVICE_ID"
-          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
-
+      # On a cold machine, xcodebuild finds no simulator until they are listed.
+      - run: xcrun simctl list devices available
       - name: Run the unit tests
         run: |
-          set -o pipefail
           xcodebuild test \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -destination "platform=iOS Simulator,id=$DEVICE_ID" \
-            -derivedDataPath DerivedData \
+            -project Restaurant/Restaurant.xcodeproj \
+            -scheme Restaurant \
+            -destination "platform=iOS Simulator,name=iPhone 17 Pro" \
             -only-testing:RestaurantTests \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure -test-iterations 3 \
             -resultBundlePath TestResults.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
-            COMPILER_INDEX_STORE_ENABLE=NO
-
-      # Retries keep a slow simulator from failing the run, so a test that
-      # failed, or passed only on a later try, is flagged on the run's summary.
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+      # A retry keeps a slow simulator from failing the run, so a test that
+      # failed, or needed more than one try, is flagged on the run's summary.
       - name: Flag failed and retried tests
         if: always()
         run: |
-          [ -d TestResults.xcresult ] || exit 0
-          xcrun xcresulttool get test-results tests --path TestResults.xcresult > tests.json
-          python3 - tests.json <<'PY'
-          import json, sys
-          def walk(node):
-              runs = [c for c in node.get('children', []) if c.get('nodeType') == 'Repetition']
-              if node.get('nodeType') == 'Test Case' and (len(runs) > 1 or node.get('result') == 'Failed'):
-                  failures = [m['name'] for r in runs or [node] for m in r.get('children', []) if m.get('nodeType') == 'Failure Message']
-                  reason = ': ' + failures[0].splitlines()[0] if failures else ''
-                  level = 'error' if node.get('result') == 'Failed' else 'warning'
-                  print(f"::{level} title=Test::{node['name']} took {len(runs) or 1} runs ({node.get('result')}){reason}")
-              for child in node.get('children', []):
-                  walk(child)
-          for node in json.load(open(sys.argv[1])).get('testNodes', []):
-              walk(node)
-          PY
-
-      - name: Keep the test results
+          xcrun xcresulttool get test-results tests --path TestResults.xcresult | jq -r '
+            .. | objects | select(.nodeType? == "Test Case")
+            | ([.children[]? | select(.nodeType == "Repetition")] | length) as $runs
+            | select(.result == "Failed" or $runs > 1)
+            | ([.. | objects | select(.nodeType? == "Failure Message") | .name][0] // "" | split("\n")[0]) as $why
+            | "::\(if .result == "Failed" then "error" else "warning" end) title=\(.name)::\(.result) after \([$runs, 1] | max) run(s). \($why)"'
+      - uses: actions/upload-artifact@v7
         if: failure()
-        uses: actions/upload-artifact@v7
         with:
           name: UnitTestResults
           path: TestResults.xcresult
