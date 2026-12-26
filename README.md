@@ -1,4 +1,4 @@
-# Little Lemon
+# Little Lemon (iOS)
 
 **Order from a Mediterranean restaurant in Chicago, follow the order on the Lock Screen, and rate it.**
 
@@ -144,7 +144,7 @@ cd Capstone-iOS
 open Restaurant/Restaurant.xcodeproj
 ```
 
-Run the **Restaurant** scheme with **⌘R**, and the tests with **⌘U** or:
+Press **⌘R** to run the **Restaurant** scheme and **⌘U** to run the tests, or from the terminal:
 
 ```sh
 xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
@@ -156,7 +156,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 - **Unit tests:** pricing, orders, checkout, addresses, tracking, ratings, accounts, the menu and photo loading.
 - **UI tests:** the main flows on a recorded menu, so no test touches the network. They also check accessibility, landscape and the largest text size.
 - **Performance tests:** scrolling in the menu and the order, measured on a real iPhone.
-- **Continuous integration:** GitHub Actions runs SwiftLint, the unit tests and the UI tests on every push to main and every pull request that changes the app.
+- **CI:** GitHub Actions runs SwiftLint, the unit tests and the UI tests on every push to `main` and every pull request that changes the app.
 
 ## What's real and what isn't
 
