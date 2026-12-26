@@ -333,7 +333,8 @@ private struct TimelineRow: View {
 				.frame(width: 24, height: 24)
 				.onAppear {
 					guard !reduceMotion else { return }
-					withAnimation(.easeOut(duration: 1.2).repeatForever(autoreverses: false)) {
+					// Under five seconds: movement that goes on needs a way to stop it.
+					withAnimation(.easeOut(duration: 1.2).repeatCount(4, autoreverses: false)) {
 						isPulsing = true
 					}
 				}
