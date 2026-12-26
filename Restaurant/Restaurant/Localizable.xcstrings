@@ -1019,12 +1019,12 @@
         }
       }
     },
-    "Enter a phone number with at least 10 digits." : {
+    "Enter a phone number with 10 to 15 digits." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez un numéro d’au moins 10 chiffres."
+            "value" : "Saisissez un numéro de 10 à 15 chiffres."
           }
         }
       }

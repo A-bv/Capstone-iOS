@@ -104,7 +104,7 @@ struct EditDetailsView: View {
 					.focused($focus, equals: .email)
 					.onSubmit { focus = .phone }
 			}
-			LabeledField(title: "Phone", help: "Optional. Your courier uses it if they need to reach you.", error: viewModel.showsPhoneError ? "Enter a phone number with at least 10 digits." : nil, example: "(312) 555-0142", isEmpty: viewModel.phone.isEmpty) {
+			LabeledField(title: "Phone", help: "Optional. Your courier uses it if they need to reach you.", error: viewModel.showsPhoneError ? "Enter a phone number with 10 to 15 digits." : nil, example: "(312) 555-0142", isEmpty: viewModel.phone.isEmpty) {
 				TextField("Phone", text: $viewModel.phone, prompt: Text(verbatim: ""))
 					.textContentType(.telephoneNumber)
 					.keyboardType(.phonePad)

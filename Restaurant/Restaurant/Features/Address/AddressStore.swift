@@ -123,7 +123,6 @@ enum AddressValidator {
 		let trimmed = street.trimmingCharacters(in: .whitespaces)
 		return trimmed.contains(where: \.isNumber)
 			&& trimmed.filter(\.isLetter).count >= 2
-			&& trimmed.count <= 100
 	}
 
 	/// Five digits, or ZIP+4 such as "60601-1234".
@@ -136,7 +135,6 @@ enum AddressValidator {
 	static func isValidCity(_ city: String) -> Bool {
 		let trimmed = city.trimmingCharacters(in: .whitespaces)
 		return trimmed.filter(\.isLetter).count >= 2
-			&& trimmed.count <= 60
 			&& trimmed.allSatisfy { $0.isLetter || " -'’.".contains($0) }
 	}
 
