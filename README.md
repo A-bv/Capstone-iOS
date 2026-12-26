@@ -60,7 +60,7 @@ The app follows MVVM (Model, View, ViewModel):
 
 A screen without logic needs no ViewModel.
 
-On the diagram, the Screens are the Views. Beyond MVVM, the Router picks the screen shown and the Stores hold the data that several screens share.
+On the diagram, the Screens are the Views. The Models are the data the parts pass to each other, so they have no box of their own. Beyond MVVM, the Router picks the screen shown and the Stores hold the data that several screens share.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -117,7 +117,7 @@ On the diagram, the Screens are the Views. Beyond MVVM, the Router picks the scr
 - **Observation (iOS 17):** ViewModels and Stores are `@Observable`, so the screens follow their changes.
 - **Rules:** they hold no state, so tests call them directly. Stores and Screens use them too.
   - e.g. `OrderPricing` computes the order's totals, and `MenuTransformer` turns the feed's items into the dishes shown.
-- **Dependency injection:** the Services and the Session are protocols, so a fake can replace each one.
+- **Dependency injection:** the Services and the menu's Session are protocols, so tests can replace them with fakes.
 
 ### Networking
 
