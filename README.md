@@ -162,9 +162,8 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 **Grade: 3/3.** Meets WCAG 2.1 AA, self-assessed on 26 December 2026.
 
-- **Works:** VoiceOver, Voice Control, and text up to twice its size.
-- **Limits:** on the Lock Screen, the order's text grows only a little; the app shows the same details at full size.
-- **Not checked:** the whole app with a real keyboard, and the spoken "Paying" message on an iPhone.
+- **Works:** VoiceOver, Voice Control, text up to twice its size, and a keyboard (tested in the simulator, except on Apple's own payment and sign-in screens).
+- **Limits:** the order's text stays small on the Lock Screen, and the keyboard highlight is faint.
 
 ## What's real and what isn't
 
