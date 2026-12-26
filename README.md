@@ -78,11 +78,12 @@ On the diagram, the Screens are the Views. Beyond MVVM, the Router picks the scr
 
 | Role | Kind | Name |
 | --- | --- | --- |
+| Router | `LIBRARY` | [UIKit](https://developer.apple.com/documentation/uikit), for the tab bar as VoiceOver reads it |
+| Screens | `LIBRARY` | [PassKit](https://developer.apple.com/documentation/passkit), for the Apple Pay button; [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices), for Sign in with Apple; [LocalAuthentication](https://developer.apple.com/documentation/localauthentication), for naming Touch ID or Face ID |
+| Design system | `LIBRARY` | [UIKit](https://developer.apple.com/documentation/uikit), for the light and dark colors and the control VoiceOver adjusts on the rating and the quantity |
+| Stores | `LIBRARY` | [ActivityKit](https://developer.apple.com/documentation/activitykit), for the order's Live Activity; [WidgetKit](https://developer.apple.com/documentation/widgetkit), for drawing it in the `OrderActivity` widget extension |
+| Services | `LIBRARY` | [ImageIO](https://developer.apple.com/documentation/imageio), for decoding a photo at a smaller size; [UIKit](https://developer.apple.com/documentation/uikit), for holding the decoded photo |
 | Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
-| App | `LIBRARY` | UIKit for the tab bar as VoiceOver reads it |
-| Screens | `LIBRARY` | PassKit for the Apple Pay button, AuthenticationServices for the Sign in with Apple button, LocalAuthentication to name Touch ID or Face ID |
-| Design system | `LIBRARY` | UIKit for the control VoiceOver adjusts on the rating and the quantity |
-| Stores | `LIBRARY` | ActivityKit for the order's Live Activity, drawn by the `OrderActivity` widget extension (WidgetKit) |
 
 </details>
 
