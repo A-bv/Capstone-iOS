@@ -57,6 +57,17 @@ final class CheckoutViewModel {
 		return nil
 	}
 
+	/// What the bar's button does. Decided when it is pressed: with a keyboard,
+	/// iOS kept running "Sign in" once the same button had become "Pay".
+	func takeNextStep(signIn: () -> Void, addAddress: () -> Void, pay: () -> Void) {
+		switch blocker {
+		case .needsAccount: signIn()
+		case .needsAddress: addAddress()
+		case .emptyOrder: break
+		case nil: pay()
+		}
+	}
+
 	/// Charges the total, places the order and opens its confirmation. The
 	/// order is the one on screen when Pay was tapped, whatever changes while
 	/// the payment goes through.

@@ -121,18 +121,27 @@ struct CheckoutTests {
 
 	// MARK: - Paying
 
+	/// `press` stays the same throughout: with a keyboard, iOS keeps the
+	/// action the button had before signing in.
 	@Test func whatStandsInTheWayOfPaying() {
 		let checkout = makeCheckout()
+		var steps: [String] = []
+		let press = { checkout.viewModel.takeNextStep(signIn: { steps.append("sign in") }, addAddress: { steps.append("address") }, pay: { steps.append("pay") }) }
 		#expect(checkout.viewModel.blocker == .emptyOrder)
+		press()
 
 		checkout.order.add(bruschetta)
 		#expect(checkout.viewModel.blocker == .needsAccount, "A guest signs in first")
+		press()
 
 		checkout.accounts.signUp(name: "Jane", email: "jane@example.com")
 		#expect(checkout.viewModel.blocker == .needsAddress)
+		press()
 
 		checkout.order.fulfillment = .pickup
 		#expect(checkout.viewModel.blocker == nil, "Pickup needs no address")
+		press()
+		#expect(steps == ["sign in", "address", "pay"])
 	}
 
 	@Test func payingPlacesTheOrderAndOpensItsConfirmation() async throws {
