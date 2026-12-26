@@ -244,6 +244,7 @@ struct CartView: View {
 
 	private func startPayment() {
 		isNoteFocused = false
+		VoiceOver.announce(String(localized: "Paying"), after: .zero)
 		Task { await checkout.pay() }
 	}
 }
