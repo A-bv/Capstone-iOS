@@ -63,9 +63,7 @@ struct DishDetailView: View {
 		.toolbarColorScheme(isPhotoUnderBar ? .dark : nil, for: .navigationBar)
 		.modifier(TopEdgeEffect(isHidden: isPhotoUnderBar))
 		.toolbar {
-			ToolbarItem(placement: .topBarLeading) {
-				Button("Close", systemImage: "xmark") { dismiss() }
-			}
+			BareToolbarItem(placement: .topBarLeading) { closeButton }
 			// Left out, not faded out, while the photo shows: invisible text
 			// still counts for VoiceOver and the contrast audit.
 			ToolbarItem(placement: .principal) {
@@ -87,6 +85,21 @@ struct DishDetailView: View {
 		DishAddBar(dish: dish, extras: extras, onAdded: { dismiss() })
 			// Read last, as it's at the bottom: VoiceOver put it before the dish.
 			.accessibilitySortPriority(-1)
+	}
+
+	/// On a disc of its own: over a light photo, the system's glass leaves a
+	/// white cross too pale to see.
+	private var closeButton: some View {
+		Button { dismiss() } label: {
+			Image(systemName: "xmark")
+				.font(.system(size: 17, weight: .semibold))
+				.foregroundStyle(isPhotoUnderBar ? Color.white : Color.ink)
+				.frame(width: 44, height: 44)
+				.background(isPhotoUnderBar ? Color.black.opacity(0.55) : Color.surface, in: Circle())
+				.contentShape(Circle())
+		}
+		.buttonStyle(.plain)
+		.accessibilityLabel("Close")
 	}
 
 	// MARK: - Photo
