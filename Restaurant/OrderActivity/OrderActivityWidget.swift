@@ -77,6 +77,65 @@ private struct LockScreenView: View {
 	let state: OrderActivityAttributes.ContentState
 
 	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+	var body: some View {
+		if dynamicTypeSize.isAccessibilitySize {
+			LargeTextCard(order: order, state: state)
+		} else {
+			FullCard(order: order, state: state)
+		}
+	}
+}
+
+/// The status, the time and the progress bar alone, so the largest text sizes
+/// can show them much bigger. The font sizes are fixed because iOS stops
+/// enlarging the activity's text here, and they keep it under 160 points,
+/// where iOS may cut it.
+/// VoiceOver still gets what the full card says.
+private struct LargeTextCard: View {
+	let order: OrderActivityAttributes
+	let state: OrderActivityAttributes.ContentState
+
+	private var headline: String { state.headline(isDelivery: order.isDelivery) }
+	private var sentence: String { state.sentence(dishes: order.dishSummary, isDelivery: order.isDelivery) }
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: 0) {
+			Text(verbatim: headline)
+				.font(.custom("MarkaziText-SemiBold", fixedSize: 44))
+				.foregroundStyle(.white)
+				.accessibilityLabel(Text(verbatim: "Little Lemon, \(headline). \(sentence)"))
+			if state.isCancelled {
+				Text(verbatim: sentence)
+					.font(.custom("Karla-Bold", fixedSize: 24))
+					.foregroundStyle(.white.opacity(0.8))
+					.accessibilityHidden(true)
+			} else {
+				HStack(alignment: .firstTextBaseline, spacing: 10) {
+					Text(verbatim: state.timeLabel(isDelivery: order.isDelivery))
+						.font(.custom("Karla-Bold", fixedSize: 24))
+						.textCase(.uppercase)
+						.foregroundStyle(.white.opacity(0.8))
+					Text(state.shownTime(isDelivery: order.isDelivery), format: .dateTime.hour().minute())
+						.font(.custom("MarkaziText-SemiBold", fixedSize: 48))
+						.foregroundStyle(Color.lemon)
+				}
+				StepBar(state: state, isDelivery: order.isDelivery, showsLabels: false)
+					.padding(.top, 8)
+			}
+		}
+		.lineLimit(1)
+		.minimumScaleFactor(0.7)
+		.frame(maxWidth: .infinity, alignment: .leading)
+		.padding(16)
+	}
+}
+
+private struct FullCard: View {
+	let order: OrderActivityAttributes
+	let state: OrderActivityAttributes.ContentState
+
+	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	/// iOS cuts the activity at 160 points: larger text leaves out the step
 	/// names, which the headline already gives.
 	private var isRoomy: Bool { dynamicTypeSize <= .large }
@@ -97,7 +156,7 @@ private struct LockScreenView: View {
 				Spacer()
 				if !state.isCancelled {
 					VStack(alignment: .trailing, spacing: 0) {
-						Text(state.step == 3 ? (order.isDelivery ? "Delivered" : "Picked up") : (order.isDelivery ? "Arriving" : "Ready"))
+						Text(verbatim: state.timeLabel(isDelivery: order.isDelivery))
 							.font(.eyebrow)
 							.textCase(.uppercase)
 							.foregroundStyle(.white.opacity(0.8))
@@ -185,6 +244,12 @@ extension OrderActivityAttributes.ContentState {
 		case 2: return isDelivery ? String(localized: "\(dishes) left the kitchen at \(time).") : String(localized: "Waiting for you at the counter since \(time).")
 		default: return String(localized: "Enjoy your meal!")
 		}
+	}
+
+	/// What the time next to it stands for.
+	func timeLabel(isDelivery: Bool) -> String {
+		if step == 3 { return headline(isDelivery: isDelivery) }
+		return isDelivery ? String(localized: "Arriving") : String(localized: "Ready")
 	}
 
 	/// When the step was reached once the order is there or at the counter,
