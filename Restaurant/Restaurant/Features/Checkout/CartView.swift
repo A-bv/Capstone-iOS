@@ -151,6 +151,7 @@ struct CartView: View {
 				.submitLabel(isVoiceOverOn ? .done : .return)
 				.foregroundStyle(Color.ink)
 				.focused($isNoteFocused)
+				.leftWithTab($order.kitchenNote, focus: $isNoteFocused)
 				.accessibilityLabel(order.kitchenNote.isEmpty ? Text("Note for the kitchen: allergies, no onions…") : Text("Note for the kitchen"))
 				.accessibilityInputLabels([Text("Note for the kitchen")])
 				.frame(maxWidth: .infinity, alignment: .leading)

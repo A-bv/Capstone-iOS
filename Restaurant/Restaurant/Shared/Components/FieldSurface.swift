@@ -34,4 +34,14 @@ extension View {
 		}
 		.overlay(shape.strokeBorder(stroke, lineWidth: 1).allowsHitTesting(false))
 	}
+
+	/// Lets a keyboard's Tab key leave a field of several lines, where it
+	/// would otherwise only add a tab to the text.
+	func leftWithTab(_ text: Binding<String>, focus: FocusState<Bool>.Binding) -> some View {
+		onChange(of: text.wrappedValue) { _, newValue in
+			guard newValue.contains("\t") else { return }
+			text.wrappedValue = newValue.replacing("\t", with: "")
+			focus.wrappedValue = false
+		}
+	}
 }

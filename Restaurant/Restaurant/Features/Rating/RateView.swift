@@ -167,6 +167,7 @@ struct RateView: View {
 			TextField("A word for the kitchen", text: $note, prompt: Text("Something missing or wrong?").foregroundStyle(Color.inkSecondary), axis: isVoiceOverOn ? .horizontal : .vertical)
 				.submitLabel(isVoiceOverOn ? .done : .return)
 				.focused($isNoteFocused)
+				.leftWithTab($note, focus: $isNoteFocused)
 				.lineLimit(2...6)
 				.font(.body17)
 				.foregroundStyle(Color.ink)

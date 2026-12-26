@@ -54,7 +54,11 @@ final class RestaurantUITests: XCTestCase {
 		// $10.00 and 10% taxes: no delivery fee and no tip for a pickup.
 		let pay = app.buttons["Pay $11.00"]
 		XCTAssertTrue(pay.waitForExistence(timeout: 5))
-		type("Nut allergy", into: element(app, labelledLike: "Note for the kitchen"))
+		// Tab leaves the note instead of being typed in it.
+		let note = element(app, labelledLike: "Note for the kitchen")
+		type("Nut allergy\t", into: note)
+		XCTAssertEqual(note.value as? String, "Nut allergy")
+		XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5), "Tab leaves the note")
 		pay.tap()
 
 		XCTAssertTrue(element(app, labelledLike: "Order confirmed, Ready to collect around").waitForExistence(timeout: 5))
