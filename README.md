@@ -36,13 +36,7 @@ This is a demo: no restaurant receives the orders, and no money is taken. See [w
 
 ## Architecture
 
-The app follows MVVM, with a Router and Stores. Each of its five parts has its own responsibility:
-
-- **Model:** the data the app works with.
-- **View:** what the user sees.
-- **ViewModel:** the logic behind a screen.
-- **Router:** the navigation between screens.
-- **Store:** the data that several screens share.
+The app follows MVVM, with a Router and Stores.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
@@ -54,6 +48,8 @@ The app follows MVVM, with a Router and Stores. Each of its five parts has its o
   <br>
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
+
+MVVM stands for **Model** (the data), **View** (what the user sees) and **ViewModel** (the logic behind a screen). The **Router** handles the navigation between screens, and the **Stores** hold the data that several screens share.
 
 <details>
 <summary><b>Built with</b></summary>
