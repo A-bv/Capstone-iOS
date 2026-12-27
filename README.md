@@ -42,7 +42,7 @@ The app follows MVVM, with a Router and Stores.
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router, the Stores and the Services. The Router opens the Views, and the Views ask it for the next one. Views reuse the Design system, read and change the Stores, use the Rules and send actions to their ViewModel. The ViewModel asks the Router to navigate, prepares data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data. The Design system loads photos through the Services, which call the Web API over HTTPS. Stores calculate with the Rules, save their data in the Local store and update the Live Activity.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the App creates the Router, the Stores and the Services. The Router opens the Views, and the Views ask it for the next one. Views reuse the Design system, read and change the Stores and send actions to their ViewModel. The ViewModel asks the Router to navigate, prepares data with the Domain, updates the Stores, caches data in the Local store and asks the Services for data. The Design system loads photos through the Services, which call the Web API over HTTPS. Stores calculate with the Domain, save their data in the Local store and update the Live Activity.">
     </picture>
   </a>
   <br>
@@ -83,7 +83,7 @@ MVVM stands for **Model** (the data), **View** (what the user sees) and **ViewMo
 <summary><b>Example workflow: placing an order</b></summary>
 
 1. The user adds a dish. The **View** puts it in a **Store**.
-2. The cart shows the total, which the **Rules** calculate.
+2. The cart shows the total, which the **Domain** calculates.
 3. The user pays. The **View** tells its **ViewModel**, which runs a simulated payment.
 4. The **ViewModel** places the order in a **Store**, which saves it in the **Local store**.
 5. The **Store** starts the **Live Activity**. The order appears on the Lock Screen.
