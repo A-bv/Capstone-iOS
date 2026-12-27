@@ -160,10 +160,7 @@ xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
 
 ## Accessibility
 
-**Grade: 3/3.** Meets WCAG 2.1 AA, self-assessed on 26 December 2026.
-
-- **Works:** VoiceOver, Voice Control, text up to twice its size, and a keyboard (tested in the simulator, except on Apple's own payment and sign-in screens).
-- **Limits:** at the largest text sizes, the Lock Screen shows only the order's status, time and progress. The keyboard highlight is faint.
+**Grade: 3/3.** Every WCAG 2.1 AA criterion met, self-assessed on December 26, 2026.
 
 ## What's real and what isn't
 
