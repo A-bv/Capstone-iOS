@@ -1,6 +1,6 @@
 # Little Lemon (iOS)
 
-**Order from a Mediterranean restaurant in Chicago, follow the order on the Lock Screen, and rate it.**
+**An iOS app that helps you order from a restaurant and follow your order on the Lock Screen.**
 
 [![CI](https://github.com/A-bv/Capstone-iOS/actions/workflows/ci.yml/badge.svg)](https://github.com/A-bv/Capstone-iOS/actions/workflows/ci.yml)
 [![UI tests](https://github.com/A-bv/Capstone-iOS/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/A-bv/Capstone-iOS/actions/workflows/ui-tests.yml)
@@ -9,7 +9,7 @@
 ![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-8E44AD)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
-The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-party dependencies. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
+The final project of Meta's iOS Developer course, taken further. Also built for [web](https://github.com/A-bv/Capstone-react) and [React Native](https://github.com/A-bv/Capstone-react-native).
 
 <p align="center">
   <a href="docs/screenshots/menu.png"><img src="docs/screenshots/menu.png" width="160" alt="The menu, with a search field, the courses and the first starter"></a>
@@ -19,35 +19,20 @@ The iOS app of the Meta iOS Developer capstone, built in SwiftUI with no third-p
   <a href="docs/screenshots/profile.png"><img src="docs/screenshots/profile.png" width="160" alt="The profile, with the account, payment methods and order history"></a>
 </p>
 
+See also the [design mockups](docs/design-mockups.jpg).
+
 ## Features
 
-- Browse the menu by course and search it.
-- Open a dish to see its calories, diet, allergens and ingredients.
-- Add sauces and extras to a dish.
-- Choose delivery or pickup, leave a note for the kitchen and tip the courier.
-- Pay with Apple Pay or a demo card.
-- Save delivery addresses, with instructions for the courier.
-- Follow the order on a timeline, on the Lock Screen and in the Dynamic Island.
-- Rate an order, and order it again from the profile.
-- Sign in with Apple or an email, or browse as a guest and sign in at payment.
-- Use the app in English or French, in light or dark mode.
+- **Menu:** find a dish by course or by name, and check its calories and allergens.
+- **Order:** add extras, choose delivery or pickup, and leave a tip.
+- **Tracking:** see where your order is on the Lock Screen and in the Dynamic Island.
+- **Profile:** rate a past order, or order it again in a tap.
 
 <p align="center">
   <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island in French, with the order confirmed and its progress">
 </p>
 
-## Design
-
-- **Golden Hour:** cream, olive and lemon colors, with the Markazi Text and Karla fonts. See the [mockups](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv), the [design system](https://claude.ai/artifact/UDSsvgeD9WugZmhENzfdnv#page-system), and the [first](docs/wireframe-1.fig) and [second](docs/wireframe-2.fig) Figma wireframes of the first version.
-- **Liquid Glass (iOS 26):** Apple's see-through material, used only on what floats over the content.
-
-<details>
-<summary>Mockups, colors, type and materials</summary>
-<br>
-<img src="docs/design-mockups.jpg" width="100%" alt="Mockups of twelve screens, from the menu to the profile">
-<img src="docs/design-foundations.png" width="100%" alt="The colors, each with its role and contrast, and the text styles">
-<img src="docs/design-materials.png" width="100%" alt="The five materials, each with where it is used">
-</details>
+This is a demo: no restaurant receives the orders, and no money is taken. See [what's real and what isn't](#whats-real-and-what-isnt).
 
 ## Architecture
 
@@ -134,6 +119,30 @@ On the diagram, the Screens are the Views. The Models are the data the parts pas
 - **`UserDefaults`:** some Stores save the user's data in it.
   - e.g. `AccountStore` saves the account. `OrderStore` does not save the cart.
 
+## Tests
+
+- **Unit tests (Swift Testing):** the rules of the app, e.g. prices, checkout and tracking.
+- **UI tests (XCTest):** the main actions, accessibility, landscape and the largest text size. They use a recorded menu, so they never touch the network.
+- **Performance tests (XCTest):** scrolling, measured on a real iPhone.
+- **CI:** GitHub Actions runs the unit and UI tests when the code changes.
+
+## What's real and what isn't
+
+- **Orders:** each one moves forward on a timer, which stops when you leave the app. The Lock Screen catches up when you come back.
+- **Payment:** simulated. The Apple Pay button is Apple's own, but it takes no payment.
+- **Sign-in:** Sign in with Apple is real, but no server checks it. Any valid-looking email works too.
+- **Menu:** some dishes come from the course. The app adds six more and corrects some texts.
+- **Example values:** the fees, taxes, extras, arrival times, opening hours, calories and allergens.
+
+## Accessibility
+
+**Grade: 3/3.** Every WCAG 2.1 AA criterion met, self-assessed on December 26, 2026.
+
+## Privacy
+
+- **Your data:** it stays on the iPhone. Logging out or deleting the account erases it.
+- **Network:** the app only downloads the menu and its photos, apart from Sign in with Apple. It has no tracking.
+
 ## Build & run
 
 Requires Xcode 26.
@@ -150,30 +159,6 @@ Press **⌘R** to run the **Restaurant** scheme and **⌘U** to run the tests, o
 xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -parallel-testing-enabled NO
 ```
-
-## Tests
-
-- **Unit tests:** pricing, orders, checkout, addresses, tracking, ratings, accounts, the menu and photo loading.
-- **UI tests:** the main flows on a recorded menu, so no test touches the network. They also check accessibility, landscape and the largest text size.
-- **Performance tests:** scrolling in the menu and the order, measured on a real iPhone.
-- **CI:** GitHub Actions runs SwiftLint, the unit tests and the UI tests on every push to `main` and every pull request that changes the app.
-
-## Accessibility
-
-**Grade: 3/3.** Every WCAG 2.1 AA criterion met, self-assessed on December 26, 2026.
-
-## What's real and what isn't
-
-- **Orders:** they aren't sent to a restaurant. Each one moves through its steps on a timer, and catches up when the app opens.
-- **Payment:** it is simulated, and no money is taken.
-- **Sign-in:** there is no server, so any well-formed email is accepted.
-- **Menu:** it comes from the course's feed. The app corrects some names and descriptions, and adds six dishes.
-- **Example values:** the fees, tax, opening hours, calories, allergens and the prices of the added dishes.
-
-## Privacy
-
-- **Stored on the iPhone only:** the account, addresses, orders and ratings. Logging out or deleting the account erases them.
-- **Network:** apart from Sign in with Apple, the app only downloads the menu and its photos. It has no analytics and no tracking.
 
 ## Author
 
