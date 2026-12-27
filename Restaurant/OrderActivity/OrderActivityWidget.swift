@@ -145,36 +145,39 @@ private struct FullCard: View {
 	private var isRoomy: Bool { dynamicTypeSize <= .large }
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: isRoomy ? 12 : 6) {
-			HStack(alignment: .center) {
-				HStack(spacing: 6) {
-					Image("LemonMark")
-						.resizable()
-						.scaledToFit()
-						.frame(height: 20)
-						.accessibilityHidden(true)
-					Text(verbatim: "Little Lemon")
-						.font(.secondaryBold)
-						.foregroundStyle(.white.opacity(0.85))
-				}
-				Spacer()
-				if !state.isCancelled {
-					VStack(alignment: .trailing, spacing: 0) {
-						Text(verbatim: state.timeLabel(isDelivery: order.isDelivery))
-							.font(.eyebrow)
-							.textCase(.uppercase)
-							.foregroundStyle(.white.opacity(0.8))
-						Text(state.shownTime(isDelivery: order.isDelivery), format: .dateTime.hour().minute())
-							.font(.sectionTitle)
-							.foregroundStyle(Color.lemon)
+		VStack(alignment: .leading, spacing: isRoomy ? 8 : 6) {
+			VStack(alignment: .leading, spacing: 2) {
+				// The status goes next to the time, not below it: the sentence
+				// then has room for its two lines.
+				HStack(alignment: .lastTextBaseline) {
+					VStack(alignment: .leading, spacing: 4) {
+						HStack(spacing: 6) {
+							Image("LemonMark")
+								.resizable()
+								.scaledToFit()
+								.frame(height: 20)
+								.accessibilityHidden(true)
+							Text(verbatim: "Little Lemon")
+								.font(.secondaryBold)
+								.foregroundStyle(.white.opacity(0.85))
+						}
+						Text(verbatim: state.headline(isDelivery: order.isDelivery))
+							.font(.dishName)
+							.foregroundStyle(.white)
+					}
+					Spacer()
+					if !state.isCancelled {
+						VStack(alignment: .trailing, spacing: 0) {
+							Text(verbatim: state.timeLabel(isDelivery: order.isDelivery))
+								.font(.eyebrow)
+								.textCase(.uppercase)
+								.foregroundStyle(.white.opacity(0.8))
+							Text(state.shownTime(isDelivery: order.isDelivery), format: .dateTime.hour().minute())
+								.font(.sectionTitle)
+								.foregroundStyle(Color.lemon)
+						}
 					}
 				}
-			}
-
-			VStack(alignment: .leading, spacing: 2) {
-				Text(verbatim: state.headline(isDelivery: order.isDelivery))
-					.font(.dishName)
-					.foregroundStyle(.white)
 				Text(verbatim: state.sentence(dishes: order.dishSummary, isDelivery: order.isDelivery))
 					.font(.secondary)
 					.foregroundStyle(.white.opacity(0.8))
