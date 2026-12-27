@@ -29,7 +29,7 @@ See also the [design mockups](docs/design-mockups.jpg).
 - **Profile:** rate a past order, or order it again in a tap.
 
 <p align="center">
-  <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island in French, with the order confirmed and its progress">
+  <img src="docs/screenshots/live-activity.png" width="320" alt="The Dynamic Island, with the order confirmed and its progress">
 </p>
 
 This is a demo: no restaurant receives the orders, and no money is taken. See [what's real and what isn't](#whats-real-and-what-isnt).
