@@ -36,22 +36,19 @@ This is a demo: no restaurant receives the orders, and no money is taken. See [w
 
 ## Architecture
 
-The app follows MVVM (Model, View, ViewModel):
+The app follows MVVM, with a Router and Stores. Each of its five parts has its own responsibility:
 
-- **Model:** the data.
-- **View:** UI elements that show the data and send the user's actions to their ViewModel.
-- **ViewModel:** gets the data, holds the screen's state and handles the logic behind its UI elements.
-  - e.g. `MenuViewModel` loads the menu, groups the dishes by course and filters them when the user searches.
-
-A screen without logic needs no ViewModel.
-
-On the diagram, the Screens are the Views. The Models are the data the parts pass to each other, so they have no box of their own. Beyond MVVM, the Router picks the screen shown and the Stores hold the data that several screens share.
+- **Model:** the data the app works with.
+- **View:** what the user sees.
+- **ViewModel:** the logic behind a screen.
+- **Router:** the navigation between screens.
+- **Store:** the data that several screens share.
 
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router, the Stores and the Services. The Router opens the Screens, and the Screens ask it for the next one. Screens reuse the Design system, read and change the Stores, compute tips with the Rules, and send actions to their ViewModel. The Design system loads photos through the Services. The ViewModel shapes data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data, which send requests through the Session to the Web API over HTTPS. A Store can compute totals with the Rules or save its data in the Local store.">
+      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: when the app starts, the App creates the Router, the Stores and the Services. The Router opens the Views, and the Views ask it for the next one. Views reuse the Design system, read and change the Stores, use the Rules and send actions to their ViewModel. The ViewModel asks the Router to navigate, prepares data with the Rules, updates the Stores, caches data in the Local store and asks the Services for data. The Design system loads photos through the Services, which call the Web API over HTTPS. Stores calculate with the Rules, save their data in the Local store and update the Live Activity.">
     </picture>
   </a>
   <br>
@@ -61,63 +58,70 @@ On the diagram, the Screens are the Views. The Models are the data the parts pas
 <details>
 <summary><b>Built with</b></summary>
 
-| Role | Kind | Name |
-| --- | --- | --- |
-| Router | `LIBRARY` | [UIKit](https://developer.apple.com/documentation/uikit), for the tab bar as VoiceOver reads it |
-| Screens | `LIBRARY` | [PassKit](https://developer.apple.com/documentation/passkit), for the Apple Pay button; [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices), for Sign in with Apple; [LocalAuthentication](https://developer.apple.com/documentation/localauthentication), for naming Touch ID or Face ID |
-| Design system | `LIBRARY` | [UIKit](https://developer.apple.com/documentation/uikit), for the light and dark colors and the control VoiceOver adjusts on the rating and the quantity |
-| Stores | `LIBRARY` | [ActivityKit](https://developer.apple.com/documentation/activitykit), for the order's Live Activity; [WidgetKit](https://developer.apple.com/documentation/widgetkit), for drawing it in the `OrderActivity` widget extension |
-| Services | `LIBRARY` | [ImageIO](https://developer.apple.com/documentation/imageio), for decoding a photo at a smaller size; [UIKit](https://developer.apple.com/documentation/uikit), for holding the decoded photo |
-| Web API | `EXTERNAL` | the menu of Meta's Working With Data API, at `raw.githubusercontent.com` |
+| Part | Name | Used for | From |
+| --- | --- | --- | --- |
+| Live Activity | [ActivityKit](https://developer.apple.com/documentation/activitykit) | starting and updating the order on the Lock Screen | Apple |
+| Live Activity | [WidgetKit](https://developer.apple.com/documentation/widgetkit) | drawing it | Apple |
+| Views | [PassKit](https://developer.apple.com/documentation/passkit) | the Apple Pay button | Apple |
+| Views | [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices) | Sign in with Apple | Apple |
+| Views | [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) | telling Face ID from Touch ID | Apple |
+| Router, Design system | [UIKit](https://developer.apple.com/documentation/uikit) | the tabs and controls for VoiceOver | Apple |
+| Services | [ImageIO](https://developer.apple.com/documentation/imageio) | loading photos at a smaller size | Apple |
+| Web API | [Working With Data API](https://github.com/Meta-Mobile-Developer-PC/Working-With-Data-API) | the menu | Meta |
 
 </details>
 
 <details>
 <summary><b>Architecture alternatives</b></summary>
 
-- **Views without ViewModels** keep the logic in the view. Here the menu, the checkout and two forms have logic to test, so each has a ViewModel.
-- **TCA** (The Composable Architecture) sends every change through one shared store. Here the app has no third-party library, so TCA would be the first.
-- **VIPER and Clean Architecture** split each screen into five or more parts. Here the data comes from one feed and the device, so most of these parts would be nearly empty.
-- **Coordinators** are objects that open each next screen. Here `NavigationStack` opens the screens from the list that the Router holds for each tab.
+- **MVC:** made for view controllers, which SwiftUI doesn't have.
+- **Views without ViewModels:** fewer files, but the logic can't be tested without the screen.
+- **MVVM-C:** several Coordinators for the navigation, where one Router is enough.
+- **TCA** (The Composable Architecture): one store for the whole app, where a few small ones are enough.
+- **VIPER:** five parts for every screen, most of them nearly empty here.
+- **Clean Architecture:** an extra layer between the ViewModels and the data, which would mostly pass calls along.
 
 </details>
 
-### Workflow
+<details>
+<summary><b>Example workflow: placing an order</b></summary>
 
-- **Menu:** the screen asks its ViewModel, which gets the dishes from a Service, shapes them with a Rule and caches them in the Local store.
-- **Order:** when several screens show the same data, a screen changes it in a Store.
-  - e.g. the dish screen adds a dish to `OrderStore`, and the cart shows it.
-- **Checkout:** the cart asks its ViewModel, which runs the payment, then places the order and empties the cart in the Stores.
-- **Navigate:** a screen asks the Router for the next screen.
-  - e.g. `router.push(.address)` in the cart.
+1. The user adds a dish. The **View** puts it in a **Store**.
+2. The cart shows the total, which the **Rules** calculate.
+3. The user pays. The **View** tells its **ViewModel**, which runs a simulated payment.
+4. The **ViewModel** places the order in a **Store**, which saves it in the **Local store**.
+5. The **Store** starts the **Live Activity**. The order appears on the Lock Screen.
+6. The **ViewModel** asks the **Router** to show the confirmation.
 
-### Navigation
+</details>
 
-- **Router:** the app has one so that a screen in one tab can open another tab.
-  - e.g. "Order again" in the profile opens the order tab with `router.showOrder()`.
-- **`NavigationStack`:** each tab has one, which shows the screens on the Router's list for that tab.
+## Technical choices
 
-### Logic
+### Live Activity
 
-- **Observation (iOS 17):** ViewModels and Stores are `@Observable`, so the screens follow their changes.
-- **Rules:** they hold no state, so tests call them directly. Stores and Screens use them too.
-  - e.g. `OrderPricing` computes the order's totals, and `MenuTransformer` turns the feed's items into the dishes shown.
-- **Dependency injection:** the Services and the menu's Session are protocols, so tests can replace them with fakes.
+It shows something in progress on the Lock Screen and in the Dynamic Island, e.g. an order.
 
-### Networking
+- **How:** the app sends the data, and a separate widget draws it.
+- **Why:** the user doesn't need to open the app, e.g. to see the arrival time.
 
-- **`async/await`:** the app waits for the Web API without freezing the screen.
-- **Timeout:** a stalled request ends with an error.
-- **Retry:** a Service can try a failed request again.
-  - e.g. `MenuServiceImpl` tries once more after a timeout or a server error.
-- **Photo cache:** photos are kept in memory and on disk, so a photo seen once shows offline.
-  - e.g. `ImagePipeline`.
+### Screens
 
-### Persistence
+- **Observation (iOS 17):** Apple's latest way to update SwiftUI screens. A screen redraws when its `@Observable` ViewModel or Store changes.
+- **Liquid Glass (iOS 26):** Apple's see-through material, for what floats over the content, e.g. the bar that shows the total.
 
-- **Core Data:** caches the menu, so the app shows it offline.
-- **`UserDefaults`:** some Stores save the user's data in it.
-  - e.g. `AccountStore` saves the account. `OrderStore` does not save the cart.
+### Concurrency
+
+- **`async/await`:** the app stays responsive during a long task, e.g. loading the menu.
+- **Actor:** protects data that several tasks use at once, e.g. the saved photos.
+- **`@MainActor`:** keeps screen updates on the main thread.
+- **Swift 6:** the compiler rejects code where two threads could change the same data at once.
+
+### Dependency injection
+
+An object receives what it needs, instead of creating it.
+
+- **How:** the **App** creates the shared **Stores** and **Services**, then passes them to the **Views** and the **ViewModels**.
+- **Why:** the screens share the same data. Thanks to protocols, tests can replace a real service with a fake one.
 
 ## Tests
 
