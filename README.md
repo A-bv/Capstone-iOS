@@ -135,7 +135,7 @@ An object receives what it needs, instead of creating it.
 - **Orders:** each one moves forward on a timer, which stops when you leave the app. The Lock Screen catches up when you come back.
 - **Payment:** simulated. The Apple Pay button is Apple's own, but it takes no payment.
 - **Sign-in:** Sign in with Apple is real, but no server checks it. Any valid-looking email works too.
-- **Menu:** some dishes come from the course. The app adds six more and corrects some texts.
+- **Menu:** five dishes come from the course, with new descriptions. The app adds six more.
 - **Example values:** the fees, taxes, extras, arrival times, opening hours, calories and allergens.
 
 ## Accessibility
