@@ -5,6 +5,10 @@ import WidgetKit
 /// An order on its way, on the Lock Screen and in the Dynamic Island: when it
 /// arrives, where it is, and a four-step progress bar.
 struct OrderActivityWidget: Widget {
+	/// Keeps the text and the bar clear of the island's rounded corners,
+	/// which cut what reaches the edge.
+	private let islandInset: CGFloat = 12
+
 	var body: some WidgetConfiguration {
 		ActivityConfiguration(for: OrderActivityAttributes.self) { context in
 			LockScreenView(order: context.attributes, state: context.state)
@@ -24,7 +28,7 @@ struct OrderActivityWidget: Widget {
 							.foregroundStyle(.white.opacity(0.7))
 							.lineLimit(1)
 					}
-					.padding(.leading, 4)
+					.padding(.leading, islandInset)
 					// Beside the camera the leading region is narrow; a long
 					// headline moves below it rather than wrapping.
 					.dynamicIsland(verticalPlacement: .belowIfTooWide)
@@ -39,12 +43,12 @@ struct OrderActivityWidget: Widget {
 							.font(.dishName)
 							.foregroundStyle(Color.lemon)
 					}
-					.padding(.trailing, 4)
+					.padding(.trailing, islandInset)
 				}
 				DynamicIslandExpandedRegion(.bottom) {
 					StepBar(state: context.state, isDelivery: context.attributes.isDelivery, showsLabels: false)
-						.padding(.horizontal, 4)
-						.padding(.top, 6)
+						.padding(.horizontal, islandInset)
+						.padding(.vertical, 6)
 				}
 			} compactLeading: {
 				Image("LemonMark")
