@@ -5,6 +5,7 @@ import Testing
 @MainActor
 struct ProfileTests {
 	private let defaults: UserDefaults
+	private let appleUserID = MemorySecret()
 	private let jane = Account(name: "Jane", email: "jane@example.com", phone: "3125550142")
 
 	init() {
@@ -24,7 +25,7 @@ struct ProfileTests {
 	}
 
 	@Test func savingANameUpdatesTheAccountAndSaysSaved() {
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		accounts.update(jane)
 		let form = EditDetailsViewModel(account: jane)
 
@@ -63,7 +64,7 @@ struct ProfileTests {
 	}
 
 	@Test func anAppleAccountKeepsItsAppleIDWhenEdited() {
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		var apple = jane
 		apple.appleUserID = "apple-1"
 		let form = EditDetailsViewModel(account: apple)
@@ -133,6 +134,7 @@ struct ProfileTests {
 	private func app(appleIDActive: Bool) -> AppModel {
 		AppModel(
 			defaults: defaults,
+			appleUserID: appleUserID,
 			menuService: EmptyMenuService(),
 			menuCache: CoreDataMenuCache(context: PersistenceController(inMemory: true).container.viewContext),
 			activityPresenter: nil,

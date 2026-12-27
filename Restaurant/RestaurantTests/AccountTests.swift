@@ -5,6 +5,7 @@ import Testing
 @MainActor
 struct AccountTests {
 	private let defaults: UserDefaults
+	private let appleUserID = MemorySecret()
 
 	init() {
 		let suite = "AccountTests-\(UUID().uuidString)"
@@ -37,7 +38,7 @@ struct AccountTests {
 	// MARK: - Store
 
 	@Test func signUpKeepsTheNameAndEmailWithNoPhone() {
-		let store = AccountStore(defaults: defaults)
+		let store = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		store.signUp(name: " Jane Doe ", email: "jane@example.com")
 
 		#expect(store.isSignedIn)
@@ -54,7 +55,7 @@ struct AccountTests {
 	// MARK: - Sign-in form
 
 	@Test func theFormNeedsOnlyAValidEmail() {
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		let form = OnboardingViewModel()
 		form.email = "jane@"
 		#expect(!form.canContinue)
@@ -77,11 +78,11 @@ struct AccountTests {
 
 	@Test func anAccountSavedWithoutANameGetsOneOnLaunch() {
 		DefaultsStorage<Account>(key: "account", defaults: defaults).save(Account(name: "", email: "jane.doe@example.com", phone: ""))
-		#expect(AccountStore(defaults: defaults).account?.name == "Jane Doe")
+		#expect(AccountStore(defaults: defaults, appleUserID: appleUserID).account?.name == "Jane Doe")
 	}
 
 	@Test func appleWithANameAndAnEmailSignsIn() {
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		let form = OnboardingViewModel()
 		var name = PersonNameComponents()
 		name.givenName = "Jane"
@@ -94,7 +95,7 @@ struct AccountTests {
 	}
 
 	@Test func appleWithoutTheEmailLeavesItToTypeAndKeepsTheName() {
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		let form = OnboardingViewModel()
 		var name = PersonNameComponents()
 		name.givenName = "Jane"
@@ -110,18 +111,59 @@ struct AccountTests {
 	}
 
 	@Test func accountSurvivesARelaunch() {
-		AccountStore(defaults: defaults).signUp(name: "Jane", email: "jane@example.com")
-		let relaunched = AccountStore(defaults: defaults)
+		AccountStore(defaults: defaults, appleUserID: appleUserID).signUp(name: "Jane", email: "jane@example.com")
+		let relaunched = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		#expect(relaunched.account?.email == "jane@example.com")
 	}
 
+	// MARK: - Apple ID
+
+	private var savedAccount: Account? { DefaultsStorage<Account>(key: "account", defaults: defaults).load() }
+
+	@Test func theAppleIDIsKeptApartAndSurvivesARelaunch() {
+		AccountStore(defaults: defaults, appleUserID: appleUserID).signUp(name: "Jane", email: "jane@example.com", appleUserID: "001.apple")
+
+		#expect(savedAccount?.email == "jane@example.com")
+		#expect(savedAccount?.appleUserID == nil, "It isn't in the settings any more")
+		#expect(AccountStore(defaults: defaults, appleUserID: appleUserID).account?.appleUserID == "001.apple")
+	}
+
+	@Test func anAppleIDSavedByAnEarlierVersionIsMovedAndStaysSignedIn() {
+		DefaultsStorage<Account>(key: "account", defaults: defaults).save(Account(name: "Jane", email: "jane@example.com", phone: "", appleUserID: "001.apple"))
+
+		let store = AccountStore(defaults: defaults, appleUserID: appleUserID)
+
+		#expect(store.account?.appleUserID == "001.apple")
+		#expect(appleUserID.secret == "001.apple")
+		#expect(savedAccount?.appleUserID == nil)
+	}
+
+	@Test func withoutAKeychainTheAppleIDStaysWithTheAccount() {
+		appleUserID.isBroken = true
+		AccountStore(defaults: defaults, appleUserID: appleUserID).signUp(name: "Jane", email: "jane@example.com", appleUserID: "001.apple")
+
+		#expect(AccountStore(defaults: defaults, appleUserID: appleUserID).account?.appleUserID == "001.apple")
+	}
+
+	@Test func loggingOutOrSigningUpAgainForgetsTheAppleID() {
+		let store = AccountStore(defaults: defaults, appleUserID: appleUserID)
+		store.signUp(name: "Jane", email: "jane@example.com", appleUserID: "001.apple")
+		store.logOut()
+		#expect(appleUserID.secret == nil)
+
+		// Left by an app deleted while signed in.
+		_ = appleUserID.save("002.apple")
+		store.signUp(name: "Sam", email: "sam@example.com")
+		#expect(appleUserID.secret == nil)
+	}
+
 	@Test func logOutForgetsTheAccount() {
-		let store = AccountStore(defaults: defaults)
+		let store = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		store.signUp(name: "Jane", email: "jane@example.com")
 		store.logOut()
 
 		#expect(!store.isSignedIn)
-		#expect(AccountStore(defaults: defaults).account == nil)
+		#expect(AccountStore(defaults: defaults, appleUserID: appleUserID).account == nil)
 	}
 
 	@Test func migratesTheOldThreeKeyAccount() {
@@ -130,7 +172,7 @@ struct AccountTests {
 		defaults.set("Doe", forKey: "lastNameKey")
 		defaults.set("jane@example.com", forKey: "emailKey")
 
-		let store = AccountStore(defaults: defaults)
+		let store = AccountStore(defaults: defaults, appleUserID: appleUserID)
 
 		#expect(store.account == Account(name: "Jane Doe", email: "jane@example.com", phone: ""))
 		#expect(defaults.object(forKey: "firstNameKey") == nil, "The old keys are cleared once migrated")

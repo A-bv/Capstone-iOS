@@ -3,7 +3,7 @@ import OSLog
 
 /// Saves one Codable value in `UserDefaults` under a key. The account, the
 /// addresses and the order history are small and belong to this device only,
-/// so they don't need a database. The privacy manifest already declares the
+/// so they don't need a database. What must stay private goes to the Keychain. The privacy manifest already declares the
 /// `UserDefaults` reason (CA92.1: the app's own data).
 struct DefaultsStorage<Value: Codable> {
 	let key: String

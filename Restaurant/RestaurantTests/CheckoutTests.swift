@@ -451,7 +451,7 @@ struct CheckoutTests {
 	private func makeCheckout(signedIn: Bool = false, address: Bool = false, payment: any PaymentService = StubPayment(declines: false), applePay: ApplePayAvailability = ApplePayAvailability(isAvailable: true)) -> Checkout {
 		let order = OrderStore()
 		let addresses = AddressStore(defaults: defaults)
-		let accounts = AccountStore(defaults: defaults)
+		let accounts = AccountStore(defaults: defaults, appleUserID: MemorySecret())
 		let tracker = makeTracker()
 		let router = Router()
 		if signedIn {

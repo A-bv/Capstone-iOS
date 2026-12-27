@@ -205,7 +205,7 @@ struct OnboardingView: View {
 
 #Preview {
 	OnboardingView()
-		.environment(AccountStore(defaults: UserDefaults(suiteName: "preview")!))
+		.environment(AccountStore(defaults: UserDefaults(suiteName: "preview")!, appleUserID: KeychainStorage(key: "preview")))
 }
 
 /// iOS 26 greys the bottom of a scroll view under the home indicator. The

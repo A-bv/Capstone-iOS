@@ -20,11 +20,21 @@ final class AccountStore {
 	}
 
 	private let store: DefaultsStorage<Account>
+	/// The Apple ID's user identifier, kept apart from the rest of the account.
+	private let appleUserID: any SecretStoring
 
-	init(defaults: UserDefaults = .standard) {
+	init(defaults: UserDefaults = .standard, appleUserID: any SecretStoring) {
 		self.store = DefaultsStorage(key: "account", defaults: defaults)
+		self.appleUserID = appleUserID
 		self.account = (store.load() ?? Self.migrateLegacyAccount(from: defaults)).map(Self.named)
-		if let account { store.save(account) }
+		guard let account else { return }
+		if account.appleUserID == nil {
+			store.save(account)
+			self.account?.appleUserID = appleUserID.load()
+		} else {
+			// Earlier versions kept it with the account: saving moves it.
+			save(account)
+		}
 	}
 
 	func signUp(name: String, email: String, phone: String = "", appleUserID: String? = nil) {
@@ -40,7 +50,15 @@ final class AccountStore {
 		let account = Self.named(account)
 		self.account = account
 		isGuest = false
-		store.save(account)
+		save(account)
+	}
+
+	/// The Apple ID's identifier stays with the account only if it can't be
+	/// saved apart, so the app can still tell when the person revokes it.
+	private func save(_ account: Account) {
+		var saved = account
+		if appleUserID.save(account.appleUserID) { saved.appleUserID = nil }
+		store.save(saved)
 	}
 
 	/// Leaves the account on the device's next sign-up screen. Nothing else is
@@ -49,6 +67,7 @@ final class AccountStore {
 		account = nil
 		isGuest = false
 		store.remove()
+		_ = appleUserID.save(nil)
 	}
 
 	/// Every account has a name: without one, it's made from the email.

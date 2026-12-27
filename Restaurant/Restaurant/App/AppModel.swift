@@ -24,6 +24,7 @@ final class AppModel {
 
 	init(
 		defaults: UserDefaults = .standard,
+		appleUserID: any SecretStoring = KeychainStorage(key: "appleUserID"),
 		menuService: MenuService = MenuServiceImpl(),
 		menuCache: MenuCache = CoreDataMenuCache(),
 		paymentService: PaymentService = SimulatedPaymentService(),
@@ -34,7 +35,7 @@ final class AppModel {
 		isAppleIDActive: @escaping @Sendable (String) async -> Bool = AppleIDCredential.isActive
 	) {
 		self.isAppleIDActive = isAppleIDActive
-		account = AccountStore(defaults: defaults)
+		account = AccountStore(defaults: defaults, appleUserID: appleUserID)
 		order = OrderStore()
 		addresses = AddressStore(defaults: defaults)
 		tracker = TrackingStore(defaults: defaults, stepDuration: orderStepDuration, activityPresenter: activityPresenter)
