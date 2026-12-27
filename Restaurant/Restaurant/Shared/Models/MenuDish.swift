@@ -28,4 +28,17 @@ struct MenuDish: Identifiable, Hashable, Codable {
 	var formattedPrice: String {
 		Money.format(priceValue)
 	}
+
+	/// The course's name as the menu shows it, translated.
+	static func title(forCategory category: String) -> String {
+		switch category {
+		case "starters": String(localized: "Starters")
+		case "mains": String(localized: "Mains")
+		case "desserts": String(localized: "Desserts")
+		case "drinks": String(localized: "Drinks")
+		case "sides": String(localized: "Sides")
+		case "specials": String(localized: "Specials")
+		default: category.capitalized
+		}
+	}
 }

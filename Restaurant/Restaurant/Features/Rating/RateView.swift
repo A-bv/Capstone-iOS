@@ -194,6 +194,30 @@ struct RateView: View {
 	}
 }
 
+extension AdjustableControl {
+	/// The five lemons, as VoiceOver reads and changes them.
+	static func rating(_ rating: Int, onChange: @escaping (Int) -> Void) -> AdjustableControl {
+		let describe: (Int) -> String = {
+			$0 == 0 ? String(localized: "Not rated") : String(localized: "\($0) out of 5 lemons") + ", " + RateView.word(for: $0)
+		}
+		return AdjustableControl(
+			name: String(localized: "Rating"),
+			number: rating,
+			range: 1...5,
+			start: rating == 0 ? 5 : nil,
+			unit: String(localized: "Rating"),
+			describe: describe,
+			summary: {
+				Summary(
+					label: $0 == 0 ? String(localized: "Rating") : String(localized: "Selected rating"),
+					value: describe($0) + ". " + String(localized: "Adjust the rating")
+				)
+			},
+			onChange: onChange
+		)
+	}
+}
+
 /// A lemon of the rating: yellow once given, else pale with an outline dark
 /// enough to be seen on the card.
 private struct RatingLemon: View {

@@ -212,7 +212,7 @@ struct DishDetailView: View {
 	private var header: some View {
 		VStack(alignment: .leading, spacing: Spacing.small) {
 			if !dish.category.isEmpty {
-				Text(verbatim: MenuViewModel.title(forCategory: dish.category))
+				Text(verbatim: MenuDish.title(forCategory: dish.category))
 					.eyebrowStyle(.brandText)
 			}
 			ViewThatFits(in: .horizontal) {

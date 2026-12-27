@@ -45,27 +45,6 @@ struct AdjustableControl: UIViewRepresentable {
 }
 
 extension AdjustableControl {
-	static func rating(_ rating: Int, onChange: @escaping (Int) -> Void) -> AdjustableControl {
-		let describe: (Int) -> String = {
-			$0 == 0 ? String(localized: "Not rated") : String(localized: "\($0) out of 5 lemons") + ", " + RateView.word(for: $0)
-		}
-		return AdjustableControl(
-			name: String(localized: "Rating"),
-			number: rating,
-			range: 1...5,
-			start: rating == 0 ? 5 : nil,
-			unit: String(localized: "Rating"),
-			describe: describe,
-			summary: {
-				Summary(
-					label: $0 == 0 ? String(localized: "Rating") : String(localized: "Selected rating"),
-					value: describe($0) + ". " + String(localized: "Adjust the rating")
-				)
-			},
-			onChange: onChange
-		)
-	}
-
 	static func quantity(of name: String, _ quantity: Int, unitPrice: Decimal, minimum: Int, onChange: @escaping (Int) -> Void) -> AdjustableControl {
 		let describe: (Int) -> String = {
 			$0 == 0 ? String(localized: "Remove from the order") : "\($0.formatted()), \(Money.format(unitPrice * Decimal($0)))"
