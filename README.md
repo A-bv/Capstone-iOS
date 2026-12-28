@@ -62,6 +62,7 @@ MVVM stands for **Model** (the data), **View** (what the user sees) and **ViewMo
 | Views | [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices) | Sign in with Apple | Apple |
 | Views | [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) | telling Face ID from Touch ID | Apple |
 | Router, Design system | [UIKit](https://developer.apple.com/documentation/uikit) | the tabs and controls for VoiceOver | Apple |
+| Local store | [Keychain](https://developer.apple.com/documentation/security/keychain-services) | keeping the Apple ID identifier private | Apple |
 | Services | [ImageIO](https://developer.apple.com/documentation/imageio) | loading photos at a smaller size | Apple |
 | Web API | [Working With Data API](https://github.com/Meta-Mobile-Developer-PC/Working-With-Data-API) | the menu | Meta |
 
