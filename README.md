@@ -36,13 +36,11 @@ This is a demo: no restaurant receives the orders, and no money is taken. See [w
 
 ## Architecture
 
-The app follows MVVM, with a Router and Stores.
-
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.png">
-      <img src="docs/architecture-light.png" width="100%" alt="Architecture diagram: the App creates the Router, the Stores and the Services. The Router opens the Views, and the Views ask it for the next one. Views reuse the Design system, read and change the Stores and send actions to their ViewModel. The ViewModel asks the Router to navigate, prepares data with the Domain, updates the Stores, caches data in the Local store and asks the Services for data. The Design system loads photos through the Services, which call the Web API over HTTPS. Stores calculate with the Domain, save their data in the Local store and update the Live Activity.">
+      <img src="docs/architecture-light.png" width="100%" alt="MVVM architecture diagram: the App creates the Router, the Stores and the Services. The Router opens the Views, and the Views ask it for the next one. Views reuse the Design system, read and change the Stores and send actions to their ViewModel. The ViewModel asks the Router to navigate, prepares data with the Domain, updates the Stores, caches data in the Local store and asks the Services for data. The Design system loads photos through the Services, which call the Web API over HTTPS. Stores calculate with the Domain, save their data in the Local store and update the Live Activity.">
     </picture>
   </a>
   <br>
@@ -100,11 +98,6 @@ It shows something in progress on the Lock Screen and in the Dynamic Island, e.g
 
 - **How:** the app sends the data, and a separate widget draws it.
 - **Why:** the user doesn't need to open the app, e.g. to see the arrival time.
-
-### Screens
-
-- **Observation (iOS 17):** Apple's latest way to update SwiftUI screens. A screen redraws when its `@Observable` ViewModel or Store changes.
-- **Liquid Glass (iOS 26):** Apple's see-through material, for what floats over the content, e.g. the bar that shows the total.
 
 ### Concurrency
 
