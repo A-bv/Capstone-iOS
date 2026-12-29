@@ -51,7 +51,9 @@ struct OrdersView: View {
 		.background(GoldenHourBackground())
 		.barTitle(Route.orders.title, isShown: isTitleInBar)
 		.sensoryFeedback(.success, trigger: reorderCount)
-		// All in the title: iOS's gray for a message can be too pale to read.
+		.tint(Color.brandText)
+		// All in the title, and its button in ink: iOS's gray for a message, and
+		// the page's tint on a button, can be too pale to read.
 		.alert(
 			"No longer on the menu, so not added to your order: \((missing?.dishes ?? []).formatted(.list(type: .and)))",
 			isPresented: Binding(get: { missing != nil }, set: { if !$0 { missing = nil } }),
@@ -59,6 +61,7 @@ struct OrdersView: View {
 		) { missing in
 			Button("OK") { openCart(with: missing.added) }
 		}
+		.tint(Color.ink)
 	}
 
 	private func orderAgain(_ placed: PlacedOrder) {

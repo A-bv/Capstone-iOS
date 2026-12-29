@@ -46,10 +46,13 @@ struct SignInPanel: View {
 				.voiceOverSection()
 				.hiddenWhilePinned(isButtonPinned)
 		}
-		// All in the title: iOS's gray for a message can be too pale to read.
+		.tint(Color.brandText)
+		// All in the title, and its button in ink: iOS's gray for a message, and
+		// the page's tint on a button, can be too pale to read.
 		.alert("Sign in with Apple didn't work. Enter your email instead.", isPresented: $appleFailed) {
 			Button("OK", role: .cancel) {}
 		}
+		.tint(Color.ink)
 	}
 
 	private var divider: some View {

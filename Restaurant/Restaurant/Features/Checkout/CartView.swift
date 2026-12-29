@@ -68,13 +68,16 @@ struct CartView: View {
 		.sheet(isPresented: $isAddingAddress) {
 			AddressForm { addresses.add($0) }
 		}
-		// All in the title: iOS's gray for a message can be too pale to read.
+		.tint(Color.brandText)
+		// All in the title, and its button in ink: iOS's gray for a message, and
+		// the page's tint on a button, can be too pale to read.
 		.alert(
 			checkout.failureMessage ?? "",
 			isPresented: Binding(get: { checkout.failureMessage != nil }, set: { if !$0 { checkout.failureMessage = nil } })
 		) {
 			Button("OK", role: .cancel) {}
 		}
+		.tint(Color.ink)
 		.animation(reduceMotion ? nil : .snappy, value: order.fulfillment)
 		.animation(reduceMotion ? nil : .snappy, value: order.isEmpty)
 	}
