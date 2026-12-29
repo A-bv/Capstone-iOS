@@ -58,7 +58,70 @@ struct ImagePipelineTests {
 		#expect(image.cgImage?.width == 40)
 	}
 
+	// MARK: - Several views, one photo
+
+	@Test(.timeLimit(.minutes(1)))
+	func twoViewsAskingAtOnceDownloadThePhotoOnce() async throws {
+		let url = try heldPhoto()
+		let pipeline = pipeline()
+		let views = [Task { try await pipeline.image(for: url) }, Task { try await pipeline.image(for: url) }]
+		await StubURLProtocol.waitForRequest(to: url)
+		// Time for the second view to ask too.
+		try await Task.sleep(for: .milliseconds(200))
+		StubURLProtocol.release(url)
+
+		for view in views { #expect(try await view.value.cgImage?.width == 40) }
+		#expect(StubURLProtocol.requestCount(to: url) == 1)
+	}
+
+	@Test(.timeLimit(.minutes(1)), arguments: [0, 1])
+	func aViewThatGoesAwayLeavesThePhotoToTheOther(leaving: Int) async throws {
+		let url = try heldPhoto()
+		let pipeline = pipeline()
+		let views = [Task { try await pipeline.image(for: url) }, Task { try await pipeline.image(for: url) }]
+		await StubURLProtocol.waitForRequest(to: url)
+		try await Task.sleep(for: .milliseconds(200))
+		views[leaving].cancel()
+		try await Task.sleep(for: .milliseconds(100))
+		StubURLProtocol.release(url)
+
+		#expect(try await views[1 - leaving].value.cgImage?.width == 40)
+		await #expect(throws: CancellationError.self) { try await views[leaving].value }
+	}
+
+	@Test(.timeLimit(.minutes(1)))
+	func aDownloadNobodyWaitsForStopsAndStartsAgainWhenAsked() async throws {
+		let url = try heldPhoto()
+		let pipeline = pipeline()
+		let view = Task { try await pipeline.image(for: url) }
+		await StubURLProtocol.waitForRequest(to: url)
+		view.cancel()
+		// Ends although the photo never came: the download was stopped.
+		await #expect(throws: CancellationError.self) { try await view.value }
+
+		StubURLProtocol.release(url)
+		#expect(try await pipeline.image(for: url).cgImage?.width == 40)
+		#expect(StubURLProtocol.requestCount(to: url) == 2)
+	}
+
+	@Test func aFailedDownloadIsTriedAgainNextTime() async throws {
+		let url = uniqueURL()
+		let pipeline = pipeline()
+		StubURLProtocol.reply(to: url, status: 503, data: Data())
+		await #expect(throws: HTTPStatusError(status: 503)) { try await pipeline.image(for: url) }
+
+		StubURLProtocol.reply(to: url, status: 200, data: try #require(photo(of: .systemYellow).jpegData(compressionQuality: 0.8)))
+		#expect(try await pipeline.image(for: url).cgImage?.width == 40)
+	}
+
 	// MARK: - Helpers
+
+	/// A photo whose download doesn't end before `StubURLProtocol.release`.
+	private func heldPhoto() throws -> URL {
+		let url = uniqueURL()
+		StubURLProtocol.reply(to: url, status: 200, data: try #require(photo(of: .systemYellow).jpegData(compressionQuality: 0.8)), isHeld: true)
+		return url
+	}
 
 	private func pipeline(cache: URLCache = URLCache(memoryCapacity: 5_000_000, diskCapacity: 0)) -> ImagePipeline {
 		let configuration = URLSessionConfiguration.ephemeral
@@ -84,16 +147,40 @@ struct ImagePipelineTests {
 /// Answers requests from a table instead of the network, by URL, so tests
 /// running at the same time don't share replies. A request that may only use
 /// the cache gets the saved copy the system hands over, as HTTP does.
-final class StubURLProtocol: URLProtocol {
+final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 	private struct Reply {
 		let status: Int
 		let data: Data
+		/// Whether requests wait for `release` before they're answered.
+		var isHeld = false
+		var requestCount = 0
+		var waiting: [StubURLProtocol] = []
 	}
 
 	private static let replies = OSAllocatedUnfairLock<[URL: Reply]>(initialState: [:])
 
-	static func reply(to url: URL, status: Int, data: Data) {
-		replies.withLock { $0[url] = Reply(status: status, data: data) }
+	static func reply(to url: URL, status: Int, data: Data, isHeld: Bool = false) {
+		replies.withLock { $0[url] = Reply(status: status, data: data, isHeld: isHeld) }
+	}
+
+	static func requestCount(to url: URL) -> Int {
+		replies.withLock { $0[url]?.requestCount ?? 0 }
+	}
+
+	static func waitForRequest(to url: URL) async {
+		while requestCount(to: url) == 0, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(10)) }
+	}
+
+	/// Answers the requests held so far, and the next ones at once.
+	static func release(_ url: URL) {
+		let waiting = replies.withLock { replies in
+			defer {
+				replies[url]?.isHeld = false
+				replies[url]?.waiting = []
+			}
+			return replies[url]?.waiting ?? []
+		}
+		waiting.forEach { $0.answer() }
 	}
 
 	override static func canInit(with request: URLRequest) -> Bool { true }
@@ -111,6 +198,17 @@ final class StubURLProtocol: URLProtocol {
 			}
 			return
 		}
+		let isHeld = Self.replies.withLock { replies in
+			replies[url]?.requestCount += 1
+			guard replies[url]?.isHeld == true else { return false }
+			replies[url]?.waiting.append(self)
+			return true
+		}
+		if !isHeld { answer() }
+	}
+
+	private func answer() {
+		guard let client, let url = request.url else { return }
 		guard let reply = Self.replies.withLock({ $0[url] }),
 		      let response = HTTPURLResponse(url: url, statusCode: reply.status, httpVersion: "HTTP/1.1", headerFields: nil)
 		else {

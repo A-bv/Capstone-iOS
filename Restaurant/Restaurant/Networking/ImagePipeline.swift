@@ -26,8 +26,15 @@ actor ImagePipeline: ImageLoading {
 	/// own files are up to 5760 pixels wide: 88 MB each once decoded in full.
 	static let maxPixelSize = 2000
 
+	/// A photo on its way, and how many callers wait for it.
+	private struct Download {
+		let task: Task<UIImage, any Error>
+		var waiting = 0
+	}
+
 	private let session: URLSession
 	private let memory = NSCache<NSURL, UIImage>()
+	private var downloads: [URL: Download] = [:]
 
 	init(configuration: URLSessionConfiguration = ImagePipeline.standardConfiguration()) {
 		session = URLSession(configuration: configuration)
@@ -46,6 +53,30 @@ actor ImagePipeline: ImageLoading {
 		if let cached = memory.object(forKey: url as NSURL) {
 			return cached
 		}
+		// Callers asking for the same photo at once share one download.
+		var download = downloads[url] ?? Download(task: Task { try await self.download(url) })
+		download.waiting += 1
+		downloads[url] = download
+		let task = download.task
+		let result = await withTaskCancellationHandler {
+			await task.result
+		} onCancel: {
+			Task { await self.stopWaiting(for: task, from: url) }
+		}
+		if downloads[url]?.task == task { downloads[url] = nil }
+		try Task.checkCancellation()
+		return try result.get()
+	}
+
+	/// Cancels the download only once nobody waits for it any more.
+	private func stopWaiting(for task: Task<UIImage, any Error>, from url: URL) {
+		guard var download = downloads[url], download.task == task else { return }
+		download.waiting -= 1
+		downloads[url] = download.waiting > 0 ? download : nil
+		if download.waiting == 0 { task.cancel() }
+	}
+
+	private func download(_ url: URL) async throws -> UIImage {
 		let data = try await data(for: url)
 		guard let image = Self.downsampled(data, maxPixelSize: Self.maxPixelSize) else {
 			throw Failure.undecodable
