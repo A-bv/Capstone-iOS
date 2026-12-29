@@ -465,12 +465,12 @@
         }
       }
     },
-    "Cancel this order?" : {
+    "Cancel this order? The kitchen hasn't started yet. You won't be charged." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Annuler cette commande ?"
+            "value" : "Annuler cette commande ? La cuisine n’a pas encore commencé. Vous ne serez pas débité."
           }
         }
       }
@@ -1035,16 +1035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un e-mail comme jane@example.com."
-          }
-        }
-      }
-    },
-    "Enter your email instead." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saisissez plutôt votre e-mail."
           }
         }
       }
@@ -1743,12 +1733,12 @@
         }
       }
     },
-    "No longer on the menu" : {
+    "No longer on the menu, so not added to your order: %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus à la carte"
+            "value" : "Plus à la carte, donc pas ajouté à votre commande : %@"
           }
         }
       }
@@ -1809,16 +1799,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun, sans pourboire"
-          }
-        }
-      }
-    },
-    "Not added to your order: %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas ajouté à votre commande : %@"
           }
         }
       }
@@ -2231,16 +2211,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement en cours"
-          }
-        }
-      }
-    },
-    "Payment failed" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échec du paiement"
           }
         }
       }
@@ -2736,12 +2706,12 @@
         }
       }
     },
-    "Sign in with Apple didn't work" : {
+    "Sign in with Apple didn't work. Enter your email instead." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La connexion avec Apple n’a pas abouti"
+            "value" : "La connexion avec Apple n’a pas abouti. Saisissez plutôt votre e-mail."
           }
         }
       }
@@ -3030,16 +3000,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cuisine a reçu votre commande."
-          }
-        }
-      }
-    },
-    "The kitchen hasn't started yet. You won't be charged." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La cuisine n’a pas encore commencé. Vous ne serez pas débité."
           }
         }
       }

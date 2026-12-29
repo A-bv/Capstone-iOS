@@ -56,8 +56,9 @@ struct HelpSheet: View {
 			}
 			.tint(Color.brandText)
 			// Its button in ink, not in iOS's destructive red, too pale to read, nor
-			// in the page's tint.
-			.confirmationDialog("Cancel this order?", isPresented: $isConfirmingCancel, titleVisibility: .visible) {
+			// in the page's tint. All in the title: over the dark card behind, iOS's
+			// gray for a message is too pale too.
+			.confirmationDialog("Cancel this order? The kitchen hasn't started yet. You won't be charged.", isPresented: $isConfirmingCancel, titleVisibility: .visible) {
 				Button("Cancel order") {
 					guard tracker.canCancel(order.id) else {
 						// The sheet stays, and says the same.
@@ -68,8 +69,6 @@ struct HelpSheet: View {
 					dismiss()
 				}
 				Button("Keep order", role: .cancel) {}
-			} message: {
-				Text("The kitchen hasn't started yet. You won't be charged.")
 			}
 			.tint(Color.ink)
 		}

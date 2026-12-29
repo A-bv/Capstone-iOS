@@ -145,7 +145,7 @@ final class RestaurantUITests: XCTestCase {
 		element(app, labelledLike: "Visa").tap()
 		app.buttons["Pay $11.00"].tap()
 
-		let alert = app.alerts["Payment failed"]
+		let alert = app.alerts["The payment didn't go through. Nothing was charged; try again or choose another way to pay."]
 		XCTAssertTrue(alert.waitForExistence(timeout: 5))
 		alert.buttons["OK"].tap()
 

@@ -51,14 +51,13 @@ struct OrdersView: View {
 		.background(GoldenHourBackground())
 		.barTitle(Route.orders.title, isShown: isTitleInBar)
 		.sensoryFeedback(.success, trigger: reorderCount)
+		// All in the title: iOS's gray for a message can be too pale to read.
 		.alert(
-			"No longer on the menu",
+			"No longer on the menu, so not added to your order: \((missing?.dishes ?? []).formatted(.list(type: .and)))",
 			isPresented: Binding(get: { missing != nil }, set: { if !$0 { missing = nil } }),
 			presenting: missing
 		) { missing in
 			Button("OK") { openCart(with: missing.added) }
-		} message: { missing in
-			Text("Not added to your order: \(missing.dishes.formatted(.list(type: .and)))")
 		}
 	}
 

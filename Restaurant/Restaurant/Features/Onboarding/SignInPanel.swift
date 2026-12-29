@@ -46,10 +46,9 @@ struct SignInPanel: View {
 				.voiceOverSection()
 				.hiddenWhilePinned(isButtonPinned)
 		}
-		.alert("Sign in with Apple didn't work", isPresented: $appleFailed) {
+		// All in the title: iOS's gray for a message can be too pale to read.
+		.alert("Sign in with Apple didn't work. Enter your email instead.", isPresented: $appleFailed) {
 			Button("OK", role: .cancel) {}
-		} message: {
-			Text("Enter your email instead.")
 		}
 	}
 
