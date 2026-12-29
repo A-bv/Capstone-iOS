@@ -114,9 +114,9 @@ struct MenuView: View {
 			} action: { newValue in
 				topInset = newValue[0]
 				viewportHeight = newValue[1]
-				// The space between the bars as it is with the tab bar
-				// showing. A pushed screen hides the tab bar; following
-				// that would resize the photo and shift the menu on return.
+				// The space between the bars. The bottom one counts for at
+				// least `tabBarInset`, also where the tab bar is shorter,
+				// on an iPhone with a Home button.
 				let screen = newValue[1] + newValue[0] + newValue[2]
 				heroViewport = screen - newValue[0] - max(newValue[2], tabBarInset)
 			}
@@ -197,9 +197,8 @@ struct MenuView: View {
 			.padding(.top, Spacing.xxLarge)
 		} else {
 			ForEach(viewModel.sections) { section in
-				// The scroll target of the course: a row of its own, so the
-				// lazy stack always finds it, with no height, so it can be
-				// placed exactly under the course bar.
+				// The scroll target of the course: a row of its own with no
+				// height, so it can be placed exactly under the course bar.
 				Color.clear
 					.frame(height: 0)
 					.id(Self.anchorID(section.id))
