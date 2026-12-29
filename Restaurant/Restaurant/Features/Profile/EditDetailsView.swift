@@ -61,8 +61,11 @@ struct EditDetailsView: View {
 				withAnimation(.snappy) { addresses.add(address) }
 			}
 		}
+		.tint(Color.brandText)
+		// Its button in ink, not in iOS's destructive red, too pale to read, nor
+		// in the page's tint.
 		.confirmationDialog("Delete your account?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-			Button("Delete account", role: .destructive) {
+			Button("Delete account") {
 				app.deleteAccount()
 				VoiceOver.announce(String(localized: "Your account was deleted"), after: .seconds(1))
 			}
@@ -70,6 +73,7 @@ struct EditDetailsView: View {
 		} message: {
 			Text("Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone.")
 		}
+		.tint(Color.ink)
 	}
 
 	private var saveButton: some View {

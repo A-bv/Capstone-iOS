@@ -54,8 +54,11 @@ struct HelpSheet: View {
 					Button("Done") { dismiss() }
 				}
 			}
+			.tint(Color.brandText)
+			// Its button in ink, not in iOS's destructive red, too pale to read, nor
+			// in the page's tint.
 			.confirmationDialog("Cancel this order?", isPresented: $isConfirmingCancel, titleVisibility: .visible) {
-				Button("Cancel order", role: .destructive) {
+				Button("Cancel order") {
 					guard tracker.canCancel(order.id) else {
 						// The sheet stays, and says the same.
 						VoiceOver.announce(String(localized: "The kitchen has started on your order, so it can no longer be cancelled."))
@@ -68,6 +71,7 @@ struct HelpSheet: View {
 			} message: {
 				Text("The kitchen hasn't started yet. You won't be charged.")
 			}
+			.tint(Color.ink)
 		}
 		.presentationDetents([.medium, .large])
 		// No rush to decide: the kitchen waits while the sheet is open.

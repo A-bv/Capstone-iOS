@@ -54,14 +54,18 @@ struct ProfileView: View {
 		.sheet(isPresented: $isSigningIn) {
 			SignInSheet()
 		}
+		.tint(Color.brandText)
+		// Its button in ink, not in iOS's destructive red, too pale to read, nor
+		// in the page's tint.
 		.confirmationDialog(accounts.isSignedIn ? "Log out?" : "Leave guest mode?", isPresented: $isConfirmingLogOut, titleVisibility: .visible) {
-			Button(accounts.isSignedIn ? "Log out" : "Leave", role: .destructive) { app.logOut() }
+			Button(accounts.isSignedIn ? "Log out" : "Leave") { app.logOut() }
 			Button("Stay", role: .cancel) {}
 		} message: {
 			Text(accounts.isSignedIn
 				? "Your account, addresses, orders and ratings are removed from this iPhone. This can't be undone."
 				: "Your order in progress is cleared.")
 		}
+		.tint(Color.ink)
 	}
 
 	// MARK: - Guest

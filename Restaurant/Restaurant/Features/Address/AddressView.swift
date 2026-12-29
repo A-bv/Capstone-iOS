@@ -130,16 +130,18 @@ struct AddressRow: View {
 					.frame(maxHeight: .infinity)
 			}
 		}
+		// No destructive role here or below: iOS's red is too pale to read.
 		.contextMenu {
-			Button("Delete", systemImage: "trash", role: .destructive, action: onDelete)
+			Button("Delete", systemImage: "trash", action: onDelete)
 		}
 		// That button deletes in one tap, where a long press shows a menu first.
 		.confirmationDialog("Delete this address?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-			Button("Delete", role: .destructive, action: onDelete)
+			Button("Delete", action: onDelete)
 			Button("Cancel", role: .cancel) {}
 		} message: {
 			Text(verbatim: address.summary)
 		}
+		.tint(Color.ink)
 	}
 }
 
