@@ -44,8 +44,9 @@ struct MenuView: View {
 						.padding(.horizontal, Spacing.large)
 						.padding(.top, -28)
 
+					// The end of the menu is far at the largest text sizes.
 					if dynamicTypeSize.putsBarsInPage, let active = shownOrder {
-						activeOrderPill(active)
+						ActiveOrderPill(order: active)
 							.padding(.top, Spacing.medium)
 					}
 
@@ -131,7 +132,7 @@ struct MenuView: View {
 		.toolbar { toolbar }
 		.bottomBar {
 			if let active = shownOrder {
-				activeOrderPill(active)
+				ActiveOrderPill(order: active)
 					.transition(.move(edge: .bottom).combined(with: .opacity))
 			}
 		}
@@ -169,9 +170,9 @@ struct MenuView: View {
 	@ViewBuilder
 	private var content: some View {
 		if case .failed(let message) = viewModel.state, viewModel.dishes.isEmpty {
-			unavailableMenu(message, systemImage: "wifi.exclamationmark")
+			unavailable(message, systemImage: "wifi.exclamationmark")
 		} else if viewModel.isMenuEmpty {
-			unavailableMenu(Self.emptyMenuMessage, systemImage: "fork.knife")
+			unavailable(Self.emptyMenuMessage, systemImage: "fork.knife")
 		} else if viewModel.dishes.isEmpty {
 			ProgressView {
 				Text("Loading the menu…")
@@ -183,18 +184,9 @@ struct MenuView: View {
 			.voiceOverSection()
 			.padding(.top, 80)
 		} else if viewModel.sections.isEmpty {
-			// The system's own search view, in the app's ink: its grey is too
-			// faint on the warm ground.
-			ContentUnavailableView {
-				Label("No results for “\(viewModel.query)”", systemImage: "magnifyingglass")
-					.foregroundStyle(Color.ink)
-			} description: {
-				Text("Check the spelling or try another dish.")
-					.font(.body17)
-					.foregroundStyle(Color.inkSecondary)
-			}
-			.voiceOverSection()
-			.padding(.top, Spacing.xxLarge)
+			MenuNoResults(query: viewModel.query)
+				.voiceOverSection()
+				.padding(.top, Spacing.xxLarge)
 		} else {
 			ForEach(viewModel.sections) { section in
 				// The scroll target of the course: a row of its own with no
@@ -209,72 +201,27 @@ struct MenuView: View {
 
 	private static var emptyMenuMessage: String { String(localized: "There are no dishes on the menu right now.") }
 
-	/// Why there is no menu to show, with a way to ask for it again.
-	private func unavailableMenu(_ message: String, systemImage: String) -> some View {
-		ContentUnavailableView {
-			Label("Menu unavailable", systemImage: systemImage)
-				.foregroundStyle(Color.ink)
-		} description: {
-			// The system's secondary grey measures 2.5:1 on the warm ground.
-			Text(message)
-				.font(.body17)
-				.foregroundStyle(Color.inkSecondary)
-		} actions: {
-			Button("Try again") {
-				isRetrying = true
-				viewModel.getMenuData()
-			}
-				.buttonStyle(.primary)
+	private func unavailable(_ message: String, systemImage: String) -> some View {
+		MenuUnavailable(message: message, systemImage: systemImage) {
+			isRetrying = true
+			viewModel.getMenuData()
 		}
 		.voiceOverSection()
 		.padding(.top, Spacing.xxxLarge)
 	}
 
 	private func courseSection(_ section: MenuSection) -> some View {
-		VStack(alignment: .leading, spacing: Spacing.large) {
-			HStack(alignment: .firstTextBaseline) {
-				Text(verbatim: section.title)
-					.font(.sectionTitle)
-					.foregroundStyle(Color.ink)
-					.accessibilityAddTraits(.isHeader)
-				Spacer()
-				Text("^[\(section.dishes.count) dish](inflect: true)")
-					.font(.secondary)
-					.foregroundStyle(Color.inkSecondary)
+		MenuCourse(section: section)
+			.voiceOverSection()
+			.padding(.horizontal, Spacing.large)
+			// The first course sits close under the course bar; the next ones
+			// get more air, so each reads as its own part of the menu.
+			.padding(.top, section.id == viewModel.sections.first?.id ? Spacing.large : Spacing.xxLarge)
+			.onGeometryChange(for: CGFloat.self) { proxy in
+				proxy.frame(in: .scrollView).minY
+			} action: { newValue in
+				sectionTops[section.id] = newValue
 			}
-			.padding(.horizontal, Spacing.xSmall)
-
-			dishGrid(section.dishes)
-		}
-		.voiceOverSection()
-		.padding(.horizontal, Spacing.large)
-		// The first course sits close under the course bar; the next ones
-		// get more air, so each reads as its own part of the menu.
-		.padding(.top, section.id == viewModel.sections.first?.id ? Spacing.large : Spacing.xxLarge)
-		.onGeometryChange(for: CGFloat.self) { proxy in
-			proxy.frame(in: .scrollView).minY
-		} action: { newValue in
-			sectionTops[section.id] = newValue
-		}
-	}
-
-	/// Two columns of tiles. A course with an odd count shows its last dish
-	/// wide, so no card sits alone in a row. At accessibility text sizes every
-	/// card is wide, so a dish's name isn't broken in the middle of a word.
-	private func dishGrid(_ dishes: [MenuDish]) -> some View {
-		let pairedCount = dynamicTypeSize.isAccessibilitySize ? 0
-			: dishes.count.isMultiple(of: 2) ? dishes.count : dishes.count - 1
-		return VStack(spacing: Spacing.medium) {
-			LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.medium), GridItem(.flexible())], spacing: Spacing.medium) {
-				ForEach(dishes.prefix(pairedCount)) { dish in
-					DishCard(dish: dish)
-				}
-			}
-			ForEach(dishes.dropFirst(pairedCount)) { dish in
-				DishCard(dish: dish, layout: .wide)
-			}
-		}
-		.animation(reduceMotion ? nil : .snappy, value: dishes)
 	}
 
 	// MARK: - Course bar
@@ -326,23 +273,6 @@ struct MenuView: View {
 	/// up it covers the results.
 	private var shownOrder: PlacedOrder? { isSearching ? nil : tracker.activeOrder }
 
-	/// The order on its way, with the way to follow it. At the largest text
-	/// sizes it's under the search field: the end of the menu is far.
-	private func activeOrderPill(_ active: PlacedOrder) -> some View {
-		OrderPill(
-			caption: Text(verbatim: active.status.title(for: active.fulfillment)),
-			amount: active.readySince?.formatted(.dateTime.hour().minute()) ?? String(localized: "Around \(active.estimatedArrival.formatted(.dateTime.hour().minute()))"),
-			actionWidth: 140
-		) {
-			NavigationLink(value: Route.tracking(active.id)) {
-				Text("Track")
-			}
-			.buttonStyle(.primary)
-			.accessibilityLabel(Text("Track your order"))
-			.accessibilityInputLabels([Text("Track"), Text("Track your order")])
-		}
-	}
-
 	// MARK: - Toolbar
 
 	@ToolbarContentBuilder
@@ -356,56 +286,5 @@ struct MenuView: View {
 				// The app's name adds nothing above "Our menu" for VoiceOver.
 				.accessibilityHidden(true)
 		}
-	}
-}
-
-/// The person's initials in lemon on olive, or a person symbol for a guest.
-struct Avatar: View {
-	let initials: String?
-	var size: CGFloat = 36
-
-	var body: some View {
-		Group {
-			if let initials {
-				Text(verbatim: initials)
-					.font(size > 60 ? .sectionTitle : .secondaryBold)
-					.foregroundStyle(Color.lemon)
-					.lineLimit(1)
-					.minimumScaleFactor(0.3)
-					.padding(.horizontal, Spacing.small)
-			} else {
-				Image(systemName: "person.fill")
-					.font(.system(size: size * 0.45, weight: .semibold))
-					.foregroundStyle(Color.lemon)
-			}
-		}
-		.frame(width: size, height: size)
-		// Olive into the deep olive: on plain olive the lemon initials
-		// measure only 4.5:1.
-		.background(LinearGradient(colors: [.brand, .brandDeep], startPoint: .top, endPoint: .bottom), in: Circle())
-		.accessibilityHidden(true)
-	}
-}
-
-/// The end of the menu: the lemon from the logo and the restaurant's name,
-/// faint, like the last line of a printed menu.
-private struct MenuFooter: View {
-	var body: some View {
-		VStack(spacing: Spacing.medium) {
-			Image("LemonMark")
-				.resizable()
-				.scaledToFit()
-				.frame(width: 64)
-				.opacity(0.55)
-			Text(verbatim: "Little Lemon")
-				.font(.sectionTitle)
-				.foregroundStyle(Color.inkSecondary)
-			Text("Mediterranean · Chicago")
-				.eyebrowStyle()
-				.accessibilityHidden(true)
-		}
-		.padding(.top, Spacing.xxxLarge)
-		.padding(.bottom, Spacing.xxLarge)
-		.accessibilityHidden(true)
 	}
 }
