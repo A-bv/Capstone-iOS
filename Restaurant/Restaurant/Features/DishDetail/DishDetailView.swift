@@ -13,7 +13,6 @@ struct DishDetailView: View {
 	@Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
 	@Environment(\.verticalSizeClass) private var verticalSizeClass
-	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
 	@State private var topInset: CGFloat = 0
 	@State private var viewportHeight: CGFloat = 800
 	@State private var photoMinY: CGFloat = 0
@@ -150,7 +149,7 @@ struct DishDetailView: View {
 		// Blocks apart, their lines close, all on one left edge.
 		VStack(alignment: .leading, spacing: Spacing.large + Spacing.xSmall) {
 			VStack(alignment: .leading, spacing: Spacing.small) {
-				header
+				DishHeader(dish: dish)
 				if let facts {
 					Text(verbatim: facts.tagline)
 						.font(.body17)
@@ -164,18 +163,12 @@ struct DishDetailView: View {
 				}
 
 				if let facts {
-					VStack(alignment: .leading, spacing: Spacing.small) {
-						factsRow(facts)
-						if !facts.allergens.isEmpty {
-							allergens(facts)
-						}
-						ingredients(facts)
-					}
-					// The same gap as between the blocks, now that it shares their section.
-					.padding(.top, Spacing.large + Spacing.xSmall - Spacing.small)
+					DishFactsView(facts: facts)
+						// The same gap as between the blocks, now that it shares their section.
+						.padding(.top, Spacing.large + Spacing.xSmall - Spacing.small)
 
 					if isVoiceOverOn {
-						didYouKnow(facts)
+						DishFactNote(facts: facts)
 							.padding(.top, Spacing.medium)
 					}
 				}
@@ -183,14 +176,14 @@ struct DishDetailView: View {
 			.voiceOverSection()
 
 			if !options.isEmpty {
-				optionsSection
+				DishOptions(options: options, extras: $extras)
 					.voiceOverSection()
 			}
 
 			// Last on screen, below what can be ordered. With VoiceOver it
 			// goes with the dish instead, so it's read after the ingredients.
 			if let facts, !isVoiceOverOn {
-				didYouKnow(facts)
+				DishFactNote(facts: facts)
 			}
 		}
 		.padding(.horizontal, Spacing.xLarge)
@@ -207,196 +200,6 @@ struct DishDetailView: View {
 				.padding(.bottom, -600)
 				.ignoresSafeArea(edges: .horizontal)
 		}
-	}
-
-	private var header: some View {
-		VStack(alignment: .leading, spacing: Spacing.small) {
-			if !dish.category.isEmpty {
-				Text(verbatim: MenuDish.title(forCategory: dish.category))
-					.eyebrowStyle(.brandText)
-			}
-			ViewThatFits(in: .horizontal) {
-				if !dynamicTypeSize.isAccessibilitySize {
-					HStack(alignment: .firstTextBaseline, spacing: Spacing.large) {
-						title
-						Spacer(minLength: 0)
-						price
-					}
-				}
-				VStack(alignment: .leading, spacing: Spacing.xSmall) {
-					title
-					price
-				}
-			}
-		}
-	}
-
-	private var title: some View {
-		LargeTitle(verbatim: dish.title)
-			.foregroundStyle(Color.ink)
-			.accessibilityAddTraits(.isHeader)
-			.screenTitle()
-			// Before the course above it, so the section opens on the dish's name.
-			.accessibilitySortPriority(1)
-	}
-
-	private var price: some View {
-		Text(dish.formattedPrice)
-			.font(.sectionTitle)
-			.monospacedDigit()
-			.foregroundStyle(Color.brandText)
-	}
-
-	/// Calories and diet, as small chips on one line under the name. Where
-	/// they don't fit, they drop their icons, then wrap at large text sizes.
-	private func factsRow(_ facts: DishFacts) -> some View {
-		ViewThatFits(in: .horizontal) {
-			chips(facts, icons: true, in: HStackLayout(spacing: 6))
-			chips(facts, icons: false, in: HStackLayout(spacing: 6))
-			chips(facts, icons: true, in: FlowLayout(spacing: 6))
-		}
-	}
-
-	private func chips(_ facts: DishFacts, icons: Bool, in layout: some Layout) -> some View {
-		AnyLayout(layout) {
-			FactChip(systemImage: icons ? "flame" : nil, text: Text("\(facts.calories) kcal"))
-			ForEach(facts.tags) { tag in
-				FactChip(systemImage: icons ? tag.systemImage : nil, text: Text(verbatim: tag.title))
-			}
-		}
-	}
-
-	/// "Contains gluten and milk.": a line of text under the chips, found
-	/// without taking over the page.
-	private func allergens(_ facts: DishFacts) -> some View {
-		Label {
-			Text("Contains \(facts.allergens.map(\.title).formatted(.list(type: .and))).")
-		} icon: {
-			Image(systemName: "exclamationmark.triangle")
-				.foregroundStyle(Color.terracotta)
-		}
-		.font(.secondary)
-		.foregroundStyle(Color.inkSecondary)
-		.fixedSize(horizontal: false, vertical: true)
-	}
-
-	private func didYouKnow(_ facts: DishFacts) -> some View {
-		VStack(alignment: .leading, spacing: Spacing.small) {
-			caption("Did you know?")
-			Text(verbatim: facts.fact)
-				.font(.secondary)
-				.foregroundStyle(Color.inkSecondary)
-				.fixedSize(horizontal: false, vertical: true)
-		}
-	}
-
-	private func ingredients(_ facts: DishFacts) -> some View {
-		let list = facts.ingredients.formatted(.list(type: .and))
-		return Text("\(Text("Ingredients:").font(.secondaryBold).foregroundStyle(Color.ink)) \(list)")
-			.font(.secondary)
-			.foregroundStyle(Color.inkSecondary)
-			.fixedSize(horizontal: false, vertical: true)
-	}
-
-	private var optionsSection: some View {
-		VStack(alignment: .leading, spacing: Spacing.small) {
-			caption("Sauces and extras")
-			FlowLayout(spacing: Spacing.small) {
-				ForEach(options) { extra in
-					OptionChip(extra: extra, isSelected: extras.contains(extra)) {
-						toggle(extra)
-					}
-				}
-			}
-		}
-		.sensoryFeedback(.selection, trigger: extras)
-	}
-
-	/// A section's caption, on the page's left edge like the course above
-	/// the name.
-	private func caption(_ text: LocalizedStringKey) -> some View {
-		Text(text)
-			.eyebrowStyle()
-			.fixedSize(horizontal: false, vertical: true)
-			.spokenAsWritten(text)
-			.accessibilityAddTraits(.isHeader)
-	}
-
-	private func toggle(_ extra: DishExtra) {
-		if let index = extras.firstIndex(of: extra) {
-			extras.remove(at: index)
-		} else {
-			extras.append(extra)
-		}
-	}
-}
-
-/// "320 kcal", "Vegetarian": a fact about the dish in a small capsule.
-private struct FactChip: View {
-	let systemImage: String?
-	let text: Text
-
-	var body: some View {
-		HStack(spacing: 6) {
-			if let systemImage {
-				Image(systemName: systemImage)
-			}
-			text
-		}
-		.foregroundStyle(Color.brandText)
-		.font(.secondaryBold)
-		.lineLimit(1)
-		.minimumScaleFactor(0.7)
-		.padding(.horizontal, 10)
-		.padding(.vertical, 6)
-		.background(Color.brand.opacity(0.1), in: Capsule())
-		.accessibilityElement(children: .combine)
-	}
-}
-
-/// A sauce or extra, ticked on the dish's page: "Tzatziki +$1.00".
-private struct OptionChip: View {
-	let extra: DishExtra
-	let isSelected: Bool
-	let action: () -> Void
-
-	@Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-	var body: some View {
-		// A capsule, except around the two lines of the largest text.
-		let shape = RoundedRectangle(cornerRadius: dynamicTypeSize.isAccessibilitySize ? CornerRadius.tile : 100, style: .continuous)
-		Button(action: action) {
-			HStack(spacing: 6) {
-				Image(systemName: isSelected ? "checkmark" : "plus")
-					.font(.system(size: 12, weight: .bold))
-				AdaptiveRow(spacing: 6) { _ in
-					Text(verbatim: extra.name)
-					if extra.price > 0 {
-						Text(verbatim: "+" + Money.format(extra.price))
-							.monospacedDigit()
-							.opacity(isSelected ? 1 : 0.8)
-							.fixedSize()
-					}
-				}
-			}
-			.font(.secondaryBold)
-			.multilineTextAlignment(.leading)
-			.foregroundStyle(isSelected ? Color.white : Color.ink)
-			.padding(.horizontal, Spacing.medium)
-			.padding(.vertical, 6)
-			.frame(minHeight: 36)
-			.background(isSelected ? Color.brand : Color.surface, in: shape)
-			.overlay(shape.strokeBorder(isSelected ? Color.clear : Color.hairline, lineWidth: 1))
-			// Taller to the touch than to the eye, up to the next row's.
-			.padding(.vertical, 4)
-			.contentShape(Rectangle())
-		}
-		.buttonStyle(.plain)
-		.padding(.vertical, -4)
-		.animation(.snappy, value: isSelected)
-		.accessibilityLabel(Text(verbatim: extra.name))
-		.accessibilityValue(extra.price > 0 ? Text(verbatim: "+" + Money.format(extra.price)) : Text("Free"))
-		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 }
 
