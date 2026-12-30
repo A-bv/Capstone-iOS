@@ -73,7 +73,7 @@
   <rect class="h-c2" x="203" y="221" width="4" height="70" rx="2"/>
   <text class="nm" x="219" y="240">App</text>
   <rect class="go" x="463" y="226" width="54" height="18" rx="9"/><text class="go-t" x="490" y="238.8" text-anchor="middle" textLength="36">START</text>
-  <text class="ds" x="219" y="260">Creates the Router, the Stores and the Services.</text>
+  <text class="ds" x="219" y="260">Handles the app's launch.</text>
   <rect class="pill p-kb" x="219" y="269.5" width="50.5" height="16" rx="8"/><text class="k kb" x="226" y="281" textLength="36.5">FILES</text><text class="tn" x="277.5" y="281">App/Name.swift</text>
   <rect class="card" x="203" y="378" width="324" height="96" rx="10" filter="url(#sh)"/>
   <rect class="h-c1" x="203" y="381" width="4" height="90" rx="2"/>
