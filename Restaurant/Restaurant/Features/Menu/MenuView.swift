@@ -32,94 +32,14 @@ struct MenuView: View {
 	var body: some View {
 		ScrollViewReader { proxy in
 			ScrollView {
-				// A plain stack, not a lazy one: the menu is short, and with
-				// every row laid out a tapped course scrolls to its exact
-				// place. A lazy stack only estimates where rows are.
-				VStack(alignment: .leading, spacing: 0) {
-					MenuHero(topInset: topInset, height: heroHeight, isUnderBar: $isHeroUnderBar)
-						.voiceOverSection()
-
-					MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
-						.voiceOverSection()
-						.padding(.horizontal, Spacing.large)
-						.padding(.top, -28)
-
-					// The end of the menu is far at the largest text sizes.
-					if dynamicTypeSize.putsBarsInPage, let active = shownOrder {
-						ActiveOrderPill(order: active)
-							.padding(.top, Spacing.medium)
-					}
-
-					if showsCourseBar {
-						// Where the bar sits in the flow. Once that passes
-						// the top, the bar is moved down by as much, so it
-						// stays under the navigation bar.
-						Color.clear
-							.frame(height: 0)
-							.onGeometryChange(for: CGFloat.self) { proxy in
-								proxy.frame(in: .scrollView).minY
-							} action: { newValue in
-								courseBarTop = newValue
-							}
-						courseBar(proxy)
-							.offset(y: max(0, -courseBarTop))
-							.zIndex(1)
-					}
-
-					content
-
-					// Marks the end of the menu, so the last course counts as
-					// current once the menu is scrolled to the bottom.
-					Color.clear
-						.frame(height: 1)
-						.onGeometryChange(for: CGFloat.self) { proxy in
-							proxy.frame(in: .scrollView).maxY
-						} action: { newValue in
-							contentBottom = newValue
-						}
-
-					// The space that lets the last course reach the top,
-					// signed with the restaurant's lemon rather than left bare.
-					MenuFooter()
-						.frame(maxWidth: .infinity, minHeight: endPadding, alignment: .top)
-				}
+				page(proxy)
 			}
 			.scrollDismissesKeyboard(.immediately)
-			// "Try again" goes away once tapped, and the answer comes later.
-			.onChange(of: viewModel.state) { _, state in
-				switch state {
-				case .loading where isRetrying:
-					VoiceOver.announce(String(localized: "Loading the menu…"))
-				case .loaded where isRetrying:
-					isRetrying = false
-					VoiceOver.announce(viewModel.isMenuEmpty ? Self.emptyMenuMessage : String(localized: "Menu loaded"))
-				case .failed(let message) where viewModel.dishes.isEmpty:
-					isRetrying = false
-					VoiceOver.announce(message)
-				default: break
-				}
-			}
-			// The results change below the field, away from VoiceOver: said
-			// once typing pauses, and not when the screen comes back.
-			.task(id: viewModel.query) {
-				guard isSearching, !viewModel.query.isEmpty else { return }
-				try? await Task.sleep(for: .seconds(1))
-				guard !Task.isCancelled, !viewModel.dishes.isEmpty else { return }
-				let count = viewModel.filteredDishes.count
-				VoiceOver.announce(count == 0
-					? String(localized: "No results")
-					: String(AttributedString(localized: "^[\(count) result](inflect: true)").characters))
-			}
+			.modifier(MenuAnnouncements(viewModel: viewModel, isSearching: isSearching, isRetrying: $isRetrying))
 			.onGeometryChange(for: [CGFloat].self) { proxy in
 				[proxy.safeAreaInsets.top, proxy.size.height, proxy.safeAreaInsets.bottom]
 			} action: { newValue in
-				topInset = newValue[0]
-				viewportHeight = newValue[1]
-				// The space between the bars. The bottom one counts for at
-				// least `tabBarInset`, also where the tab bar is shorter,
-				// on an iPhone with a Home button.
-				let screen = newValue[1] + newValue[0] + newValue[2]
-				heroViewport = screen - newValue[0] - max(newValue[2], tabBarInset)
+				measure(newValue)
 			}
 			.tabBarFade()
 		}
@@ -140,6 +60,65 @@ struct MenuView: View {
 		.animation(reduceMotion ? nil : .snappy, value: isSearching)
 		.onAppear { viewModel.getMenuData() }
 		.onDisappear { viewModel.cancelLoading() }
+	}
+
+	// MARK: - Page
+
+	private func page(_ proxy: ScrollViewProxy) -> some View {
+		// A plain stack, not a lazy one: the menu is short, and with
+		// every row laid out a tapped course scrolls to its exact
+		// place. A lazy stack only estimates where rows are.
+		VStack(alignment: .leading, spacing: 0) {
+			MenuHero(topInset: topInset, height: heroHeight, isUnderBar: $isHeroUnderBar)
+				.voiceOverSection()
+
+			MenuSearchField(text: $viewModel.searchText, isFocused: $isSearching)
+				.voiceOverSection()
+				.padding(.horizontal, Spacing.large)
+				.padding(.top, -28)
+
+			// The end of the menu is far at the largest text sizes.
+			if dynamicTypeSize.putsBarsInPage, let active = shownOrder {
+				ActiveOrderPill(order: active)
+					.padding(.top, Spacing.medium)
+			}
+
+			pinnedCourseBar(proxy)
+
+			content
+
+			endMarker
+
+			// The space that lets the last course reach the top,
+			// signed with the restaurant's lemon rather than left bare.
+			MenuFooter()
+				.frame(maxWidth: .infinity, minHeight: endPadding, alignment: .top)
+		}
+	}
+
+	/// Marks the end of the menu, so the last course counts as
+	/// current once the menu is scrolled to the bottom.
+	private var endMarker: some View {
+		Color.clear
+			.frame(height: 1)
+			.onGeometryChange(for: CGFloat.self) { proxy in
+				proxy.frame(in: .scrollView).maxY
+			} action: { newValue in
+				contentBottom = newValue
+			}
+	}
+
+	// MARK: - Measurements
+
+	/// Takes the top inset, the height and the bottom inset of the scroll view.
+	private func measure(_ newValue: [CGFloat]) {
+		topInset = newValue[0]
+		viewportHeight = newValue[1]
+		// The space between the bars. The bottom one counts for at
+		// least `tabBarInset`, also where the tab bar is shorter,
+		// on an iPhone with a Home button.
+		let screen = newValue[1] + newValue[0] + newValue[2]
+		heroViewport = screen - newValue[0] - max(newValue[2], tabBarInset)
 	}
 
 	/// The photo takes what the screen has left once the search field, the
@@ -199,7 +178,7 @@ struct MenuView: View {
 		}
 	}
 
-	private static var emptyMenuMessage: String { String(localized: "There are no dishes on the menu right now.") }
+	static var emptyMenuMessage: String { String(localized: "There are no dishes on the menu right now.") }
 
 	private func unavailable(_ message: String, systemImage: String) -> some View {
 		MenuUnavailable(message: message, systemImage: systemImage) {
@@ -241,6 +220,25 @@ struct MenuView: View {
 		let threshold = courseBarHeight + Spacing.large + 1
 		let passed = viewModel.sections.filter { (sectionTops[$0.id] ?? .infinity) <= threshold }
 		return passed.last?.id ?? viewModel.sections.first?.id ?? ""
+	}
+
+	@ViewBuilder
+	private func pinnedCourseBar(_ proxy: ScrollViewProxy) -> some View {
+		if showsCourseBar {
+			// Where the bar sits in the flow. Once that passes
+			// the top, the bar is moved down by as much, so it
+			// stays under the navigation bar.
+			Color.clear
+				.frame(height: 0)
+				.onGeometryChange(for: CGFloat.self) { proxy in
+					proxy.frame(in: .scrollView).minY
+				} action: { newValue in
+					courseBarTop = newValue
+				}
+			courseBar(proxy)
+				.offset(y: max(0, -courseBarTop))
+				.zIndex(1)
+		}
 	}
 
 	private func courseBar(_ proxy: ScrollViewProxy) -> some View {
