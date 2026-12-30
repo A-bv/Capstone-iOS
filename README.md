@@ -139,7 +139,7 @@ An object receives what it needs, instead of creating it.
 
 ## Build & run
 
-Requires Xcode 26.
+Requires Xcode 26 or later.
 
 ```sh
 git clone https://github.com/A-bv/Capstone-iOS.git
@@ -153,6 +153,8 @@ Press **⌘R** to run the **Restaurant** scheme and **⌘U** to run the tests, o
 xcodebuild test -project Restaurant/Restaurant.xcodeproj -scheme Restaurant \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -parallel-testing-enabled NO
 ```
+
+Replace `iPhone 17 Pro` with any iPhone simulator listed by `xcrun simctl list devices available`.
 
 ## Author
 
