@@ -30,39 +30,8 @@ struct DishAddBar: View {
 			: AnyLayout(HStackLayout(spacing: Spacing.small))
 
 		layout {
-			QuantityStepper(
-				name: dish.title,
-				quantity: quantity,
-				unitPrice: unitPrice,
-				minimum: 1,
-				look: .onPill
-			) { quantity = $0 }
-			.padding(2)
-			// The stepper and the button are a section each, so VoiceOver's
-			// Containers rotor stops on both: it skips a section in another.
-			.floatingBar()
-
-			Button {
-				order.add(dish, quantity: quantity, extras: extras)
-				router.closeConfirmation()
-				addedCount += 1
-				VoiceOver.announce(String(localized: "Added to your order: \(dish.title)"), after: .seconds(1))
-				onAdded()
-			} label: {
-				// Short, so it stays on one line in every language: the
-				// stepper already says how many. At the largest text sizes
-				// it may take a second line rather than cut the price.
-				Text("Add · \(Money.format(total))")
-					.lineLimit(2)
-					.minimumScaleFactor(0.85)
-					.multilineTextAlignment(.center)
-					.contentTransition(.numericText())
-			}
-			.buttonStyle(.primary)
-			.accessibilityLabel(Text("Add, \(Money.format(total)), to your order"))
-			// Voice Control takes the word on the button, without the price.
-			.accessibilityInputLabels([Text("Add"), Text("Add, \(Money.format(total)), to your order")])
-			.floatingBar()
+			stepper
+			addButton
 		}
 		.padding(Spacing.small)
 		.glass(.pill, in: isStacked
@@ -73,5 +42,43 @@ struct DishAddBar: View {
 		.padding(.bottom, Spacing.small)
 		.animation(.snappy, value: total)
 		.sensoryFeedback(.success, trigger: addedCount)
+	}
+
+	private var stepper: some View {
+		QuantityStepper(
+			name: dish.title,
+			quantity: quantity,
+			unitPrice: unitPrice,
+			minimum: 1,
+			look: .onPill
+		) { quantity = $0 }
+		.padding(2)
+		// The stepper and the button are a section each, so VoiceOver's
+		// Containers rotor stops on both: it skips a section in another.
+		.floatingBar()
+	}
+
+	private var addButton: some View {
+		Button {
+			order.add(dish, quantity: quantity, extras: extras)
+			router.closeConfirmation()
+			addedCount += 1
+			VoiceOver.announce(String(localized: "Added to your order: \(dish.title)"), after: .seconds(1))
+			onAdded()
+		} label: {
+			// Short, so it stays on one line in every language: the
+			// stepper already says how many. At the largest text sizes
+			// it may take a second line rather than cut the price.
+			Text("Add · \(Money.format(total))")
+				.lineLimit(2)
+				.minimumScaleFactor(0.85)
+				.multilineTextAlignment(.center)
+				.contentTransition(.numericText())
+		}
+		.buttonStyle(.primary)
+		.accessibilityLabel(Text("Add, \(Money.format(total)), to your order"))
+		// Voice Control takes the word on the button, without the price.
+		.accessibilityInputLabels([Text("Add"), Text("Add, \(Money.format(total)), to your order")])
+		.floatingBar()
 	}
 }

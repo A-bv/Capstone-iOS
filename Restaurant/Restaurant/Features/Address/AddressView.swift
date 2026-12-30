@@ -14,33 +14,8 @@ struct AddressView: View {
 			VStack(alignment: .leading, spacing: Spacing.xLarge) {
 				ScreenHeader(title: Route.address.title, isScrolledAway: $isTitleInBar)
 
-				GroupCard {
-					Button { isAddingAddress = true } label: {
-						RowLabel(title: "Add an address", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
-					}
-					.buttonStyle(.plain)
-				}
-				.voiceOverSection()
-
-				if !book.addresses.isEmpty {
-					VStack(alignment: .leading, spacing: Spacing.medium) {
-						SectionCaption("Saved addresses")
-						GroupCard {
-							ForEach(Array(book.addresses.enumerated()), id: \.element.id) { index, address in
-								if index > 0 { RowDivider() }
-								AddressRow(address: address, isSelected: address.id == currentSelection) {
-									selection = address.id
-								} onDelete: {
-									withAnimation(.snappy) { book.remove(address.id) }
-									// Otherwise a deleted address would stay the chosen one.
-									if selection == address.id { selection = nil }
-									VoiceOver.announce(String(localized: "Address deleted: \(address.summary)"), after: .seconds(1))
-								}
-							}
-						}
-					}
-					.voiceOverSection()
-				}
+				addButton
+				savedAddresses
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.xxLarge)
@@ -57,6 +32,43 @@ struct AddressView: View {
 			}
 		}
 		.sensoryFeedback(.selection, trigger: selection)
+	}
+
+	private var addButton: some View {
+		GroupCard {
+			Button { isAddingAddress = true } label: {
+				RowLabel(title: "Add an address", systemImage: "plus", tint: .brand.opacity(0.12), symbolColor: .brandText, showsChevron: false)
+			}
+			.buttonStyle(.plain)
+		}
+		.voiceOverSection()
+	}
+
+	@ViewBuilder
+	private var savedAddresses: some View {
+		if !book.addresses.isEmpty {
+			VStack(alignment: .leading, spacing: Spacing.medium) {
+				SectionCaption("Saved addresses")
+				GroupCard {
+					ForEach(Array(book.addresses.enumerated()), id: \.element.id) { index, address in
+						if index > 0 { RowDivider() }
+						AddressRow(address: address, isSelected: address.id == currentSelection) {
+							selection = address.id
+						} onDelete: {
+							delete(address)
+						}
+					}
+				}
+			}
+			.voiceOverSection()
+		}
+	}
+
+	private func delete(_ address: DeliveryAddress) {
+		withAnimation(.snappy) { book.remove(address.id) }
+		// Otherwise a deleted address would stay the chosen one.
+		if selection == address.id { selection = nil }
+		VoiceOver.announce(String(localized: "Address deleted: \(address.summary)"), after: .seconds(1))
 	}
 
 	private var deliverBar: some View {

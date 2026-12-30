@@ -55,28 +55,36 @@ struct MainStack: View {
 		.background {
 			if isVoiceOverOn { VoiceOverTabBar(router: router, order: order) }
 		}
-		// A screen that opens says its title. So does the page of a tab just
-		// opened, once it shows; a page gone back to is only announced, so
-		// VoiceOver keeps its place in it.
 		.onChange(of: Place(tab: router.tab, path: router.path)) { old, new in
-			if new.tab != old.tab {
-				Task {
-					try? await Task.sleep(for: .milliseconds(700))
-					router.goToTitle()
-				}
-			} else if new.path.count < old.path.count {
-				VoiceOver.announce(String(localized: "You are on the page \(router.pageTitle)."), after: .seconds(1))
-			}
+			sayTitle(from: old, to: new)
 		}
-		// The steps move on by themselves, whatever screen VoiceOver is on.
 		.onChange(of: tracker.orders) { old, new in
-			for order in new {
-				guard let before = old.first(where: { $0.id == order.id }), let news = order.news(since: before) else { continue }
-				VoiceOver.announce(news, waitsForSpeech: true)
-			}
+			sayNews(from: old, to: new)
 		}
 		.fullScreenCover(item: $router.presentedDish) { dish in
 			NavigationStack { DishDetailView(dish: dish) }
+		}
+	}
+
+	/// A screen that opens says its title. So does the page of a tab just
+	/// opened, once it shows; a page gone back to is only announced, so
+	/// VoiceOver keeps its place in it.
+	private func sayTitle(from old: Place, to new: Place) {
+		if new.tab != old.tab {
+			Task {
+				try? await Task.sleep(for: .milliseconds(700))
+				router.goToTitle()
+			}
+		} else if new.path.count < old.path.count {
+			VoiceOver.announce(String(localized: "You are on the page \(router.pageTitle)."), after: .seconds(1))
+		}
+	}
+
+	/// The steps move on by themselves, whatever screen VoiceOver is on.
+	private func sayNews(from old: [PlacedOrder], to new: [PlacedOrder]) {
+		for order in new {
+			guard let before = old.first(where: { $0.id == order.id }), let news = order.news(since: before) else { continue }
+			VoiceOver.announce(news, waitsForSpeech: true)
 		}
 	}
 

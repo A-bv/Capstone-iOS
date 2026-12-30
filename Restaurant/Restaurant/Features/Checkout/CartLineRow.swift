@@ -20,31 +20,8 @@ struct CartLineRow: View {
 				? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.small))
 				: AnyLayout(HStackLayout(spacing: Spacing.medium))
 			layout {
-				HStack(spacing: Spacing.medium) {
-					DishPhoto(url: line.dish.imageURL)
-						.frame(width: 56, height: 56)
-						.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
-						.accessibilityHidden(true)
-					VStack(alignment: .leading, spacing: 2) {
-						Text(verbatim: line.dish.title)
-							.font(.dishName)
-							.foregroundStyle(Color.ink)
-							.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-							.minimumScaleFactor(0.8)
-						Text(Money.format(line.lineTotal))
-							.font(.secondaryBold)
-							.monospacedDigit()
-							.foregroundStyle(Color.inkSecondary)
-							.contentTransition(.numericText())
-					}
-					.frame(maxWidth: .infinity, alignment: .leading)
-				}
-				QuantityStepper(
-					name: line.dish.title,
-					quantity: line.quantity,
-					unitPrice: line.unitPrice,
-					look: .inline
-				) { order.setQuantity($0, of: line.id) }
+				dish
+				stepper
 			}
 			.padding(Spacing.small)
 			// One element for the whole row with VoiceOver: the name and price
@@ -53,23 +30,59 @@ struct CartLineRow: View {
 				AdjustableControl.quantity(of: line.dish.title, line.quantity, unitPrice: line.unitPrice, minimum: 0) { order.setQuantity($0, of: line.id) }
 			}
 
-			if !options.isEmpty {
-				VStack(spacing: 0) {
-					ForEach(options) { extra in
-						Rectangle()
-							.fill(Color.hairline)
-							.frame(height: 1)
-							.padding(.horizontal, Spacing.medium)
-							.accessibilityHidden(true)
-						ExtraOptionRow(extra: extra, isOn: line.extras.contains { $0.id == extra.id }) {
-							withAnimation(.snappy) { order.toggleExtra(extra, in: line.id) }
-						}
+			extraRows
+		}
+		.sensoryFeedback(.selection, trigger: line.quantity)
+		.sensoryFeedback(.selection, trigger: line.extras)
+	}
+
+	private var dish: some View {
+		HStack(spacing: Spacing.medium) {
+			DishPhoto(url: line.dish.imageURL)
+				.frame(width: 56, height: 56)
+				.clipShape(RoundedRectangle(cornerRadius: CornerRadius.thumbnail, style: .continuous))
+				.accessibilityHidden(true)
+			VStack(alignment: .leading, spacing: 2) {
+				Text(verbatim: line.dish.title)
+					.font(.dishName)
+					.foregroundStyle(Color.ink)
+					.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+					.minimumScaleFactor(0.8)
+				Text(Money.format(line.lineTotal))
+					.font(.secondaryBold)
+					.monospacedDigit()
+					.foregroundStyle(Color.inkSecondary)
+					.contentTransition(.numericText())
+			}
+			.frame(maxWidth: .infinity, alignment: .leading)
+		}
+	}
+
+	private var stepper: some View {
+		QuantityStepper(
+			name: line.dish.title,
+			quantity: line.quantity,
+			unitPrice: line.unitPrice,
+			look: .inline
+		) { order.setQuantity($0, of: line.id) }
+	}
+
+	@ViewBuilder
+	private var extraRows: some View {
+		if !options.isEmpty {
+			VStack(spacing: 0) {
+				ForEach(options) { extra in
+					Rectangle()
+						.fill(Color.hairline)
+						.frame(height: 1)
+						.padding(.horizontal, Spacing.medium)
+						.accessibilityHidden(true)
+					ExtraOptionRow(extra: extra, isOn: line.extras.contains { $0.id == extra.id }) {
+						withAnimation(.snappy) { order.toggleExtra(extra, in: line.id) }
 					}
 				}
 			}
 		}
-		.sensoryFeedback(.selection, trigger: line.quantity)
-		.sensoryFeedback(.selection, trigger: line.extras)
 	}
 }
 

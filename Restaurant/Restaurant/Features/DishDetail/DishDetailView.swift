@@ -38,17 +38,7 @@ struct DishDetailView: View {
 			.endingWithBar { addBar }
 		}
 		.background(Color.groundTop)
-		// Shades the top of the screen while the photo is under the bar, so
-		// the status bar and back button stay readable on a light photo.
-		.overlay(alignment: .top) {
-			LinearGradient(colors: [.black.opacity(0.42), .clear], startPoint: .top, endPoint: .bottom)
-				.frame(height: topInset + 48)
-				.ignoresSafeArea(edges: [.top, .horizontal])
-				.opacity(isPhotoUnderBar ? 1 : 0)
-				.animation(.easeOut(duration: 0.2), value: isPhotoUnderBar)
-				.allowsHitTesting(false)
-				.accessibilityHidden(true)
-		}
+		.overlay(alignment: .top) { statusBarShade }
 		.onGeometryChange(for: CGSize.self) { proxy in
 			CGSize(width: proxy.safeAreaInsets.top, height: proxy.size.height)
 		} action: { newValue in
@@ -64,21 +54,35 @@ struct DishDetailView: View {
 		.modifier(TopEdgeEffect(isHidden: isPhotoUnderBar))
 		.toolbar {
 			BareToolbarItem(placement: .topBarLeading) { closeButton }
-			// Left out, not faded out, while the photo shows: invisible text
-			// still counts for VoiceOver and the contrast audit.
-			ToolbarItem(placement: .principal) {
-				ZStack {
-					if !isPhotoUnderBar {
-						Text(verbatim: dish.title)
-							.font(.body17Bold)
-							.foregroundStyle(Color.ink)
-							.transition(.opacity)
-					}
-				}
-				.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
-			}
+			ToolbarItem(placement: .principal) { titleInBar }
 		}
 		.bottomBar(ground: .groundTop, spacing: 0) { addBar }
+	}
+
+	/// Shades the top of the screen while the photo is under the bar, so
+	/// the status bar and back button stay readable on a light photo.
+	private var statusBarShade: some View {
+		LinearGradient(colors: [.black.opacity(0.42), .clear], startPoint: .top, endPoint: .bottom)
+			.frame(height: topInset + 48)
+			.ignoresSafeArea(edges: [.top, .horizontal])
+			.opacity(isPhotoUnderBar ? 1 : 0)
+			.animation(.easeOut(duration: 0.2), value: isPhotoUnderBar)
+			.allowsHitTesting(false)
+			.accessibilityHidden(true)
+	}
+
+	/// Left out, not faded out, while the photo shows: invisible text
+	/// still counts for VoiceOver and the contrast audit.
+	private var titleInBar: some View {
+		ZStack {
+			if !isPhotoUnderBar {
+				Text(verbatim: dish.title)
+					.font(.body17Bold)
+					.foregroundStyle(Color.ink)
+					.transition(.opacity)
+			}
+		}
+		.animation(.easeOut(duration: 0.15), value: isPhotoUnderBar)
 	}
 
 	private var addBar: some View {

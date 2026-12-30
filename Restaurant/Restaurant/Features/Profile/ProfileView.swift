@@ -27,22 +27,9 @@ struct ProfileView: View {
 						.voiceOverSection()
 				}
 
-				VStack(alignment: .leading, spacing: Spacing.medium) {
-					SectionCaption("The restaurant")
-					GroupCard {
-						NavigationLink(value: Route.about) {
-							RowLabel(title: "About Little Lemon", subtitle: "Hours, address and contact", systemImage: "fork.knife", tint: .brandDeep)
-						}
-					}
-					.buttonStyle(.plain)
-				}
-				.voiceOverSection()
+				restaurantSection
 
-				Button(accounts.isSignedIn ? "Log out" : "Leave guest mode", role: .destructive) {
-					isConfirmingLogOut = true
-				}
-				.buttonStyle(.destructiveSurface)
-				.voiceOverSection()
+				logOutButton
 			}
 			.padding(.horizontal, Spacing.large)
 			.padding(.bottom, Spacing.large)
@@ -66,6 +53,27 @@ struct ProfileView: View {
 				: "Your order in progress is cleared.")
 		}
 		.tint(Color.ink)
+	}
+
+	private var restaurantSection: some View {
+		VStack(alignment: .leading, spacing: Spacing.medium) {
+			SectionCaption("The restaurant")
+			GroupCard {
+				NavigationLink(value: Route.about) {
+					RowLabel(title: "About Little Lemon", subtitle: "Hours, address and contact", systemImage: "fork.knife", tint: .brandDeep)
+				}
+			}
+			.buttonStyle(.plain)
+		}
+		.voiceOverSection()
+	}
+
+	private var logOutButton: some View {
+		Button(accounts.isSignedIn ? "Log out" : "Leave guest mode", role: .destructive) {
+			isConfirmingLogOut = true
+		}
+		.buttonStyle(.destructiveSurface)
+		.voiceOverSection()
 	}
 
 	// MARK: - Guest
