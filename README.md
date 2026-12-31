@@ -36,6 +36,8 @@ The app is in English and French. This is a demo: no restaurant receives the ord
 
 ## Architecture
 
+MVVM stands for **Model** (the data), **View** (what the user sees) and **ViewModel** (the logic behind a screen). The **Router** handles the navigation between screens, and the **Stores** hold the data that several screens share.
+
 <p align="center">
   <a href="docs/architecture-dark.png">
     <picture>
@@ -47,22 +49,62 @@ The app is in English and French. This is a demo: no restaurant receives the ord
   <sub>Full size: <a href="docs/architecture-light.png">light</a> · <a href="docs/architecture-dark.png">dark</a></sub>
 </p>
 
-MVVM stands for **Model** (the data), **View** (what the user sees) and **ViewModel** (the logic behind a screen). The **Router** handles the navigation between screens, and the **Stores** hold the data that several screens share.
-
 <details>
 <summary><b>Built with</b></summary>
 
-| Part | Name | Used for | From |
-| --- | --- | --- | --- |
-| Live Activity | [ActivityKit](https://developer.apple.com/documentation/activitykit) | starting and updating the order on the Lock Screen | Apple |
-| Live Activity | [WidgetKit](https://developer.apple.com/documentation/widgetkit) | drawing it | Apple |
-| Views | [PassKit](https://developer.apple.com/documentation/passkit) | the Apple Pay button | Apple |
-| Views | [AuthenticationServices](https://developer.apple.com/documentation/authenticationservices) | Sign in with Apple | Apple |
-| Views | [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) | telling Face ID from Touch ID | Apple |
-| Router, Design system | [UIKit](https://developer.apple.com/documentation/uikit) | the tabs and controls for VoiceOver | Apple |
-| Local store | [Keychain](https://developer.apple.com/documentation/security/keychain-services) | keeping the Apple ID identifier private | Apple |
-| Services | [ImageIO](https://developer.apple.com/documentation/imageio) | loading photos at a smaller size | Apple |
-| Web API | [Working With Data API](https://github.com/Meta-Mobile-Developer-PC/Working-With-Data-API) | the menu | Meta |
+**Library:** imported code the app calls. **Framework:** imported code that calls the app. **External:** a service outside the app.
+
+<table>
+  <tr><th>From</th><th>Kind</th><th>Part</th><th>Name</th><th>Used for</th></tr>
+  <tr>
+    <th rowspan="8">Apple</th>
+    <td rowspan="6"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/library-dark.svg"><img src="docs/tags/library-light.svg" alt="Library"></picture></td>
+    <td>Live Activity</td>
+    <td><a href="https://developer.apple.com/documentation/activitykit">ActivityKit</a></td>
+    <td>Puts the order on the Lock Screen and keeps it up to date.</td>
+  </tr>
+  <tr>
+    <td rowspan="3">Views</td>
+    <td><a href="https://developer.apple.com/documentation/passkit">PassKit</a></td>
+    <td>Shows the Apple Pay button.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/authenticationservices">AuthenticationServices</a></td>
+    <td>Adds Sign in with Apple.</td>
+  </tr>
+  <tr>
+    <td><a href="https://developer.apple.com/documentation/localauthentication">LocalAuthentication</a></td>
+    <td>Tells whether the iPhone has Face ID or Touch ID.</td>
+  </tr>
+  <tr>
+    <td>Services</td>
+    <td><a href="https://developer.apple.com/documentation/imageio">ImageIO</a></td>
+    <td>Loads photos at a smaller size.</td>
+  </tr>
+  <tr>
+    <td>Local store</td>
+    <td><a href="https://developer.apple.com/documentation/security/keychain-services">Keychain</a></td>
+    <td>Keeps the Apple ID identifier private.</td>
+  </tr>
+  <tr>
+    <td rowspan="2"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/framework-dark.svg"><img src="docs/tags/framework-light.svg" alt="Framework"></picture></td>
+    <td>Live Activity</td>
+    <td><a href="https://developer.apple.com/documentation/widgetkit">WidgetKit</a></td>
+    <td>Draws the order on the Lock Screen.</td>
+  </tr>
+  <tr>
+    <td>Router, Design system</td>
+    <td><a href="https://developer.apple.com/documentation/uikit">UIKit</a></td>
+    <td>Provides the tabs and some controls that VoiceOver reads.</td>
+  </tr>
+  <tr>
+    <th>Meta</th>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/tags/external-dark.svg"><img src="docs/tags/external-light.svg" alt="External"></picture></td>
+    <td>Web API</td>
+    <td><a href="https://github.com/Meta-Mobile-Developer-PC/Working-With-Data-API">Working With Data API</a></td>
+    <td>Provides the menu.</td>
+  </tr>
+</table>
 
 </details>
 
